@@ -10,6 +10,8 @@ const root = document.getElementById('app') as HTMLElement;
 
 if (params.get('debug') === 'assets') {
   void import('./ui/assetViewer').then((m) => m.mountAssetViewer(root));
+} else if (params.get('debug') === 'battle') {
+  void import('./scenes/battleDemo').then((m) => m.runBattleDemo(root, params));
 } else {
   void startTitle(root, zh.title);
 }

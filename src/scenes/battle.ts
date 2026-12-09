@@ -1,0 +1,124 @@
+// Battle scene: builds the squads from the save, runs the seeded sim live through BattleView, owns the Pixi app and
+// the HTML overlay, and resolves once the player leaves the result panel. Entry point for the map/hub (S7).
+import { Application, Texture } from 'pixi.js';
+import zh from '../../i18n/zh.json';
+import { Battle, buildAllies, buildEnemySquad, type BattleConfig } from '../battle';
+import { loadBattleAssets } from '../battle/assets';
+import { BattleHud } from '../battle/hud';
+import { BattleView } from '../battle/view';
+import { VIRTUAL_H, VIRTUAL_W, fitStage } from '../core/stage';
+import { squadMembers } from '../systems/brothers';
+import type { GameData } from '../systems/data';
+import { districtEra, findNode } from '../systems/turf';
+import type { BattleSceneResult, BattleSpeed, GameState, WeatherKind } from '../types';
+
+/** Debug handles (used by `?debug=battle` and the screenshot scripts); empty in normal play. */
+export const battleDebug: {
+  weather?: WeatherKind;
+  onFx?: (kind: string) => void;
+  onReady?: (h: { app: Application; view: BattleView; battle: Battle; hud: BattleHud }) => void;
+} = {};
+
+export async function startBattleScene(
+  host: HTMLElement,
+  opts: { nodeId: string; state: GameState; data: GameData; seed: number },
+): Promise<{ won: boolean; events: unknown[] }> {
+  const { nodeId, state, data, seed } = opts;
+  const node = findNode(data, nodeId);
+  if (!node) throw new Error(`battle: unknown node ${nodeId}`);
+  const squad = squadMembers(state);
+  if (squad.length === 0) throw new Error('battle: empty squad');
+
+  const era = districtEra(data, node.district);
+  const cfg: BattleConfig = {
+    seed, allies: buildAllies(squad, data), enemies: buildEnemySquad(node, data), autoUltimate: state.settings.autoUltimate,
+  };
+  const battle = new Battle(cfg, data);
+  const start = battle.events[0] as Extract<Battle['events'][number], { kind: 'start' }>;
+
+  // DOM: a full-screen wrapper with safe-area padding, the integer-scaled stage inside it
+  const wrap = document.createElement('div');
+  wrap.style.cssText =
+    'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0b0b14;' +
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:relative;flex:none;overflow:hidden;';
+  wrap.appendChild(stage);
+  host.appendChild(wrap);
+  const fit = () => {
+    fitStage(wrap, stage);
+    hud?.fit(stage.clientWidth / VIRTUAL_W);
+  };
+  let hud: BattleHud | undefined;
+
+  const app = new Application();
+  await app.init({
+    width: VIRTUAL_W, height: VIRTUAL_H, background: 0x0b0b14, antialias: false, roundPixels: true, resolution: 1, autoDensity: false,
+  });
+  Texture.WHITE.source.scaleMode = 'nearest';
+  app.canvas.style.cssText = 'display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;';
+  stage.appendChild(app.canvas);
+
+  const roles = [...cfg.allies, ...cfg.enemies].map((u) => u.role);
+  const assets = await loadBattleAssets(roles, node.district);
+  const strings = zh.battle as Record<string, string>;
+  const cleared = !!state.turf[nodeId]?.cleared;
+
+  let outcome = false;
+  let done: (r: BattleSceneResult) => void = () => undefined;
+  const result = new Promise<BattleSceneResult>((res) => (done = res));
+
+  // eslint-disable-next-line prefer-const
+  let view: BattleView;
+  hud = new BattleHud({
+    strings,
+    portraitUrl: assets.portraitUrl,
+    allies: start.units.filter((u) => u.side === 'ally').map((u) => ({ id: u.id, roleName: data.roles.roles.find((r) => r.id === u.role)?.name ?? u.role })),
+    canSkip: cleared,
+    autoDefault: !!cfg.autoUltimate,
+    onTap: (id) => view.requestUltimate(id),
+    onSpeed: (s: BattleSpeed) => view.setSpeed(s),
+    onAuto: (on) => (cfg.autoUltimate = on),
+    onSkip: () => view.skip(),
+    onContinue: () => {
+      teardown();
+      done({ won: outcome, events: battle.events });
+    },
+  });
+  stage.appendChild(hud.root);
+
+  view = new BattleView({
+    app, battle, data, assets, strings, era, boss: node.eraBoss, weather: battleDebug.weather ?? (era >= 3 ? 'rain' : 'snow'),
+    setAuto: (on) => (cfg.autoUltimate = on),
+    hooks: {
+      portrait: (id, st) => hud?.setPortrait(id, st),
+      finished: (won) => {
+        outcome = won;
+        hud?.hideSkip();
+        hud?.showResult(won);
+      },
+      fx: (kind) => battleDebug.onFx?.(kind),
+    },
+  });
+
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  // nothing renders while the page is hidden
+  const onVisibility = () => (document.hidden ? app.ticker.stop() : app.ticker.start());
+  document.addEventListener('visibilitychange', onVisibility);
+  app.ticker.add((tk) => view.tick(tk.deltaMS / 1000));
+
+  function teardown(): void {
+    window.removeEventListener('resize', fit);
+    window.removeEventListener('orientationchange', fit);
+    document.removeEventListener('visibilitychange', onVisibility);
+    app.ticker.stop();
+    hud?.destroy();
+    app.destroy(true, { children: true, texture: false });
+    wrap.remove();
+  }
+
+  battleDebug.onReady?.({ app, view, battle, hud });
+  return result;
+}
