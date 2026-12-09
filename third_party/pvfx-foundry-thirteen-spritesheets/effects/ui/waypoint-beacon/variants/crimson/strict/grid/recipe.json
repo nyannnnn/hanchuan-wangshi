@@ -1,0 +1,47 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "ui/waypoint-beacon",
+  "revision": "sha256:b9ce9adb7faea3e8b3b2be63b983ab678bfaa85172cc13247377a1bf76592020",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 202612013,
+  "options": {
+    "palette": [
+      "#420a18",
+      "#94162c",
+      "#e02c44",
+      "#ff7078",
+      "#ffc4c7",
+      "#ffffff"
+    ],
+    "seed": 1463641071
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#420a18",
+        "#94162c",
+        "#e02c44",
+        "#ff7078",
+        "#ffc4c7",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

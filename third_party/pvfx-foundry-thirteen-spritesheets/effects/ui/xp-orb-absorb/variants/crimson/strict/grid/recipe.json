@@ -1,0 +1,47 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "ui/xp-orb-absorb",
+  "revision": "sha256:ea974371b1aa7d2e75472cb387e9bc4376320863eb44dc6634a4eb4224dd455c",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 2026120102,
+  "options": {
+    "palette": [
+      "#420b18",
+      "#94182c",
+      "#e02c44",
+      "#ff7078",
+      "#ffc4c7",
+      "#ffffff"
+    ],
+    "seed": 1386239839
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#420b18",
+        "#94182c",
+        "#e02c44",
+        "#ff7078",
+        "#ffc4c7",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

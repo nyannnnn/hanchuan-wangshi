@@ -1,0 +1,395 @@
+{
+  "schema": "pvfx.asset-pack/1",
+  "pack": "pvfx.foundry",
+  "version": "1.2.0",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "effects": [
+    {
+      "id": "projectiles/holy-lance-impact",
+      "category": "projectiles",
+      "name": "Holy lance impact",
+      "description": "Starts at contact: the holy lance pins into the target, one white cross-flare frame that holds and shrinks while the pinned lance dissolves from its tail, a thin gold ring snaps out, and a ring of light motes opens, slows and falls twinkling as it cools from cream to umber.",
+      "tags": [
+        "projectile",
+        "impact",
+        "holy",
+        "light",
+        "one-shot"
+      ],
+      "size": [
+        72,
+        72
+      ],
+      "pivot": [
+        46,
+        34
+      ],
+      "frames": 17,
+      "frame_ms": 70,
+      "loop": false,
+      "revision": "sha256:761ecdb9b6faf4cafc4e04005a776188b7fc59eb51af28a527b36b9285518e9b",
+      "artifacts": {
+        "lit": {
+          "grid": {
+            "sheet": "effects/projectiles/holy-lance-impact/lit/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:251384094e03f558506dfd75ba821773c729a0d068de58d60f4603a2f12ff7ae",
+            "manifest": "effects/projectiles/holy-lance-impact/lit/grid/manifest.json",
+            "manifest_sha256": "sha256:a6d933ee57fc6a292ef67a2120a2c3aa65afdfcb655840b9dc4a71915de56edc"
+          },
+          "packed": {
+            "sheet": "effects/projectiles/holy-lance-impact/lit/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:ed19c0c86768ae1fdff376ad17466669270091714ff8d3cded0a318d043c8cf3",
+            "manifest": "effects/projectiles/holy-lance-impact/lit/packed/manifest.json",
+            "manifest_sha256": "sha256:3f50a55110338e9cf220935581f985797cd6be40fabdf1f686561f45c3c5fb3f"
+          }
+        },
+        "strict": {
+          "grid": {
+            "sheet": "effects/projectiles/holy-lance-impact/strict/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:6604e0fa3c1b277898997231a34830bbcbdb30137458443b62e19540a6698646",
+            "manifest": "effects/projectiles/holy-lance-impact/strict/grid/manifest.json",
+            "manifest_sha256": "sha256:1aa21567efce2de831008de542f1cd96ea7646b35d841262cda8e7e43eae7d9e"
+          },
+          "packed": {
+            "sheet": "effects/projectiles/holy-lance-impact/strict/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:dd6dc679884acafad6811b3cda58fde00153378dc0156c859fc58a206aeae51c",
+            "manifest": "effects/projectiles/holy-lance-impact/strict/packed/manifest.json",
+            "manifest_sha256": "sha256:115894fd7520f33050138edc1d10058c777971cc0196ee976262dbe4fe7a367a"
+          }
+        }
+      },
+      "impact_ms": 0
+    },
+    {
+      "id": "projectiles/lightning-bolt-impact",
+      "category": "projectiles",
+      "name": "Lightning bolt impact",
+      "description": "Starts at contact: the lightning spear rams the target, one white jagged starburst frame, then six branching discharges that re-form every frame and cool cyan to blue to violet as they let go of the contact and break into separate drifting fragments, while sparks streak out and outlive them and a last crackle flickers at the contact.",
+      "tags": [
+        "projectile",
+        "impact",
+        "lightning",
+        "electric",
+        "one-shot"
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "pivot": [
+        42,
+        32
+      ],
+      "frames": 12,
+      "frame_ms": 60,
+      "loop": false,
+      "revision": "sha256:94594ccaca7dfd9fa687f2205f3f39a31baa9ac8199271f0902e8b6277b56d46",
+      "artifacts": {
+        "lit": {
+          "grid": {
+            "sheet": "effects/projectiles/lightning-bolt-impact/lit/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:654120de35064400e3564a75714715c80438eb3836d2849027c1202a5cdcb24e",
+            "manifest": "effects/projectiles/lightning-bolt-impact/lit/grid/manifest.json",
+            "manifest_sha256": "sha256:79170838927968cda4e0be3e04acb0f3a0e63325ad6c7afb7003171f2c01df4f"
+          },
+          "packed": {
+            "sheet": "effects/projectiles/lightning-bolt-impact/lit/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:a5322215de6dfa7951daa158348704ce8e6ed7f5bde701c7c0d936fa2f206685",
+            "manifest": "effects/projectiles/lightning-bolt-impact/lit/packed/manifest.json",
+            "manifest_sha256": "sha256:82916307ee4b45a5bb2f97acd2abb2e435d7ec3d3c5a3d075a137a7b8cc1898d"
+          }
+        },
+        "strict": {
+          "grid": {
+            "sheet": "effects/projectiles/lightning-bolt-impact/strict/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:f89889bae8e23b8bca33fb6edd5b8a7def50e88e1cd73c6b58bc9b67ea2f3718",
+            "manifest": "effects/projectiles/lightning-bolt-impact/strict/grid/manifest.json",
+            "manifest_sha256": "sha256:7d0f7f45bca64fdfae252e2611e66b78a394e80e6fa325f6ed3b2a3f64413951"
+          },
+          "packed": {
+            "sheet": "effects/projectiles/lightning-bolt-impact/strict/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:cd2652c94cba0c70c02d82791c2982b64c0a5e3424be47cf1ccb3b45777b40b8",
+            "manifest": "effects/projectiles/lightning-bolt-impact/strict/packed/manifest.json",
+            "manifest_sha256": "sha256:7970d80bf53c5e6c547b213557ced255913482f9616d100b5ca2c3514270000e"
+          }
+        }
+      },
+      "impact_ms": 0
+    },
+    {
+      "id": "projectiles/thorn-shot-impact",
+      "category": "projectiles",
+      "name": "Thorn shot (impact)",
+      "description": "A spinning thorn punches into a target on one white crack-flash, its shaft splinters into tumbling brown slivers while green sap specks burst out in a fan, the broken tip stays stuck in a running sap blot that hollows away, and two loosened leaves flutter down, fray to their midribs and vanish.",
+      "tags": [
+        "projectile",
+        "impact",
+        "nature",
+        "thorn",
+        "one-shot"
+      ],
+      "size": [
+        64,
+        40
+      ],
+      "pivot": [
+        46,
+        16
+      ],
+      "frames": 17,
+      "frame_ms": 70,
+      "loop": false,
+      "revision": "sha256:a48b0566ea77572f1c98ae959eff54a8a0570f064a835bac9520fec217aa89b6",
+      "artifacts": {
+        "lit": {
+          "grid": {
+            "sheet": "effects/projectiles/thorn-shot-impact/lit/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:6c95656b3f70148cd7c4d4588ddca546aa977ca13b87905714eafdf4aefe1fa9",
+            "manifest": "effects/projectiles/thorn-shot-impact/lit/grid/manifest.json",
+            "manifest_sha256": "sha256:cfb2ead0191c05951a5448d29ac940495a1b1d29a65a511cb364229762a357cd"
+          },
+          "packed": {
+            "sheet": "effects/projectiles/thorn-shot-impact/lit/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:0e889eb96579a264010cf52cb8834b0c21a1f241ccb23a512714b3a17001753e",
+            "manifest": "effects/projectiles/thorn-shot-impact/lit/packed/manifest.json",
+            "manifest_sha256": "sha256:e1230045fbe3c7ede2e163ded17ffb834814b97dc2bd934af490a10b0b5fae16"
+          }
+        },
+        "strict": {
+          "grid": {
+            "sheet": "effects/projectiles/thorn-shot-impact/strict/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:c810c75c5e3fa10e5543df9706c7ade5ffee8808bb80432a3f4a878348d942b4",
+            "manifest": "effects/projectiles/thorn-shot-impact/strict/grid/manifest.json",
+            "manifest_sha256": "sha256:db5b296d3b83560c022ab0ce779bac5af28a0d8827063ee14fd22d597e29be79"
+          },
+          "packed": {
+            "sheet": "effects/projectiles/thorn-shot-impact/strict/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:001b4ae9870fd29c55e0c5b516881e6eee7b75d92a96650cb1f9541f5e354f82",
+            "manifest": "effects/projectiles/thorn-shot-impact/strict/packed/manifest.json",
+            "manifest_sha256": "sha256:2e3c314e67d360be95ba7e1c0cad887a674a8128b91f4991736311878d1a5622"
+          }
+        }
+      },
+      "impact_ms": 70
+    },
+    {
+      "id": "scifi/plasma-impact",
+      "category": "scifi",
+      "name": "Plasma impact",
+      "description": "The cyan plasma bolt splashes on a target, starting on contact: its nose squashes, one white splat frame throws ragged spikes, a tilted ring bursts out bright on the near side and breaks into arcs and dashes while crackling arcs re-strike inside it, and ion motes and a hollowing teal haze outlive it. Pairs with plasma-bolt-flight.",
+      "tags": [
+        "impact",
+        "projectile",
+        "scifi",
+        "plasma",
+        "energy",
+        "one-shot"
+      ],
+      "size": [
+        88,
+        64
+      ],
+      "pivot": [
+        54,
+        32
+      ],
+      "frames": 18,
+      "frame_ms": 60,
+      "loop": false,
+      "revision": "sha256:a6676154f67567f117342d89930a73b36c38bd44e575a23a7b4ce4be85ab322f",
+      "artifacts": {
+        "lit": {
+          "grid": {
+            "sheet": "effects/scifi/plasma-impact/lit/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:98c2452a7971347f46ea16b344a1582dd3dc673cfca1ad87f278baf56ea0e3c7",
+            "manifest": "effects/scifi/plasma-impact/lit/grid/manifest.json",
+            "manifest_sha256": "sha256:0fa6eeea1efd06bf399ab71f918f359085a7beb00a3cf8cd60417d431aa4a9c8"
+          },
+          "packed": {
+            "sheet": "effects/scifi/plasma-impact/lit/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:3ceee4271bd2ffff5401c932b34fa27cec28c1cbe99790d33a4847fdc78c875e",
+            "manifest": "effects/scifi/plasma-impact/lit/packed/manifest.json",
+            "manifest_sha256": "sha256:b0f96bf107f1439a9b2e50f852091c5d50060e096539d40a58e18cef9ec47f3e"
+          }
+        },
+        "strict": {
+          "grid": {
+            "sheet": "effects/scifi/plasma-impact/strict/grid/sprite-sheet.png",
+            "sheet_sha256": "sha256:8612df9d7451baf5f785f14caa6eeec4340a7c7b9b28e0ac17d9024c9fdab9c8",
+            "manifest": "effects/scifi/plasma-impact/strict/grid/manifest.json",
+            "manifest_sha256": "sha256:fa12030a9b21672efeef09c7d5e5d7402b5b60a298056e7a94e6f438f05a3ac9"
+          },
+          "packed": {
+            "sheet": "effects/scifi/plasma-impact/strict/packed/sprite-sheet.png",
+            "sheet_sha256": "sha256:cb4daab0285454a08f618c7d116bfa01549ba4bbc5752a316e578dc622213406",
+            "manifest": "effects/scifi/plasma-impact/strict/packed/manifest.json",
+            "manifest_sha256": "sha256:5388ba9fb305444aed6dfd9ae5b471279b46a7de30163df77dbac5c16efdcf0a"
+          }
+        }
+      },
+      "impact_ms": 60,
+      "variants": {
+        "ember": {
+          "palette": [
+            "#271400",
+            "#663714",
+            "#b56a52",
+            "#fe9f8b",
+            "#ffdfd7",
+            "#ffffff"
+          ],
+          "artifacts": {
+            "lit": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/ember/lit/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:d101f0938f6ab036bd4321afaa1d9d6da006efd44273a79b5609ad87f72d46a3",
+                "manifest": "effects/scifi/plasma-impact/variants/ember/lit/grid/manifest.json",
+                "manifest_sha256": "sha256:73973a04b3e5fced9fa3c2a9f64899314a39cb2ed687f50c8635a9a5a76ed718"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/ember/lit/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:e030c3d74a318f32e0692ad056a85cd84c2e11f7cb2874d644e82eaf44f534c0",
+                "manifest": "effects/scifi/plasma-impact/variants/ember/lit/packed/manifest.json",
+                "manifest_sha256": "sha256:aae06411b1f1fc9766765f2138b75045288e100c92216b4bbfeaa992de4eb7fd"
+              }
+            },
+            "strict": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/ember/strict/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:01d2fbfe21d19992539721f2d3a1edfc7d549ffe6a005fc0323d2adcf4d961ee",
+                "manifest": "effects/scifi/plasma-impact/variants/ember/strict/grid/manifest.json",
+                "manifest_sha256": "sha256:98984dea855ebd67d05fcf4104127d19127fb54e8a7335fe9194eaeed418a7e4"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/ember/strict/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:dbb2537a47f32ee8f8a1b31f0b624409a6705235706c72111b5f310ee2529ae9",
+                "manifest": "effects/scifi/plasma-impact/variants/ember/strict/packed/manifest.json",
+                "manifest_sha256": "sha256:f4477f9cf039dff3dc93039d65a63bc387bb3a527a13685fe88ffb128a7ac941"
+              }
+            }
+          }
+        },
+        "venom": {
+          "palette": [
+            "#001f16",
+            "#165231",
+            "#5d9055",
+            "#9ace7d",
+            "#d2f2c3",
+            "#ffffff"
+          ],
+          "artifacts": {
+            "lit": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/venom/lit/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:5d799d50b1e50ebf941ea6d65bc32f9adfc7c7709aee5ebfb5b31ffc6d94aab8",
+                "manifest": "effects/scifi/plasma-impact/variants/venom/lit/grid/manifest.json",
+                "manifest_sha256": "sha256:0d475fb0b5da7075e7b66bb4adb93d7780bc2f5e9ce6e318dc1832115dc793b5"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/venom/lit/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:bde8878c1b531a738869fdba230a773cb535f83ddb9abbc2dc4a2e69b7529e83",
+                "manifest": "effects/scifi/plasma-impact/variants/venom/lit/packed/manifest.json",
+                "manifest_sha256": "sha256:68fde489bd082e926dae19c6c3180fbd7a569eed4c5cae24f6884343e79d5a27"
+              }
+            },
+            "strict": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/venom/strict/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:c81f5bf5d8c33b1991a6e731e4129fc06bc61d0d41feb9c197ab52bd4c5ea5ad",
+                "manifest": "effects/scifi/plasma-impact/variants/venom/strict/grid/manifest.json",
+                "manifest_sha256": "sha256:4e5b64645eedc3c81a7d3dc8f1d6a5a0b7511897d3c5df02804e4642a6d2321f"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/venom/strict/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:9860e2079912988f27d0c226476b0ff643d5eb079039d1b76e51cfa71381d54b",
+                "manifest": "effects/scifi/plasma-impact/variants/venom/strict/packed/manifest.json",
+                "manifest_sha256": "sha256:78a723f6ab906da9947ae29887a677035643a7d14a79e875030071fff1302474"
+              }
+            }
+          }
+        },
+        "void": {
+          "palette": [
+            "#2f0720",
+            "#5d335a",
+            "#996dab",
+            "#d4a6f7",
+            "#f1dfff",
+            "#ffffff"
+          ],
+          "artifacts": {
+            "lit": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/void/lit/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:0cfe08669318c0ac72a1420499d6d9034719c6cb81fbfeffb1b68ccf9b80fd84",
+                "manifest": "effects/scifi/plasma-impact/variants/void/lit/grid/manifest.json",
+                "manifest_sha256": "sha256:2c3752bf8350935f4523bc4d8b697e068b9c7c2b19ad6e94096527baeed43b21"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/void/lit/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:6379a860863ca543db20295e4dc2a66baad1a9d6186a9fe1360fd014d1c8a6be",
+                "manifest": "effects/scifi/plasma-impact/variants/void/lit/packed/manifest.json",
+                "manifest_sha256": "sha256:4be3a3c36a0ed57715dd8474df566878ecb6daabd4f1332704a26d985249413f"
+              }
+            },
+            "strict": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/void/strict/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:ad8d46234d5269e75d2e2f11198b2ed5765b25f3002f4cc7e37e01005362a44f",
+                "manifest": "effects/scifi/plasma-impact/variants/void/strict/grid/manifest.json",
+                "manifest_sha256": "sha256:e30a1e5fd4888cc52604e0aea0c722e2d23b851785572e6f7dfa0ff2ecb2c7bc"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/void/strict/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:52e151757a7acaabfb3c4856d03315c4b6de9ff567e517fa8c98617daef4a6ce",
+                "manifest": "effects/scifi/plasma-impact/variants/void/strict/packed/manifest.json",
+                "manifest_sha256": "sha256:b411bb67e33e598b1cc7e00d7f7702df5869ee72229f8d9ff0ec18267b6b3ec4"
+              }
+            }
+          }
+        },
+        "solar": {
+          "palette": [
+            "#1a1b00",
+            "#524403",
+            "#a17a2f",
+            "#eab05c",
+            "#fee2bb",
+            "#ffffff"
+          ],
+          "artifacts": {
+            "lit": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/solar/lit/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:723c8c15f2835f41b5de981cc1ed7620a4c36e247b942536102bff294e10e5fc",
+                "manifest": "effects/scifi/plasma-impact/variants/solar/lit/grid/manifest.json",
+                "manifest_sha256": "sha256:7105555f615c5e14a692d7de5c7fbbd0ebd56f46a62c81155f8089750dbafa36"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/solar/lit/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:dbcb0be9aa02aaa7d21cabb39273ae9d60679ea0fb4a77f2eeddc4aaf8e52783",
+                "manifest": "effects/scifi/plasma-impact/variants/solar/lit/packed/manifest.json",
+                "manifest_sha256": "sha256:135bced5ecbc3a1bf507b65c48c337205ca7714c5605e35002890c472ae13c0e"
+              }
+            },
+            "strict": {
+              "grid": {
+                "sheet": "effects/scifi/plasma-impact/variants/solar/strict/grid/sprite-sheet.png",
+                "sheet_sha256": "sha256:5f9ea32b5e926debf8ceef8c7ac891d482f96ca97b6f4b93f04f0200a9d77445",
+                "manifest": "effects/scifi/plasma-impact/variants/solar/strict/grid/manifest.json",
+                "manifest_sha256": "sha256:fdf2a6ed329ab3a8747db7e89b55d3bb167720f638c355d49a61059f1b38d448"
+              },
+              "packed": {
+                "sheet": "effects/scifi/plasma-impact/variants/solar/strict/packed/sprite-sheet.png",
+                "sheet_sha256": "sha256:e2dc949304b63eb5adc5969c1d87d8d9967a05a55f01abe0575785eec83764fd",
+                "manifest": "effects/scifi/plasma-impact/variants/solar/strict/packed/manifest.json",
+                "manifest_sha256": "sha256:ae275b36c027d55972b9f3e4721618d4fd7274449b9e226f9170ed1ee740c48b"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

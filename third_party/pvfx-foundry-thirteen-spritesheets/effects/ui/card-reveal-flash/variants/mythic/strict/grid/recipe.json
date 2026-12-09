@@ -1,0 +1,47 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "ui/card-reveal-flash",
+  "revision": "sha256:4431d814c2d7ae9ee431c5d9e17e17cfd0f8c718a6eb58acdbac11b7a384fff6",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 2026120103,
+  "options": {
+    "palette": [
+      "#420b18",
+      "#96182c",
+      "#e02c44",
+      "#ff7278",
+      "#ffc8c4",
+      "#ffffff"
+    ],
+    "seed": 3339031535
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#420b18",
+        "#96182c",
+        "#e02c44",
+        "#ff7278",
+        "#ffc8c4",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

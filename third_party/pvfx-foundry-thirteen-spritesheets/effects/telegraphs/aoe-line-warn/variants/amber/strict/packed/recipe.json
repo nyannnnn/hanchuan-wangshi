@@ -1,0 +1,46 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "telegraphs/aoe-line-warn",
+  "revision": "sha256:80f971ad68db29ce58afeba6478240649911e0bd8f6df0f2d8e7d284ad855786",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261204,
+  "options": {
+    "palette": [
+      "#3d1e08",
+      "#8f4b10",
+      "#de8518",
+      "#ffc238",
+      "#ffe49c",
+      "#ffffff"
+    ],
+    "seed": 3421107947
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#3d1e08",
+        "#8f4b10",
+        "#de8518",
+        "#ffc238",
+        "#ffe49c",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-packed",
+    "sprite_sheet": {
+      "layout": "packed",
+      "trim": "per_frame",
+      "padding": 1,
+      "extrude": 1,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

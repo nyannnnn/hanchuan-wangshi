@@ -1,0 +1,51 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "melee/greatsword-sweep",
+  "revision": "sha256:d53d7e4901c1937c348ba95fedd326887f37cd23266765356cc2cdb766c1eb85",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "lit",
+  "seed": 2026111736,
+  "options": {
+    "palette": [
+      "#4a1414",
+      "#9c2a18",
+      "#e6641c",
+      "#ffc44a",
+      "#ffffff",
+      "#593d33",
+      "#8f6552",
+      "#c79e85"
+    ],
+    "seed": 4270554917
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#4a1414",
+        "#9c2a18",
+        "#e6641c",
+        "#ffc44a",
+        "#ffffff",
+        "#593d33",
+        "#8f6552",
+        "#c79e85"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}
