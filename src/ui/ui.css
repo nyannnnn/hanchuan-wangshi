@@ -22,7 +22,7 @@
   --font-title: "HC Title", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
 }
 
-#app { padding-top: var(--safe-top); }
+#app { padding: var(--safe-top) var(--safe-right) 0 var(--safe-left); }
 .shell {
   position: relative;
   width: 100%;
@@ -139,7 +139,7 @@
 .seg .btn { flex: 1 1 0; padding: 6px 8px; }
 
 /* --- bottom tabs --- */
-.nav { display: grid; grid-template-columns: repeat(5, 1fr); flex: none; padding: 0 4px; }
+.nav { display: grid; grid-template-columns: repeat(5, 1fr); flex: none; padding: 0 4px var(--safe-bottom); }
 .tab { appearance: none; font: inherit; color: var(--grey); background: transparent; border: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; touch-action: manipulation; }
 .tab-mark { width: 14px; height: 6px; background: var(--grey); border: 2px solid var(--ink); }
 .tab-text { font-size: 16px; font-weight: 700; }
