@@ -366,7 +366,7 @@ Opus does the work that needs taste and holds the story; Sonnet builds the syste
 | Order | ID | Who | Task | Needs | Done when |
 | --- | --- | --- | --- | --- | --- |
 | 0 | O1 | Opus | Write the story bible (spoiler file) | — | ✅ Done |
-| 0 | O2 | Opus + Max | Style lock: test assets, then `STYLE.md` | — | ✅ Done (portrait pick pending) |
+| 0 | O2 | Opus + Max | Style lock: test assets, then `STYLE.md` | — | ✅ Done (portrait B picked) |
 | 0 | O3 | Opus | Write `CLAUDE.md` | O2 | ✅ Done |
 | 1 | S1 | Sonnet | Scaffold: Vite + TS + Pixi + PWA, folders, deploy workflow, placeholder generator, asset viewer (`?debug=assets`) | O3 | Builds; PWA manifest + service worker present; placeholders load; deploy workflow ready |
 | 1 | H1 | Haiku | Write data JSON from this doc: businesses, roles, skills, gear tiers, turf districts and nodes | S1 | Every table in Systems and Battle system exists as data |

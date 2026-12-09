@@ -12,7 +12,7 @@ Spoiler-free. The Opus lead is the only session that reads `docs/story/` (for O4
 Review at milestones (a batch of 2–4 tasks), not after every commit, to save usage. Max says "review" → pull, `npm ci && npm test && npm run build`, read the diffs, check against "Done when", fix or flag, then give Max the next prompt for each chat.
 
 ## Status (2026-12-09)
-- ✅ O1 story bible · O2 style lock (portrait pick pending) · O3 CLAUDE.md
+- ✅ O1 story bible · O2 style lock (portrait B picked) · O3 CLAUDE.md
 - ✅ S1 scaffold (Vite/TS/Pixi/PWA, placeholders, `?debug=assets`, Pages workflow)
 - ✅ Review 1 (2026-12-09): S2, S4, H1, H2 merged into main. 45 tests + 7 tool tests pass, build passes.
   - S2 ✅ saves/backup/migrations/export, offline clamp tested.
@@ -53,7 +53,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - Workflow (agreed 2026-12-09, active from review 2): the lead creates and prompts agent sessions itself (create_session/send_message), a fresh session per batch; add a second Sonnet for S7 in parallel with S5→S6; types are split per area in `src/types/`.
 
 ## Open items for Max
-1. Pick the protagonist portrait: A (job 77ba742e…) or B (job 2ffa187a…) — see `docs/style-lock/README.md`.
+1. ✅ Portrait: Max picked B (job 2ffa187a…).
 2. ✅ Style-lock PNGs downloaded by the lead (Higgsfield CDN downloads work from the cloud now).
 3. ✅ GitHub Pages on (Source: GitHub Actions, no custom domain): https://nyannnnn.github.io/hanchuan-wangshi/
 4. Put the OFL fonts (站酷高端黑, Fusion Pixel, LXGW WenKai) in `fonts-src/` for `npm run fonts`.

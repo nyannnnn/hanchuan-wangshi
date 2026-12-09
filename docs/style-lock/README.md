@@ -9,6 +9,6 @@ These Higgsfield generations define the approved look. All PNGs are downloaded i
 | `ref_building_bbq.png` | 63cd0717-03c0-453d-aa47-5528c2dcab54 | ✅ Approved | Hub building reference (magenta background). |
 | `ref_icon_pipe.png` | 3f43f00a-1483-4279-aa70-6a133ab0aa7f | ✅ Approved | Icon outline and shading reference. |
 | `ref_mock_battle.png` | 8857101b-9e2c-4b4c-b74b-164501a0117a | ✅ Approved | Overall battle screen composition and vibe. |
-| `ref_portrait_a.png` | 77ba742e-1dda-407c-93c7-aef63b121db9 | ⏳ Pending Max's pick | Protagonist portrait redo, attempt A (true pixel art). |
-| `ref_portrait_b.png` | 2ffa187a-8ec8-4d91-b054-0e9e5c753902 | ⏳ Pending Max's pick | Protagonist portrait redo, attempt B. |
+| `ref_portrait_a.png` | 77ba742e-1dda-407c-93c7-aef63b121db9 | ❌ Not picked | Attempt A. Kept for comparison; do not use as a reference. |
+| `ref_portrait_b.png` | 2ffa187a-8ec8-4d91-b054-0e9e5c753902 | ✅ Approved (Max's pick) | Portrait reference: style, lighting, background mood. Its fine dithering must survive pixelize at 160×200/96×96; check in H4. |
 | — | d6465f6d-eb2d-4ecc-a24f-fa33b963e34e | ❌ Rejected | First portrait: painterly, not pixel art. Do not use as a reference. |
