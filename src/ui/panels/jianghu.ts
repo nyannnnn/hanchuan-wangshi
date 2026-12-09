@@ -6,7 +6,7 @@ import {
 import { formatCnNumber, formatMoney } from '../../systems/format';
 import type { EventEffect, GameState } from '../../types';
 import type { Ui } from '../context';
-import { btn, failText, h, toast } from '../dom';
+import { btn, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
 import { durationText } from '../names';
 import { playSfx } from '../sound';
@@ -56,7 +56,7 @@ export function renderJianghu(ui: Ui): HTMLElement {
       state.heatState.crackdown ? h('div', 'note danger', t('jianghu.crackdownOn')) : state.heat >= data.heat.raidThreshold ? h('div', 'note danger', t('jianghu.raidSoon')) : null,
       btn(t('jianghu.bribeBtn', { n: pts }), () => {
         const r = bribe(state, pts, data);
-        if (!r.ok) return toast(failText(r.reason));
+        if (!r.ok) return refuse(failText(r.reason));
         playSfx('buy');
         toast(t('jianghu.bribed'));
         game.changed();
@@ -76,7 +76,7 @@ export function renderJianghu(ui: Ui): HTMLElement {
         btn(`${t('jianghu.doRequest')} ${r.id}`, () => {
           const idle = state.brothers.filter((b) => b.assignment.kind === 'idle').slice(0, r.brothers ?? 0).map((b) => b.id);
           const res = startRequest(state, p.id, r.id, game.now(), data, idle);
-          if (!res.ok) return toast(failText(res.reason));
+          if (!res.ok) return refuse(failText(res.reason));
           game.changed();
           ui.refresh();
         }, { disabled: !!ps?.activeRequest, reason: t('jianghu.requestBusy') })),
@@ -96,7 +96,7 @@ export function renderJianghu(ui: Ui): HTMLElement {
       h('div', 'btn-col', ...ev.choices.map((c) =>
         btn(c.text, () => {
           const r = game.withRng((rng) => resolveEvent(state, id, c.id, rng, data));
-          if (!r.ok) return toast(failText(r.reason));
+          if (!r.ok) return refuse(failText(r.reason));
           toast(t('jianghu.eventDone'));
           game.changed();
           ui.refresh();

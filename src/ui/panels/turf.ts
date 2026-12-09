@@ -66,7 +66,7 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
           shell.closeSheet();
           const report = await launchBattle(ui.shell.root, game, { nodeId, mode: 'fight' });
           ui.refresh();
-          showBattleResult(ui, report);
+          showBattleResult(ui, report, { defense: pending });
         }, { kind: 'primary', wide: true, disabled: !canFight, reason: fightReason }),
         owned && !pending
           ? btn(t('turf.sweep'), async () => {
@@ -83,9 +83,11 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
   draw();
 }
 
-export function showBattleResult(ui: Ui, r: BattleReport): void {
+/** `defense`: the fight was a defense of a node under attack. Losing it plays the defeat sting. */
+export function showBattleResult(ui: Ui, r: BattleReport, opts: { defense?: boolean } = {}): void {
   const { game, shell } = ui;
-  playSfx(r.won ? 'win' : 'lose');
+  playSfx(r.won ? 'win' : opts.defense ? 'defeat' : 'lose');
+  if (r.won && r.money > 0) setTimeout(() => playSfx('coin'), 450); // the reward count-up comes after the sting
   const title = r.mode === 'sweep' ? (r.won ? t('turf.sweepWon') : t('turf.sweepLost')) : r.won ? t('turf.fightWon') : t('turf.fightLost');
   const gains = r.won && (r.money > 0 || r.fame > 0)
     ? [
