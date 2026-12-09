@@ -25,5 +25,5 @@ describe('balance simulator', () => {
     const r = runProfile({ profile: 'active', seed: 1, days: 2 });
     const times = [r.milestones.boss1, r.milestones.boss2, r.milestones.boss3].filter((t): t is number => t !== undefined);
     expect(times).toEqual([...times].sort((x, y) => x - y));
-  });
+  }, 30_000); // a 2-day simulation takes ~5 s alone, over the 5 s default when other test files run in parallel
 });

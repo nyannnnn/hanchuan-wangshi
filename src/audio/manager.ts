@@ -8,8 +8,8 @@ const urls = import.meta.glob('/assets/audio/**/*.mp3', { query: '?url', import:
 const entries = (manifest as AssetManifest).audio ?? [];
 
 /** Mix levels. Settings volumes (0-1) are multiplied by these, so the defaults sit at a comfortable level. */
-const MUSIC_GAIN = 0.6;
-const SFX_GAIN = 0.8;
+const MUSIC_GAIN = 0.7;
+const SFX_GAIN = 0.75;
 const FADE_MS = 900;
 /** Same sound at most once per window, so a flurry of hits does not stack into noise. */
 const MIN_GAP_MS = 35;
@@ -119,6 +119,29 @@ function applyTarget(): void {
   next.fade(next.volume(), musicLevel(), FADE_MS);
 }
 
+/**
+ * Master limiter: a fast compressor between Howler's master gain and the speakers, so a flurry of simultaneous
+ * hits, a 绝技 bass hit and the music can never add up past full scale (the files peak at -1 to -11 dBFS each).
+ * Installed once, when the audio context first exists.
+ */
+let limiterOn = false;
+function ensureLimiter(): void {
+  if (limiterOn) return;
+  const ctx = Howler.ctx;
+  const master = (Howler as unknown as { masterGain?: GainNode }).masterGain;
+  if (!ctx || !master || typeof ctx.createDynamicsCompressor !== 'function') return;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -6;
+  comp.knee.value = 6;
+  comp.ratio.value = 12;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.12;
+  master.disconnect();
+  master.connect(comp);
+  comp.connect(ctx.destination);
+  limiterOn = true;
+}
+
 /** True once the player has tapped and the page is visible: audio can actually sound. */
 function canPlay(): boolean {
   return state.unlocked && state.visible;
@@ -150,6 +173,7 @@ export function installAudio(getSettings: Getter): void {
   const unlock = () => {
     if (state.unlocked) return;
     state.unlocked = true;
+    ensureLimiter();
     void Howler.ctx?.resume?.();
     applyTarget();
     for (const ev of ['pointerdown', 'touchend', 'keydown']) window.removeEventListener(ev, unlock, true);
@@ -167,6 +191,7 @@ export function playSfx(id: SfxId): void {
   const can = canPlay() && level > 0 && now - last >= MIN_GAP_MS;
   record({ kind: 'sfx', id, played: can });
   if (!can) return;
+  ensureLimiter();
   const howl = sfxFor(id);
   if (!howl) return;
   state.lastSfxAt.set(id, now);

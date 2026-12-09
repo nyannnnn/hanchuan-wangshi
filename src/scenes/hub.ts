@@ -160,8 +160,20 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
     if (y < GROUND_Y - 150 || y > GROUND_Y + 60 || idx < 0 || idx >= slotKinds.length) return;
     const slot = slotKinds[idx];
     playSfx('click');
-    if (slot.kind === 'built') handlers.onBuilding(slot.id);
-    else if (slot.kind === 'free') handlers.onEmptySlot();
+    if (slot.kind === 'built') {
+      // press feedback: the building dips 2 px and flashes white for ~2 frames
+      const sp = sprites.get(slot.id);
+      if (sp) {
+        const y0 = sp.y;
+        sp.y = y0 + 2;
+        sp.tint = 0xffffff;
+        window.setTimeout(() => {
+          sp.y = y0;
+          sp.tint = tintFor(slot.id);
+        }, 70);
+      }
+      handlers.onBuilding(slot.id);
+    } else if (slot.kind === 'free') handlers.onEmptySlot();
   });
 
   // --- slots ---

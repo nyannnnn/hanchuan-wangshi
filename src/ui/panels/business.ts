@@ -4,11 +4,10 @@ import {
   managerBonus, upgradeBusiness, upgradeCost, visualStage, assign,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
-import { btn, failText, h, toast, refuse } from '../dom';
+import { btn, buyFx, failText, h, toast, refuse } from '../dom';
 import type { Ui } from '../context';
 import { t } from '../i18n';
 import { brotherName, durationText, formatRate, roleName } from '../names';
-import { playSfx } from '../sound';
 import { sheetHeader } from '../shell';
 
 function kv(k: string, v: string | HTMLElement): HTMLElement {
@@ -51,7 +50,7 @@ export function openBusinessSheet(ui: Ui, id: string): void {
           : btn(t('common.upgrade'), () => {
               const r = upgradeBusiness(game.state, id, data);
               if (!r.ok) return refuse(failText(r.reason));
-              playSfx('buy');
+              buyFx();
               ui.celebrate(id);
               toast(t('toast.upgraded', { name: def.name, n: game.state.businesses[id].level }));
               game.changed();
@@ -111,7 +110,7 @@ export function openBuildSheet(ui: Ui): void {
         btn(t('hub.build'), () => {
           const r = upgradeBusiness(state, def.id, data);
           if (!r.ok) return refuse(failText(r.reason));
-          playSfx('buy');
+          buyFx();
           toast(t('toast.built', { name: def.name }));
           game.changed();
           shell.closeSheet();

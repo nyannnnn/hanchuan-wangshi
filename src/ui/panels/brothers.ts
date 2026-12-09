@@ -7,11 +7,10 @@ import {
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
 import type { Ui } from '../context';
-import { btn, failText, h, toast, refuse } from '../dom';
+import { btn, buyFx, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
 import { brotherName, businessName, nodeName, roleName } from '../names';
 import { sheetHeader } from '../shell';
-import { playSfx } from '../sound';
 
 let openId: string | null = null; // detail page being shown
 
@@ -107,7 +106,7 @@ function openRecruit(ui: Ui): void {
           btn(t('brothers.recruit'), () => {
             const res = game.withRng((rng) => recruit(state, r.id, rng, data));
             if (!res.ok) return refuse(failText(res.reason));
-            playSfx('buy');
+            buyFx();
             toast(t('brothers.recruited', { role: r.name }));
             game.changed();
             draw();
@@ -194,14 +193,14 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
     lvlBtns.push(btn(t('brothers.breakthrough'), () => {
       const r = breakthrough(state, b.id, data);
       if (!r.ok) return refuse(failText(r.reason));
-      playSfx('buy');
+      buyFx();
       done(t('brothers.breakthroughDone'));
     }, { wide: true, disabled: (state.items[key] ?? 0) < 1, reason: t('brothers.breakthroughNeed') }));
   } else {
     lvlBtns.push(btn(t('brothers.levelUp'), () => {
       const r = levelUp(state, b.id, data);
       if (!r.ok) return refuse(failText(r.reason));
-      playSfx('buy');
+      buyFx();
       done(t('brothers.levelUpDone', { n: b.level }));
     }, { kind: 'primary', wide: true, sub: formatMoney(cost), disabled: state.money < cost, reason: t('toast.noMoney') }));
   }
@@ -228,7 +227,7 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
     actions.append(btn(t('brothers.buy', { name: buyName, cost: formatMoney(price) }), () => {
       const r = buyGear(state, slot, tierMax, data);
       if (!r.ok) return refuse(failText(r.reason));
-      playSfx('buy');
+      buyFx();
       done();
     }, { disabled: state.money < price, reason: t('toast.noMoney') }));
     row.append(actions);

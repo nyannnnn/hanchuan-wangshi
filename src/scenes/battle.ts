@@ -133,6 +133,7 @@ export async function startBattleScene(
     document.removeEventListener('visibilitychange', onVisibility);
     app.ticker.stop();
     hud?.destroy();
+    view.dispose();
     app.destroy(true, { children: true, texture: false });
     wrap.remove();
   }
