@@ -3,6 +3,9 @@ import { SAVE_VERSION, createHustleState, isGameState } from './state';
 import type { GameState } from '../types';
 import nicknames from '../../data/nicknames.json';
 import { nicknameForId } from './hash';
+import roles from '../../data/roles.json';
+import { placeSquad } from '../systems/formation';
+import type { RolesFile } from '../types';
 
 export const SAVE_KEY = 'hcws.save';
 export const BACKUP_KEY = 'hcws.save.bak';
@@ -86,6 +89,12 @@ export const MIGRATIONS: Migrations = {
       return out;
     });
     return { ...old, items, brothers, gear: { bag, seq, rolls: 0, lastDrops: [] } };
+  },
+  // v6 -> v7 (S18): squad formation. Seats today's squad the way the old auto-placement did, protagonist front-centre.
+  6: (old) => {
+    const squad = ((old.brothers as { id: string; role: string; assignment?: { kind?: string } }[]) ?? [])
+      .filter((b) => b.assignment?.kind === 'squad');
+    return { ...old, formation: placeSquad(squad, undefined, roles as RolesFile) };
   },
 };
 

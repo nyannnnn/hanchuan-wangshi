@@ -160,6 +160,7 @@ export class BattleView {
     this.light = LIGHTS[Math.min(LIGHTS.length, Math.max(1, o.era)) - 1];
     this.dir = new FxDirector(this.fxHost(), this.recipes, this.stageFx);
     this.dir.spark = o.assets.spark;
+    this.dir.pvfx = o.assets.pvfx;
     this.buildScene(o);
     this.consume(); // the 'start' event builds the formation
     if (o.boss && this.bossName) {
@@ -353,6 +354,27 @@ export class BattleView {
   // --- main loop ----------------------------------------------------------------------------------------
 
   /** `rdt` = real seconds since the last frame. */
+  /**
+   * Name and role labels must never stack: a label that would sit on another unit's body or under a more important
+   * label fades out. Bosses and whoever just fought win; front lanes beat the lanes behind them. (S18)
+   */
+  private deconflictLabels(t: number): void {
+    const list = [...this.units.values()].filter((u) => u.alive);
+    const score = (u: UnitView) => (u.boss ? 100 : 0) + (t < u.focusUntil ? 50 : 0) - u.root.y * 0.01;
+    list.sort((a, b) => score(b) - score(a));
+    const shown: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const hit = (a: { x0: number; y0: number; x1: number; y1: number }, b: { x0: number; y0: number; x1: number; y1: number }) =>
+      a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    for (const u of list) {
+      const r = u.labelRect();
+      const onBody = list.some((o) => o !== u && hit(r, o.bodyRect()));
+      const stacked = shown.some((o) => hit(r, o));
+      const important = u.boss || t < u.focusUntil;
+      u.labelWant = (important || (!onBody && !stacked)) && !stacked ? 1 : 0;
+      if (u.labelWant) shown.push(r);
+    }
+  }
+
   tick(rdt: number): void {
     rdt = Math.min(rdt, 0.05);
     this.realTime += rdt;
@@ -394,6 +416,7 @@ export class BattleView {
         this.aura(u, dt);
       }
       this.auras.update(dt, t);
+      this.deconflictLabels(t);
     } else {
       // frozen: keep bars/positions in sync without advancing time
       for (const u of this.units.values()) u.layout();
@@ -696,8 +719,9 @@ export class BattleView {
     });
     // dust kicked up while running in
     this.dir.kick(a.cx - dir * 10, a.root.y - 2, -dir, dash);
-    if (dash) this.dir.trail(a, walk, 0.025, 0x8fd3ff);
+    if (dash) { this.dir.trail(a, walk, 0.025, 0x8fd3ff); this.dir.dashLines(a.cx, a.cy, dir, walk); }
     else if (prof.trail) this.dir.trail(a, walk, 0.045, this.colorsOf(a).core);
+    this.dir.skid(a.cx - dir * 6, a.root.y - 2, dir);
   }
 
   private throwProjectile(a: UnitView, t: UnitView, flight: number): void {
@@ -763,9 +787,12 @@ export class BattleView {
     t.sqy = 0.88;
     this.squashTo(t, 1, 1, 0.16);
     if (kb >= 5) this.fx.after(0.07, () => t.alive && this.dir.kick(t.cx, t.root.y - 2, dir, false)); // dust along the knockback slide
+    if (kb >= 5) this.dir.skid(t.cx, t.root.y - 2, dir);
+    if (e.crit || kb >= 7) this.dir.knockTrail(t.cx - dir * 4, t.cy, dir);
     if (e.hp > 0 && !t.raged && e.hp < t.maxHp * 0.3) {
       t.raged = true;
       this.auras.start(t, 'rage', this.fx.time + 1.8, RAGE_COLORS);
+      this.dir.statusClip('berserk', t, 1.8);
       this.dir.impactRing(t.cx, t.root.y, C.red);
       this.particles.burst(t.cx, t.root.y - 4, { count: 8, color: [C.red, C.ember, C.orange], speed: [40, 110], angle: [-Math.PI * 0.85, -Math.PI * 0.15], gravity: -30, life: [0.3, 0.6], size: [2, 3], additive: true });
     }
@@ -781,6 +808,7 @@ export class BattleView {
     this.particles.burst(x, t.root.y - 2, { count: heavy ? 6 : 3, color: 0xb9c3d4, speed: [14, 46], angle: [-Math.PI * 0.95, -Math.PI * 0.05], life: [0.35, 0.6], size: [3, 4], grow: 4 });
     this.dir.hitFx({ x, y, footY: t.root.y, dir, crit: e.crit, heavy, melee: !a.ranged && !ult });
     if (a.side === 'ally') this.combo.hit(this.fx.time);
+    a.focusUntil = t.focusUntil = this.fx.time + 1.2; // their labels stay up while they fight
 
     if (heavy) {
       this.hitStop(60 + Math.random() * 20);

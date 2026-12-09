@@ -2,6 +2,7 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import manifest from '../../assets/manifest.json';
 import type { AssetEntry, AssetManifest } from '../types';
+import { loadPvfx, type PvfxSet } from './fx/pvfx';
 
 // Vite turns each PNG into a base-relative, cache-friendly URL; keys look like "/assets/units/x.png".
 const urls = import.meta.glob('/assets/**/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
@@ -38,6 +39,8 @@ export interface BattleAssets {
   backdrop: Texture[];
   /** hit-spark frames (vfx_spark_a) */
   spark: Texture[];
+  /** CC0 PVFX clips (impacts, smears, dust, auras) */
+  pvfx: PvfxSet;
   portraitUrl: string;
   storyPortrait: Texture;
 }
@@ -90,6 +93,7 @@ export async function loadBattleAssets(roles: string[], district: string): Promi
     unit: (role) => unitSheets.get(role) ?? generic,
     boss,
     spark: spark.frames,
+    pvfx: await loadPvfx(),
     backdrop: layers,
     portraitUrl: urls[`/assets/${portrait.path}`],
     storyPortrait: story.frames[0],

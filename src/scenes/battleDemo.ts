@@ -40,6 +40,9 @@ export async function runBattleDemo(root: HTMLElement, params: URLSearchParams):
   if (w === 'rain' || w === 'snow') battleDebug.weather = w;
   if (params.get('fx') === 'low' || params.get('fx') === 'high') battleDebug.fxQuality = params.get('fx') as 'low' | 'high';
   const speed = Number(params.get('speed') ?? 1);
+  const fxLog: { kind: string; at: number }[] = [];
+  (window as unknown as Record<string, unknown>).__fxLog = fxLog;
+  battleDebug.onFx = (kind) => fxLog.push({ kind, at: performance.now() });
   battleDebug.onReady = (h) => {
     if (speed === 2) h.view.setSpeed(2);
     (window as unknown as Record<string, unknown>).__battle = h;

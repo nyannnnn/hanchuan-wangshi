@@ -299,7 +299,7 @@ export function vignetteTexture(): Texture {
 
 // --- combo counter ------------------------------------------------------------------------------------
 
-/** "N 连击" on the right edge when hits chain within one second. Pops on every hit, fades one second after the last. */
+/** "N 连击" on the right edge, up in the sky band above every unit (y 104), when hits chain within one second. Pops on every hit, fades one second after the last. */
 export class ComboCounter {
   readonly container = new Container();
   private readonly num: BitmapText;
@@ -309,7 +309,7 @@ export class ComboCounter {
   private pop = 0;
   private alphaT = 0;
 
-  constructor(word: string, private readonly x = VIRTUAL_W - 14, private readonly y = 150) {
+  constructor(word: string, private readonly x = VIRTUAL_W - 14, private readonly y = 104) {
     const base = { fontFamily: 'monospace', fontWeight: 'bold' as const, stroke: { color: 0x2e222f, width: 4 } };
     this.num = new BitmapText({ text: '0', style: { ...base, fontSize: 34, fill: 0xf9c22b } });
     this.label = new BitmapText({ text: word, style: { ...base, fontFamily: 'sans-serif', fontSize: 14, fill: 0xfbff86 } });

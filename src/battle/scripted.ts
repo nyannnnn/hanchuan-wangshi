@@ -26,7 +26,7 @@ function scriptedUnit(u: ScriptedUnit, id: string, side: 'ally' | 'enemy', data:
 function partyAllies(state: GameState, data: GameData): BattleUnit[] {
   const squad = squadMembers(state);
   const pool = squad.length ? squad : state.brothers.filter((b) => b.id === PLAYER_ID).concat(state.brothers).slice(0, 1);
-  if (pool.length) return buildAllies(pool, data);
+  if (pool.length) return buildAllies(pool, data, state.formation);
   const p = data.start.player;
   return placeRows([scriptedUnit({ role: p.role, level: p.level, stats: p.baseStats, name: state.player.name }, 'party0', 'ally', data)], data);
 }

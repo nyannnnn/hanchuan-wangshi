@@ -419,7 +419,7 @@ export function runProfile(opts: RunOptions): RunResult {
     const node = data.turf.nodes.find((n) => n.id === nodeId)!;
     const seed = rng((r) => r.int(0, 0x7fffffff));
     const squad = squadMembers(state);
-    const result = runBattle({ seed, allies: buildAllies(squad, data), enemies: buildEnemySquad(node, data), autoUltimate: true }, data);
+    const result = runBattle({ seed, allies: buildAllies(squad, data, state.formation), enemies: buildEnemySquad(node, data), autoUltimate: true }, data);
     const won = result.winner === 'ally';
     res.battles += 1;
     if (!won) { res.losses += 1; if (process.env.SIM_DEBUG) console.error(`LOSS ${nodeId} t=${(clock.ms/86400000).toFixed(3)}d ${result.winner} dur ${result.duration.toFixed(0)} squad ${squad.map((b) => b.role[0] + b.level).join(',')} pow ${sqPower().toFixed(0)} vs ${enemyPowerAt(node, data).toFixed(0)}`); }

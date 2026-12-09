@@ -25,7 +25,7 @@ async function playBattle(host: HTMLElement, game: Game, nodeId: string, seed: n
   const result = runBattle(
     {
       seed,
-      allies: buildAllies(squadMembers(state), data),
+      allies: buildAllies(squadMembers(state), data, state.formation),
       enemies: buildEnemySquad(node, data),
       autoUltimate: state.settings.autoUltimate,
     },

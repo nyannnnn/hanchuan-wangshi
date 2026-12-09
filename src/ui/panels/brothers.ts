@@ -1,6 +1,6 @@
 // 兄弟 tab: roster grid with portrait cards (tap one to open the character view), the bag, and recruiting 小弟.
 import {
-  currentEra, recruit, recruitCost, recruitableRoles, squadMembers, squadPower, gachaCard,
+  activeSynergies, currentEra, getFormation, recruit, recruitCost, recruitableRoles, roleWeight, slotRow, squadMembers, squadPower, gachaCard,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
 import type { Ui } from '../context';
@@ -13,6 +13,7 @@ import { assignmentText, loyaltyBar } from '../pickers';
 import { openCharacterView } from '../charview';
 import { openBag } from '../gearui';
 import { renderRecruitSection } from './gacha';
+import { openFormation } from './formation';
 
 let section: 'roster' | 'recruit' = 'roster'; // 兄弟 tab sub-section (S16: 招人)
 
@@ -66,11 +67,20 @@ function renderRoster(ui: Ui): HTMLElement {
   wrap.append(grid);
   wrap.append(
     h('div', 'btn-row sticky',
+      btn(t('formation.btn'), () => openFormation(ui, () => ui.refresh()), { wide: true, sub: t('formation.active', { n: activeCount(ui) }) }),
       btn(t('char.bag'), () => openBag(ui), { wide: true, sub: t('char.bagCount', { n: state.gear.bag.length, max: data.gear.bagMax }) }),
       btn(t('brothers.recruit'), () => openRecruit(ui), { kind: 'primary', wide: true, sub: formatMoney(recruitCost(state, data)) }),
     ),
   );
   return wrap;
+}
+
+/** Synergies the saved formation triggers (the 阵型 button shows it). */
+function activeCount(ui: Ui): number {
+  const { state, data } = ui.game;
+  const slots = getFormation(state, data);
+  const members = slots.flatMap((id, i) => { const b = state.brothers.find((x) => x.id === id); return b ? [{ role: b.role, row: slotRow(i), roleWeight: roleWeight(b, data) }] : []; });
+  return activeSynergies(members, data).length;
 }
 
 function openRecruit(ui: Ui): void {

@@ -38,6 +38,16 @@ export interface BattleUnit {
   tint?: number;
   /** View-only colour variant id of the role sheet (data/palettes.json). */
   palette?: string;
+  /** S18 synergy: flat crit chance added on top of 身法. */
+  critBonus?: number;
+  /** S18 synergy: opening shield (share of max HP) that lasts `seconds`. */
+  startShield?: { share: number; seconds: number };
+  /** S18 synergy: energy at the opening bell. */
+  startEnergy?: number;
+  /** S18: how many heads this unit counts as for role synergies (gacha recruits at 稀有+ count 2). Default 1. */
+  roleWeight?: number;
+  /** S18 enemy traits (data/enemies.json > traits): flanker, bruiser, sniper. */
+  traits?: string[];
 }
 
 export type BattleEvent =
@@ -47,6 +57,8 @@ export type BattleEvent =
   | {
       t: number; kind: 'hit'; actor: string; target: string; skillId?: string; damage: number; crit: boolean;
       blocked: boolean; absorbed: number; hp: number; actorEnergy: number; targetEnergy: number;
+      /** Splash from a 横扫 enemy: a secondary hit with no wind-up of its own. */
+      splash?: boolean;
       /** Attacker's hp after lifesteal, when it healed. */
       actorHp?: number;
     }
@@ -63,6 +75,8 @@ export interface BattleUnitView {
   maxHp: number; stats: Stats;
   /** View-only hints copied from BattleUnit. */
   tint?: number; palette?: string;
+  /** Enemy traits, for the view's markers. */
+  traits?: string[];
 }
 
 export interface BattleConfig {
@@ -123,8 +137,10 @@ export class Battle {
     ].map((def) => {
       const maxHp = data.battle.hp.perVitality * def.stats.vitality + data.battle.hp.perLevel * def.level;
       return {
-        def, hp: maxHp, maxHp, attack: def.stats.attack, agility: def.stats.agility, gauge: def.firstStrikeGauge ?? 0, energy: 0,
-        cooldown: 0, alive: true, phase2: false, shield: 0, shieldUntil: 0, tauntUntil: 0, stunUntil: 0, slowUntil: 0,
+        def, hp: maxHp, maxHp, attack: def.stats.attack, agility: def.stats.agility, gauge: def.firstStrikeGauge ?? 0,
+        energy: Math.min(data.battle.energyMax - 1, def.startEnergy ?? 0),
+        cooldown: 0, alive: true, phase2: false, shield: def.startShield ? Math.round(def.startShield.share * maxHp) : 0,
+        shieldUntil: def.startShield ? def.startShield.seconds : 0, tauntUntil: 0, stunUntil: 0, slowUntil: 0,
         slowValue: 0, skipNext: false, atkBuffUntil: 0, atkBuffValue: 0, critBuffUntil: 0, critBuffValue: 0, ready: false,
       };
     });
@@ -134,6 +150,7 @@ export class Battle {
         id: f.def.id, name: f.def.name, side: f.def.side, role: f.def.role, row: f.def.row, slot: f.def.slot,
         level: f.def.level, boss: !!f.def.boss, maxHp: f.maxHp, stats: f.def.stats,
         ...(f.def.tint !== undefined ? { tint: f.def.tint } : {}), ...(f.def.palette ? { palette: f.def.palette } : {}),
+        ...(f.def.traits?.length ? { traits: f.def.traits } : {}),
       })),
     });
   }
@@ -219,6 +236,14 @@ export class Battle {
       const back = foes.filter((o) => o.def.row === 'back');
       if (back.length) return this.rng.pick(back);
     }
+    if (!forceAny && !onlyBack && f.def.traits?.length) {
+      // S18 enemy traits (a taunt above still overrides them)
+      if (f.def.traits.includes('sniper')) return foes.reduce((lo, o) => (o.hp < lo.hp ? o : lo), foes[0]);
+      if (f.def.traits.includes('flanker')) {
+        const back = foes.filter((o) => o.def.row === 'back');
+        if (back.length) return this.rng.pick(back);
+      }
+    }
     if (forceAny || this.isRanged(f)) return this.rng.pick(foes);
     const front = foes.filter((o) => o.def.row === 'front');
     return this.rng.pick(front.length ? front : foes);
@@ -239,6 +264,11 @@ export class Battle {
       if (target) {
         this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id });
         this.hit(f, target, this.data.battle.basicMSkill);
+        if (f.def.traits?.includes('bruiser') && target.def.row === 'front') {
+          // 横扫: the rest of the front row eats a share of the blow
+          const split = this.data.enemies.traitParams.bruiserSplit;
+          for (const o of this.foes(f)) if (o !== target && o.def.row === 'front') this.hit(f, o, this.data.battle.basicMSkill * split, undefined, true);
+        }
       }
     }
     this.checkEnd();
@@ -330,7 +360,7 @@ export class Battle {
   }
 
   /** damage = 武力 × m_skill × 100 / (100 + 体魄_target) × U(0.9, 1.1) × c */
-  private hit(actor: Fighter, target: Fighter, mSkill: number, skillId?: string): void {
+  private hit(actor: Fighter, target: Fighter, mSkill: number, skillId?: string, splash = false): void {
     if (!target.alive) return;
     const b = this.data.battle;
     const crit = this.rng.chance(this.critChance(actor));
@@ -358,7 +388,7 @@ export class Battle {
     this.gainEnergy(target, b.energyGain.received);
     this.emit({
       t: this.time, kind: 'hit', actor: actor.def.id, target: target.def.id, skillId, damage, crit, blocked, absorbed,
-      hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy, ...(actorHp !== undefined ? { actorHp } : {}),
+      hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy, ...(actorHp !== undefined ? { actorHp } : {}), ...(splash ? { splash: true } : {}),
     });
     if (target.hp <= 0) {
       target.alive = false;
@@ -373,7 +403,7 @@ export class Battle {
   /** Crit chance = 5% + 身法 × perAgility percentage points, capped at 50%; 绝技 buffs add on top (max 100%). */
   private critChance(f: Fighter): number {
     const c = this.data.battle.crit;
-    return critChance(f.agility, c, this.time < f.critBuffUntil ? f.critBuffValue : 0);
+    return critChance(f.agility, c, (this.time < f.critBuffUntil ? f.critBuffValue : 0) + (f.def.critBonus ?? 0));
   }
 
   private gainEnergy(f: Fighter, amount: number): void {

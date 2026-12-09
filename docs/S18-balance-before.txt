@@ -1,0 +1,65 @@
+npm warn exec The following package was not found and will be installed: tsx@4.23.15
+
+=== CASUAL (4 sessions/day × 8 min, seed 1, 11 days simulated) ===
+Milestone               Simulated     Target        Result
+First turf node taken   6.0 min       ≤ 5 min       FAIL
+Era 1 boss beaten       1.58 d        ≤ 3 d         PASS
+Era 2 boss beaten       4.17 d        ≤ 8 d         PASS
+Era 3 boss beaten       8.42 d        ≤ 11 d        PASS
+Final milestone         10.42 d       12 d–14 d     FAIL
+Diagnostics:
+  era 1 boss: day 1.58, ¥406.5/s, squad power 662.4 vs boss 609.0 (1.09×)
+  era 2 boss: day 4.17, ¥2064.4/s, squad power 1064.8 vs boss 992.1 (1.07×)
+  era 3 boss: day 8.42, ¥4368.5/s, squad power 1511.4 vs boss 1095.9 (1.38×)
+  time per node (h): 0.1 0.0 0.0 3.9 0.0 0.0 0.0 0.1 33.9 0.0 24.0 0.0 0.0 10.0 0.0 0.0 0.0 4.0 20.0 4.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 82.0
+  first 10 play min: 25 purchases, longest gap 360 s
+  longest wall: 3.42 d stuck before kaifaqu_venue2
+  gear drops: 54 extra items salvaged for ¥2.1万; worn at end: 332 231 121 211 121
+  battles 81 (lost 48), sweeps 765 (¥846.6 earned), nodes cleared 30/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 849 (turf 306, daily 146, achievement 341, refund 56), spent 800; 80 pulls, 19 daily goals + 18 achievements claimed
+  pulled 普通 43 (exp 55.1), 精良 23 (exp 17.3), 稀有 12 (exp 5.5), 传说 2 (exp 2.1)
+  roster: 14/16 recruits (model 13.9), avg 4.1★, 0 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  gear model: first clears over the map 普通 20.0 / 精良 9.0 / 稀有 2.6 / 珍藏 0.3 (32 items)
+    era 1: per 100 sweeps 普通 6.0 / 精良 0.0 / 稀有 0.0 / 珍藏 0.0; mean stat multiplier 1.00
+    era 2: per 100 sweeps 普通 3.6 / 精良 2.1 / 稀有 0.3 / 珍藏 0.0; mean stat multiplier 1.12
+    era 3: per 100 sweeps 普通 2.4 / 精良 2.4 / 稀有 1.0 / 珍藏 0.2; mean stat multiplier 1.23
+  at end: ¥8172.8万 in hand, ¥4926.9/s, squad power 1511.4, 名声 1.8万
+
+=== ACTIVE (32 sessions/day × 20 min, seed 1, 6 days simulated, hub hustle 10 min/day) ===
+Milestone               Simulated     Target        Result
+First turf node taken   1.8 min       ≥ 3 min       FAIL
+Era 1 boss beaten       0.05 d        ≥ 1 d         FAIL
+Era 2 boss beaten       1.00 d        ≥ 3 d         FAIL
+Era 3 boss beaten       4.54 d        ≥ 4 d         PASS
+Final milestone         5.63 d        ≥ 5 d         PASS
+Diagnostics:
+  era 1 boss: day 0.05, ¥21.9/s, squad power 612.3 vs boss 609.0 (1.01×)
+  era 2 boss: day 1.00, ¥308.0/s, squad power 994.4 vs boss 992.1 (1.00×)
+  era 3 boss: day 1.08, ¥482.6/s, squad power 1124.9 vs boss 1095.9 (1.03×)
+  era 3 boss: day 1.54, ¥1156.0/s, squad power 1276.4 vs boss 1095.9 (1.16×)
+  era 3 boss: day 3.08, ¥2416.0/s, squad power 1436.5 vs boss 1095.9 (1.31×)
+  era 3 boss: day 4.54, ¥3649.3/s, squad power 1469.8 vs boss 1095.9 (1.34×)
+  time per node (h): 0.0 0.0 0.0 0.1 0.1 0.0 0.0 0.0 0.3 0.5 0.0 0.0 0.0 0.0 0.0 0.0 1.4 0.0 0.5 21.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 2.0 11.0 37.0 35.0
+  first 10 play min: 19 purchases, longest gap 152 s
+  longest wall: 1.54 d stuck before kaifaqu_venue2
+  gear drops: 58 extra items salvaged for ¥2.5万; worn at end: 233 232 231 212 121
+  battles 119 (lost 31), sweeps 620 (¥672.2 earned), nodes cleared 33/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 954 (turf 396, daily 122, achievement 341, brawl 23, refund 72), spent 900; 90 pulls, 16 daily goals + 18 achievements claimed
+  pulled 普通 51 (exp 62.0), 精良 24 (exp 19.5), 稀有 13 (exp 6.2), 传说 2 (exp 2.3)
+  roster: 14/16 recruits (model 14.1), avg 4.3★, 1 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  gear model: first clears over the map 普通 20.0 / 精良 9.0 / 稀有 2.6 / 珍藏 0.3 (32 items)
+    era 1: per 100 sweeps 普通 6.0 / 精良 0.0 / 稀有 0.0 / 珍藏 0.0; mean stat multiplier 1.00
+    era 2: per 100 sweeps 普通 3.6 / 精良 2.1 / 稀有 0.3 / 珍藏 0.0; mean stat multiplier 1.12
+    era 3: per 100 sweeps 普通 2.4 / 精良 2.4 / 稀有 1.0 / 珍藏 0.2; mean stat multiplier 1.23
+  at end: ¥3345.4万 in hand, ¥4066.1/s, squad power 1492.9, 名声 1.8万
+
+Some pacing targets are not met (H6 tunes data/). (22.0 s)
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

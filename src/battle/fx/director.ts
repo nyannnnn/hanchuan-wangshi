@@ -10,6 +10,7 @@ import type { UnitView } from '../unitView';
 import { FxLayer } from './layer';
 import { C, colorOf } from './palette';
 import { fxQuality } from './quality';
+import { playPvfx, pvfxExtras, type PlayOpts, type PvfxName, type PvfxSet } from './pvfx';
 import * as T from './textures';
 
 export interface FxHost {
@@ -56,10 +57,39 @@ export class FxDirector {
   private stamp: Container | null = null;
   /** vfx_spark_a frames (set by the view once the assets are loaded) */
   spark: Texture[] | null = null;
+  /** CC0 PVFX clips (set by the view once the assets are loaded; empty = the code-drawn effects only) */
+  pvfx: PvfxSet = {};
 
   constructor(private readonly host: FxHost, private readonly recipes: Record<string, FxRecipe>, readonly stageFx: Container) {
     this.layer = new FxLayer(fxQuality.low ? 30 : 64);
     T.prewarm();
+  }
+
+  /** Plays one imported clip with its pivot at (x, y); false when it is missing. */
+  private clip(name: PvfxName, x: number, y: number, o: PlayOpts = {}): boolean {
+    return playPvfx(this.layer, this.pvfx[name], x, y, o);
+  }
+
+  /** A looping status clip on a unit's feet for `dur` seconds (power-up and berserk auras). */
+  statusClip(name: 'power_up_aura' | 'berserk', u: UnitView, dur: number): void {
+    const c = this.pvfx[name];
+    if (!c || !pvfxExtras()) return;
+    playPvfx(this.layer, c, u.cx, u.root.y - 2, { life: dur, loopFps: 1000 / c.ms, additive: false, alpha: 0.9, scale: u.boss ? 2 : 1 });
+  }
+
+  /** Speed lines behind a unit that dashes in (they trail the way it runs). */
+  dashLines(x: number, y: number, dir: number, dur: number): void {
+    if (pvfxExtras()) this.clip('speed_lines', x - dir * 6, y, { flip: dir < 0, life: Math.max(0.2, dur), loopFps: 20, additive: true, alpha: 0.9 });
+  }
+
+  /** Skid dust at the feet: dashes and knockback slides. `dir` is the way the unit is travelling. */
+  skid(x: number, footY: number, dir: number): void {
+    if (this.pvfx.skid_dust) this.clip('skid_dust', x, footY, { flip: dir < 0, speed: 1.6, ground: true, alpha: 0.9 });
+  }
+
+  /** A heavy blow throws the target back along a short trail. */
+  knockTrail(x: number, y: number, dir: number): void {
+    if (pvfxExtras()) this.clip('knockback_trail', x, y, { flip: dir < 0, speed: 1.8, additive: true, alpha: 0.85 });
   }
 
   recipe(id: string | undefined): FxRecipe | undefined {
@@ -276,23 +306,39 @@ export class FxDirector {
   hitFx(o: { x: number; y: number; footY: number; dir: number; crit: boolean; heavy: boolean; melee: boolean }): void {
     const { x, y } = o;
     const tone = o.crit ? 'gold' : 'white';
-    this.layer.spawn({ tex: T.popFrames(), x, y, life: 0.12, scale: o.heavy ? 2 : 1, tint: o.crit ? C.gold : C.white, additive: true, fadeOut: 0.3 });
-    if (this.spark) this.layer.spawn({ tex: this.spark, x, y, life: o.heavy ? 0.24 : 0.18, scale: o.heavy ? 2 : 1, tint: o.crit ? C.cream : 0xffffff, additive: true, fadeOut: 0.3 });
+    const flip = o.dir < 0;
+    // CC0 impact clips (S18); the code-drawn pop and spark remain the fallback and the quiet-quality layer
+    const art = !!this.pvfx.punch_hit;
+    if (art) {
+      if (o.crit) this.clip('crit_hit', x, y, { flip, speed: 1.7 });
+      else this.clip('punch_hit', x, y, { flip, speed: o.heavy ? 1.3 : 1.7, scale: 1 });
+    } else {
+      this.layer.spawn({ tex: T.popFrames(), x, y, life: 0.12, scale: o.heavy ? 2 : 1, tint: o.crit ? C.gold : C.white, additive: true, fadeOut: 0.3 });
+      if (this.spark) this.layer.spawn({ tex: this.spark, x, y, life: o.heavy ? 0.24 : 0.18, scale: o.heavy ? 2 : 1, tint: o.crit ? C.cream : 0xffffff, additive: true, fadeOut: 0.3 });
+    }
     if (o.melee) {
       this.smear(x - o.dir * 4, y, o.dir, tone, o.heavy ? 4 : 2);
-      const ang = (o.dir > 0 ? 180 : 0) + (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 25);
-      this.layer.spawn({ tex: T.crescent(ang, tone, o.heavy), x: x - o.dir * 6, y, life: 0.12, additive: true, fadeOut: 0.6, scaleEnd: 1 });
+      if (art && pvfxExtras()) {
+        if (o.heavy) this.clip('axe_smear', x - o.dir * 10, y, { flip, speed: 2.2, additive: true, alpha: 0.9 });
+        else if (Math.random() < 0.5) this.clip('quickdraw_slash', x - o.dir * 6, y, { flip, speed: 2.4, additive: true, alpha: 0.85 });
+      } else {
+        const ang = (o.dir > 0 ? 180 : 0) + (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 25);
+        this.layer.spawn({ tex: T.crescent(ang, tone, o.heavy), x: x - o.dir * 6, y, life: 0.12, additive: true, fadeOut: 0.6, scaleEnd: 1 });
+      }
     }
     if (o.crit) {
-      this.layer.spawn({ tex: T.starburst('gold'), x, y, life: 0.2, scale: 2, additive: true, fadeOut: 0.3 });
+      if (!art) this.layer.spawn({ tex: T.starburst('gold'), x, y, life: 0.2, scale: 2, additive: true, fadeOut: 0.3 });
+      else if (pvfxExtras()) this.clip('uppercut', x, o.footY - 2, { flip, speed: 1.6, alpha: 0.95 });
       this.host.invert(2);
       this.host.flash(C.gold, 0.22, 0.1);
       this.host.particles.burst(x, y, { count: 6, color: [C.cream, C.gold], speed: [140, 280], life: [0.1, 0.2], size: [1, 2], additive: true, drag: 4 });
-    } else if (o.heavy) {
+    } else if (o.heavy && !art) {
       this.layer.spawn({ tex: T.starburst('white'), x, y, life: 0.16, scale: 1, additive: true, fadeOut: 0.3 });
     }
     if (o.heavy) {
-      this.layer.spawn({ tex: T.ringFrames(2, 0.34).slice(0, 5), x: o.x, y: o.footY - 2, life: 0.3, tint: C.white, additive: true, fadeOut: 0.5, ground: true });
+      if (!(art && this.clip('shockwave_ring', x, o.footY - 2, { speed: 2, ground: true, alpha: 0.9 }))) {
+        this.layer.spawn({ tex: T.ringFrames(2, 0.34).slice(0, 5), x: o.x, y: o.footY - 2, life: 0.3, tint: C.white, additive: true, fadeOut: 0.5, ground: true });
+      }
       this.kick(o.x, o.footY - 2, o.dir, true);
     } else if (Math.random() < 0.4) this.kick(o.x, o.footY - 2, o.dir, false);
   }
@@ -313,6 +359,7 @@ export class FxDirector {
 
   /** 绝技 landing: a coloured ground ring and a tall flat ring, so the blow reads as a shockwave in the role's colour. */
   impactRing(x: number, footY: number, colour: number): void {
+    if (this.pvfx.ground_slam && pvfxExtras()) this.clip('ground_slam', x, footY, { speed: 1.6, ground: true });
     this.layer.spawn({ tex: T.ringFrames(3, 0.34), x, y: footY - 2, life: 0.5, tint: colour, additive: true, scale: 2, fadeOut: 0.5, ground: true });
     this.layer.spawn({ tex: T.ringFrames(2, 1), x, y: footY - 28, life: 0.32, tint: colour, additive: true, scale: 1, fadeOut: 0.5 });
   }
@@ -324,6 +371,11 @@ export class FxDirector {
       count: n, color: [C.white, C.fog, C.steel], speed: [30, strong ? 150 : 90], angle: [dir > 0 ? -Math.PI * 0.95 : -Math.PI * 0.55, dir > 0 ? -Math.PI * 0.45 : -Math.PI * 0.05],
       gravity: 380, life: [0.3, 0.6], size: [2, 3], floor: y + 6, bounce: 0.25,
     });
+    if (this.pvfx.dust_puff && pvfxExtras()) {
+      if (strong && this.pvfx.landing_dust) this.clip('landing_dust', x, y, { flip: dir < 0, speed: 1.7, ground: true, alpha: 0.95 });
+      else if (Math.random() < 0.6) this.clip('dust_puff', x - dir * 4, y, { flip: dir < 0, speed: 1.7, ground: true, alpha: 0.9 });
+      return;
+    }
     this.puffs(x - dir * 4, y, strong ? 2 : 1, 8);
   }
 
@@ -398,6 +450,7 @@ export class FxDirector {
     }
     if (a.pulse > (a.kind === 'boss' ? 0.9 : 1.0)) {
       a.pulse = 0;
+      if (a.kind === 'attack' || a.kind === 'crit') this.statusClip('power_up_aura', u, 0.7);
       this.layer.spawn({ tex: T.ringFrames(2, 0.34).slice(0, 5), x: u.cx, y: u.root.y - 2, life: 0.5, tint: a.color, additive: true, fadeOut: 0.5, scale: u.boss ? 2 : 1 });
     }
   }

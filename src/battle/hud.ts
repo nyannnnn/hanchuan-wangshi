@@ -14,6 +14,10 @@ const CSS = `
 .bt-btn.on{background:#7a5a1e;border-color:#e0b04a !important;color:#fff4cf}
 .bt-btn.down,.bt-port.down{transform:translateY(2px) scale(.96);box-shadow:0 1px 0 #120f18}
 .bt-btn[hidden]{display:none}
+.bt-syn{position:absolute;left:8px;top:10px;display:flex;gap:4px}
+.bt-badge{width:26px;height:26px;background:#2a2433;border:2px solid #e0b04a;box-shadow:0 0 6px rgba(224,176,74,.55);display:grid;place-items:center;border-radius:2px;animation:bt-glow 1.6s ease-in-out infinite alternate}
+.bt-badge img{width:20px;height:20px;image-rendering:pixelated}
+@keyframes bt-glow{from{box-shadow:0 0 3px rgba(224,176,74,.35)}to{box-shadow:0 0 9px rgba(224,176,74,.9)}}
 .bt-bar{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
 .bt-port{position:relative;width:58px;height:78px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transition:none}
 .bt-ring{position:relative;width:54px;height:54px;border-radius:50%;background:conic-gradient(#58b8ff calc(var(--p,0)*1%),#2b2838 0);padding:3px}
@@ -35,7 +39,10 @@ const CSS = `
 export interface HudOptions {
   strings: BattleStrings;
   portraitUrl: string;
-  allies: { id: string; roleName: string }[];
+  /** `portraitUrl` is that brother's own portrait (falls back to `portraitUrl` above). */
+  allies: { id: string; roleName: string; portraitUrl?: string }[];
+  /** Active role synergies, shown as small badges (S18). */
+  synergies?: { id: string; name: string; text: string; iconUrl: string }[];
   canSkip: boolean;
   autoDefault: boolean;
   onTap(id: string): void;
@@ -82,7 +89,7 @@ export class BattleHud {
       const b = el('button', 'bt-port') as HTMLButtonElement;
       const ring = el('div', 'bt-ring');
       const img = new Image();
-      img.src = o.portraitUrl;
+      img.src = a.portraitUrl ?? o.portraitUrl;
       img.draggable = false;
       ring.appendChild(img);
       const role = el('div', 'bt-role');
@@ -97,8 +104,19 @@ export class BattleHud {
       bar.appendChild(b);
     }
 
+    const badges = el('div', 'bt-syn');
+    for (const sy of o.synergies ?? []) {
+      const b = el('div', 'bt-badge');
+      b.title = `${sy.name}：${sy.text}`;
+      const icon = new Image();
+      icon.src = sy.iconUrl;
+      icon.draggable = false;
+      icon.alt = '';
+      b.append(icon);
+      badges.appendChild(b);
+    }
     this.result.className = 'bt-result';
-    this.root.append(top, bar, this.result);
+    this.root.append(top, badges, bar, this.result);
   }
 
   private button(text: string, cls: string, onClick: () => void): HTMLButtonElement {
