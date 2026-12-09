@@ -1,0 +1,675 @@
+{
+ "id": "ch09",
+ "gate": {
+  "rank": "big_brother"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s06"
+  },
+  {
+   "op": "music",
+   "id": "hub_era2"
+  },
+  {
+   "op": "say",
+   "text": "一方大哥。"
+  },
+  {
+   "op": "say",
+   "text": "这个称呼，是人们在背后叫出来的。他自己没有承认，也没有否认。"
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥！我能不能自己去收一笔账？"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "什么账？"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "河沿的一个老板，欠了咱们三千块的货款，拖了俩月了。我一个人去，保证拿回来！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "河沿那边，不太平。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我知道！但是总得有人去。我不想总跟着人跑，我也想露一手！"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "小六，你这个性子……"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "老猫哥，我保证，就一趟！"
+  },
+  {
+   "op": "say",
+   "text": "他嬉皮笑脸，眼里却有一团火，是那种急着想被承认的火。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "带上大刘。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "不用！大刘哥太显眼了！我一个人，来去如风！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……天黑前回来。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "保证！"
+  },
+  {
+   "op": "say",
+   "text": "他一溜烟跑了，破运动服的下摆，在风里甩来甩去。"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "天黑了。小六没回来。"
+  },
+  {
+   "op": "say",
+   "text": "晚上九点，台球厅的座机响了。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "喂？"
+  },
+  {
+   "op": "say",
+   "text": "电话那头，没有说话，只有风声。然后是一个很轻的、几乎听不见的声音。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大……哥……河沿……救……"
+  },
+  {
+   "op": "sfx",
+   "id": "click"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "小六？小六！"
+  },
+  {
+   "op": "say",
+   "text": "电话断了。"
+  },
+  {
+   "op": "say",
+   "text": "周婉的脸，一瞬间白得像纸。她抬起头，看着{player}，嘴唇在发抖。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "河沿。他在河沿。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "大刘，叫人。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我去开车！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "老猫，找韩冬。五分钟后，楼下集合。"
+  },
+  {
+   "op": "say",
+   "text": "他抓起外套，冲了出去。雪，下得很大。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s11"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "say",
+   "text": "河沿，夜里的河面结了冰，白茫茫一片。"
+  },
+  {
+   "op": "say",
+   "text": "岸边的巷子里，一摊血，在雪地里，红得刺眼。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "这是……这是小六的鞋！"
+  },
+  {
+   "op": "say",
+   "text": "一只白球鞋，孤零零地躺在雪里，鞋带还系着。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "找。"
+  },
+  {
+   "op": "say",
+   "text": "他们顺着血迹，一路追到河边的废仓库。"
+  },
+  {
+   "op": "say",
+   "text": "仓库里，一群人围成一圈。圈里躺着一个人，浑身是血，蜷缩着，一动不动。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "呵，来得挺快。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "放人。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "放人？你知道他偷了我们多少货吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他没有偷。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "那就是你的人欠我们的。欠债，就得还。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "废什么话，直接干！"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 17,
+      "power": 110
+     },
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 17,
+      "power": 110
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 17,
+      "power": 105
+     },
+     {
+      "role": "dingMen",
+      "name": "看场的",
+      "level": 17,
+      "power": 105
+     }
+    ],
+    "district": "heyan"
+   },
+   "win": "won9",
+   "lose": "lost9"
+  },
+  {
+   "op": "label",
+   "name": "lost9"
+  },
+  {
+   "op": "say",
+   "text": "一根钢管砸在他背上，他的膝盖一软，跪在地上。"
+  },
+  {
+   "op": "say",
+   "text": "大刘用整个身子，把他护在底下。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "{player}，你先走！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不走。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬一个人冲了进来，踢翻了两个。剩下的人，被他的狠劲吓住了。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr9"
+  },
+  {
+   "op": "label",
+   "name": "won9"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "最后一个人倒下的时候，仓库里，只剩下喘息声。"
+  },
+  {
+   "op": "label",
+   "name": "aftr9"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "{player}跪在小六身边。"
+  },
+  {
+   "op": "say",
+   "text": "他的脸肿得认不出来了，一只眼睛睁不开，嘴里全是血。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "小六。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "……大哥。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "别说话。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我……没丢人……我没哭……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你没哭。"
+  },
+  {
+   "op": "say",
+   "text": "他的眼泪，却在这时候，一滴一滴落下来，混着血，在雪地里，洇开。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s10"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "say",
+   "text": "医院走廊，惨白的灯，冰冷的长椅。"
+  },
+  {
+   "op": "say",
+   "text": "手术室的灯，亮了四个钟头。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "hurt"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "他还那么小……他才十九岁……"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "大刘。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我不该让他一个人去的……我应该……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不是你的错。"
+  },
+  {
+   "op": "say",
+   "text": "大刘蹲在墙角，抱着头，一个一米九的壮汉，哭得像个孩子。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "他前天还跟我说，他想攒钱，给他妈买药……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他会好的。"
+  },
+  {
+   "op": "say",
+   "text": "他在长椅上坐了下来，一动不动，直到天亮。"
+  },
+  {
+   "op": "say",
+   "text": "护士从手术室里出来，摘下口罩。"
+  },
+  {
+   "op": "say",
+   "who": "extra02",
+   "text": "命保住了，但很严重。要住院一个月。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谢谢。"
+  },
+  {
+   "op": "say",
+   "text": "他慢慢站起来，腿已经麻了。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s06"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "三天后，台球厅。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "查清楚了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "说。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "那天晚上动手的，不是河沿的人。他们是被雇来的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谁雇的？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "一家叫“新世纪”的房地产公司。老板姓冯。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "冯世昌。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "没听说过。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "这个人，刚从省城回来，盘下了新区一大片地。他的手，在寒川，伸得很长。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "他图什么？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他让他的人，假装成金四爷的手下，打伤小六。目的很简单——"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "让我们和金四爷，打起来。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "对。两败俱伤，他坐收渔利。"
+  },
+  {
+   "op": "say",
+   "text": "屋子里，没有人说话。炉子里，煤块啪地爆开一声。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，这笔账，得算。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我知道。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "现在有两条路。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "一，去找金四爷，把真相告诉他，双方联手对付姓冯的。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "二，将计就计，趁着两边闹僵，拿下整个南市场。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "告诉金四爷真相。",
+     "set": {
+      "ch09_told_jin": true
+     },
+     "goto": "tell"
+    },
+    {
+     "text": "将计就计，借战事拿下南边。",
+     "set": {
+      "ch09_used_war": true
+     },
+     "goto": "war"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "tell"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "告诉他。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他会信吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他是个讲规矩的人。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，这是白白放弃一个机会。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "小六躺在床上。我不能让别人，拿他当棋子。"
+  },
+  {
+   "op": "say",
+   "text": "老猫点点头，没再说话。"
+  },
+  {
+   "op": "give",
+   "fame": 200
+  },
+  {
+   "op": "jump",
+   "to": "merged9"
+  },
+  {
+   "op": "label",
+   "name": "war"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "战事已经起了。不用，白不用。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "……你确定？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我确定。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "但是你这样，就是把小六的血，当成了本钱。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……我知道。"
+  },
+  {
+   "op": "say",
+   "text": "他的声音很低，低得几乎听不见。"
+  },
+  {
+   "op": "say",
+   "text": "周婉没有再说话，转身出去了。门，轻轻合上。"
+  },
+  {
+   "op": "loyalty",
+   "who": "char05",
+   "amount": -10
+  },
+  {
+   "op": "label",
+   "name": "merged9"
+  },
+  {
+   "op": "give",
+   "business": "pawnshop"
+  },
+  {
+   "op": "give",
+   "money": 10000
+  },
+  {
+   "op": "flag",
+   "key": "ch09_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

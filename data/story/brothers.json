@@ -1,15 +1,202 @@
 {
-  "_note": "Story characters. brothers = story 兄弟 (join the roster via a `give` command); characters = other speakers (name and portrait only). Generic test entries only until the chapters are written.",
+  "_note": "Story characters. brothers = story 兄弟 (join the roster via a `give` command); characters = other speakers (name and portrait only). char00 and extra00 are generic test entries.",
   "brothers": [
+    {
+      "id": "char01",
+      "name": "大刘",
+      "role": "dingMen",
+      "baseStats": {
+        "attack": 8.0,
+        "vitality": 20,
+        "agility": 5.0,
+        "wisdom": 3.0
+      },
+      "portrait": "char01",
+      "ultimateId": "gangchang_tiequan"
+    },
+    {
+      "id": "char02",
+      "name": "小六",
+      "role": "shenShou",
+      "baseStats": {
+        "attack": 10,
+        "vitality": 8.0,
+        "agility": 15.0,
+        "wisdom": 3.0
+      },
+      "portrait": "char02",
+      "ultimateId": "liulian_ti"
+    },
+    {
+      "id": "char03",
+      "name": "老猫",
+      "role": "junShi",
+      "baseStats": {
+        "attack": 6.0,
+        "vitality": 9.6,
+        "agility": 9.6,
+        "wisdom": 21.6
+      },
+      "portrait": "char03",
+      "ultimateId": "fudi_chouxin"
+    },
+    {
+      "id": "char04",
+      "name": "黑子",
+      "role": "daShou",
+      "baseStats": {
+        "attack": 19.5,
+        "vitality": 15.6,
+        "agility": 10.4,
+        "wisdom": 2.6
+      },
+      "portrait": "char04",
+      "ultimateId": "zhongquan_chuji"
+    },
+    {
+      "id": "char05",
+      "name": "周姐",
+      "role": "zhangFang",
+      "baseStats": {
+        "attack": 3.3,
+        "vitality": 6.6,
+        "agility": 5.5,
+        "wisdom": 17.6
+      },
+      "portrait": "char05",
+      "ultimateId": "jingda_xisuan"
+    },
+    {
+      "id": "char06",
+      "name": "韩冬",
+      "role": "shenShou",
+      "baseStats": {
+        "attack": 19,
+        "vitality": 15.2,
+        "agility": 28.5,
+        "wisdom": 5.7
+      },
+      "portrait": "char06",
+      "ultimateId": "zhencha_tuxi"
+    },
     {
       "id": "char00",
       "name": "测试兄弟",
       "role": "dingMen",
-      "baseStats": { "attack": 8, "vitality": 24, "agility": 5, "wisdom": 3 },
+      "baseStats": {
+        "attack": 8,
+        "vitality": 24,
+        "agility": 5,
+        "wisdom": 3
+      },
       "portrait": "char00"
     }
   ],
   "characters": [
-    { "id": "extra00", "name": "路人", "portrait": "char00" }
+    {
+      "id": "char07",
+      "name": "炮哥",
+      "portrait": "char07"
+    },
+    {
+      "id": "char08",
+      "name": "金四爷",
+      "portrait": "char08"
+    },
+    {
+      "id": "char09",
+      "name": "冯总",
+      "portrait": "char09"
+    },
+    {
+      "id": "char10",
+      "name": "阿彪",
+      "portrait": "char10"
+    },
+    {
+      "id": "char11",
+      "name": "秦副局长",
+      "portrait": "char11"
+    },
+    {
+      "id": "char12",
+      "name": "杨副市长",
+      "portrait": "char12"
+    },
+    {
+      "id": "char13",
+      "name": "林老板",
+      "portrait": "char13"
+    },
+    {
+      "id": "char14",
+      "name": "父亲",
+      "portrait": "char14"
+    },
+    {
+      "id": "char15",
+      "name": "苏晓雨",
+      "portrait": "char15"
+    },
+    {
+      "id": "extra00",
+      "name": "路人",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra01",
+      "name": "混混",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra02",
+      "name": "护士",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra03",
+      "name": "电视播音员",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra04",
+      "name": "保安",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra05",
+      "name": "民警",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra06",
+      "name": "小伙计",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra07",
+      "name": "医生",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra08",
+      "name": "老工人",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra09",
+      "name": "司机",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra10",
+      "name": "工头",
+      "portrait": "char00"
+    },
+    {
+      "id": "extra11",
+      "name": "军官",
+      "portrait": "char00"
+    }
   ]
 }

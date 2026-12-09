@@ -1,0 +1,560 @@
+{
+ "id": "ch07",
+ "gate": {
+  "business": {
+   "id": "ktv",
+   "level": 5
+  }
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s09"
+  },
+  {
+   "op": "music",
+   "id": "hub_era2"
+  },
+  {
+   "op": "say",
+   "text": "KTV开张一个月，生意比想象中还要好。"
+  },
+  {
+   "op": "say",
+   "text": "走廊里的霓虹灯一闪一闪，包间里传出走调的《真心英雄》，还有人在跟着节拍拍桌子。"
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "前台来了个人，非说要见你。穿着旧军装，吊儿郎当的。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "叫什么？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "说是……你的战友。姓韩。"
+  },
+  {
+   "op": "say",
+   "text": "他怔了一下。五年里，他听过这个名字很多次，在风雪里，在战壕里，在无数个熄了灯的夜晚。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "让他进来。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "走廊尽头，一个人走了过来。"
+  },
+  {
+   "op": "say",
+   "text": "他很高，很瘦，身上套着一件敞着怀的旧军装，脖子上缠着一条灰围巾。短寸，眉眼很锋利，嘴角有点坏笑。"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长！"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "韩冬。"
+  },
+  {
+   "op": "say",
+   "text": "两个人对视了三秒钟，然后同时笑了出来。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我找了你四个月！从边防找到老家，跑了三个省，才打听到你在寒川！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你不是还有半年才退伍？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "提前了。连里说我打了人，给了个处分，让我提前滚蛋。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你打谁了？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "一个排长。他说咱班的人是废物。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你打赢了？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "那还用说。"
+  },
+  {
+   "op": "say",
+   "text": "两个人拥抱在一起，用力拍着对方的背。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，你现在混得不错啊。KTV，台球厅，还有一帮兄弟。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "运气。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "运气？你要是只有运气，我早就把你抢了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "想试试？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "早想了。在部队你每次都让着我。今天，咱们动真格的。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "哎，两位，别打坏了东西啊！这音响一万多！"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥！他是谁？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "战友。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "那我得替你当裁判！"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "shenShou",
+      "name": "韩冬",
+      "level": 12,
+      "power": 260,
+      "ultimateId": "zhencha_tuxi"
+     }
+    ]
+   },
+   "win": "won7",
+   "lose": "lost7"
+  },
+  {
+   "op": "label",
+   "name": "lost7"
+  },
+  {
+   "op": "say",
+   "text": "他的肩膀挨了一记肘击，往后退了三步。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，你的脚，慢了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "五年没练了。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "那就练回来！"
+  },
+  {
+   "op": "jump",
+   "to": "aftr7"
+  },
+  {
+   "op": "label",
+   "name": "won7"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "他一个侧身，把对方的手腕反剪过去，膝盖压在对方背上。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "认输！认输！班长你还是这么阴！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "实战，没有阴不阴。"
+  },
+  {
+   "op": "label",
+   "name": "aftr7"
+  },
+  {
+   "op": "say",
+   "text": "韩冬揉着手腕，笑得眼睛都眯起来。"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，我现在身无分文，欠了三个月房租，连饭都吃不起。你收留我吧。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "收留你，可以。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "那太好了！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "但得守规矩。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "什么规矩？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不碰白面儿，不欺负老实人，兄弟有难，大家扛。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "就这？这不就是当兵的规矩吗。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "对。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我跟定你了，班长。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "不过我有个条件。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "说。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我不想一辈子当个小弟。我想干大事。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "慢慢来。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我不想慢。我想快一点。"
+  },
+  {
+   "op": "say",
+   "text": "他笑着说，笑里有一点别的什么东西，转瞬就没了。"
+  },
+  {
+   "op": "give",
+   "brother": "char06"
+  },
+  {
+   "op": "give",
+   "money": 8000
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s14"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "老猫安排的饭局，在市中心的一间茶楼。"
+  },
+  {
+   "op": "say",
+   "text": "雅间里坐着一个人。五十来岁，方下巴，眼袋很重，穿一件深灰色夹克，没戴帽子。"
+  },
+  {
+   "op": "show",
+   "who": "char11",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "坐。我姓秦，秦振国。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "秦局长。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "副的。别叫局长，叫老秦就行。"
+  },
+  {
+   "op": "say",
+   "text": "他给自己倒了一杯茶，慢悠悠地吹着气。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "你的事，我都知道。北站，南市场，KTV。你做得不错。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "秦局长想说什么？"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "我这个人，不爱绕弯子。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "寒川现在很乱。下岗的人多，混饭吃的人也多。我手底下的人，一天要处理二十起打架斗殴。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "我不想管你们怎么混。我只想要三样东西。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "街面安静。不碰白面儿。不要出人命。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我答应。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "只要你守这三条，我手底下的人，对你的事，睁一只眼，闭一只眼。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "秦局长，这是……"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "这是我对你们的承诺。同样，你们也得给我一个承诺。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "什么？"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "出了事，我会第一个找你。"
+  },
+  {
+   "op": "say",
+   "text": "他放下茶杯，盯着{player}的眼睛。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "text": "两个人的手，在茶桌上方，握了一下。他的手，干燥，粗糙，像一块老树皮。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s09"
+  },
+  {
+   "op": "say",
+   "text": "回KTV的路上，韩冬一直没说话。"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "嗯。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "你信他吗？那个姓秦的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不信。但用得着。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "当官的，都一个样。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他不是为了我们，他是为了他自己的位子。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "那咱们为了什么？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为了活下去。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬点点头，把围巾拉紧了一点。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "好。我记着。"
+  },
+  {
+   "op": "give",
+   "item": "breakthrough_10"
+  },
+  {
+   "op": "flag",
+   "key": "ch07_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

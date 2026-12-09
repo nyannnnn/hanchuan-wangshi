@@ -1,0 +1,891 @@
+{
+ "id": "ch14",
+ "gate": {
+  "business": {
+   "id": "construction_crew",
+   "level": 5
+  }
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s17"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "2001年4月。寒川的春天，来得很晚。"
+  },
+  {
+   "op": "say",
+   "text": "夜里，办公室的电视机，蓝光闪烁。所有人围坐着，没有人说话。"
+  },
+  {
+   "op": "show",
+   "who": "extra03",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra03",
+   "text": "本台消息。省委、省政府决定，在全省范围内，开展为期三个月的严打整治专项行动。"
+  },
+  {
+   "op": "say",
+   "who": "extra03",
+   "text": "据悉，寒川市公安局副局长秦振国，因涉嫌严重违纪违法，已被依法采取强制措施，接受调查。"
+  },
+  {
+   "op": "say",
+   "text": "屏幕上，一张熟悉的脸，被打上了马赛克。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "秦局长……"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "他这一倒，咱们的保护伞，就没了。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "镜头一转，会场主席台上，一个人，缓缓起身。",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "text": "他笑着，对着话筒，缓缓开口。",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "text": "镜头一转，会场主席台上，一排人，整齐地鼓掌。",
+   "if": {
+    "flag": "ch12_stay_qin"
+   }
+  },
+  {
+   "op": "show",
+   "who": "char12",
+   "side": "left",
+   "expr": "smiling",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "我们要以雷霆手段，彻底清除黑恶势力，还寒川一片朗朗乾坤。",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "这位是谁？笑得真……真和气。",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "杨广德。你前阵子，不是还喝过他的茶？",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他笑得越好看，下刀就越稳。",
+   "if": {
+    "flag": "ch12_yang"
+   }
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "关掉。"
+  },
+  {
+   "op": "say",
+   "text": "老猫关掉了电视。屏幕“啪”地一暗，只剩下一个白色的光点，渐渐消失。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "say",
+   "text": "第二天，第一家酒店被查封。第三天，夜总会、货运站、迪厅，一个接一个，贴上了封条。"
+  },
+  {
+   "op": "say",
+   "text": "办公室的电话，响了又响。周姐一个一个接，一个一个地挂。"
+  },
+  {
+   "op": "give",
+   "heat": 100
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "left",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "税务、工商、消防、治安，轮着查。每个人，都说是“例行检查”。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他们要的是什么？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "要的是我们倒。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "能撑多久？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "一个月。再往下，账上就是负的。"
+  },
+  {
+   "op": "say",
+   "text": "她把账本合上，眼睛里，有一点从没有过的疲惫。"
+  },
+  {
+   "op": "say",
+   "text": "下午，老猫匆匆推开办公室的门。他的脸，白得吓人。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "出事了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "说。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "阿彪，死了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "今天早晨，在皇朝夜总会的后巷，被人发现的。脖子上一刀，当场毙命。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "谁干的？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "警察在现场，找到了凶器。"
+  },
+  {
+   "op": "say",
+   "text": "他从公文包里，取出一张照片。一把折叠刀，躺在水泥地上，刀柄上，缠着一圈红布条。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "这是……咱们的刀。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "是。咱们的人，每人一把，红布条，是周姐缠的。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "少了一把。上个月，库房点数，丢了一把。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谁丢的？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我查了，没有记录。"
+  },
+  {
+   "op": "say",
+   "text": "没有人说话。屋子里，只有墙上挂钟的滴答声。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "通缉令，今晚就会下来。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长。"
+  },
+  {
+   "op": "say",
+   "text": "他的声音，有一点哑。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "你得想个办法。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我知道。"
+  },
+  {
+   "op": "say",
+   "text": "他坐在椅子上，闭上眼睛，听着窗外，雨点打在玻璃上，一滴一滴。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "避一避。先把人保住，等风头过去。",
+     "set": {
+      "ch14_hide": true
+     },
+     "goto": "hide"
+    },
+    {
+     "text": "找冯世昌当面算账。这笔账，该清了。",
+     "set": {
+      "ch14_confront": true
+     },
+     "goto": "confront"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "hide"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "避。人不能全折在这里。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "对。风头太硬，硬碰，吃亏的是我们。"
+  },
+  {
+   "op": "say",
+   "text": "那天夜里，他谁也没带，一个人，回了摊子。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "say",
+   "text": "摊子已经收了。炉子里，火快灭了。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你来了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "大刘。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我在等你。"
+  },
+  {
+   "op": "say",
+   "text": "他蹲在炉子边上，往里添了一块煤，火星噼噼啪啪地溅起来。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我想了一下午。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "想什么？"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "那把刀，是我的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不是你的。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "是我的。警察问，我就说是我的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "大刘！"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你听我说。你要是进去了，这帮兄弟，就散了。我进去，没人会散。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我不会让你替我……"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "不是替你。我是替咱们。"
+  },
+  {
+   "op": "say",
+   "text": "大刘笑了。还是那种傻乎乎的笑，嘴角咧着，脸颊上的肉都堆起来。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你记得吗？你小时候，被人堵在巷子里，是我冲上去挡的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "记得。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "那时候我就想，我这辈子，就跟着你了。"
+  },
+  {
+   "op": "say",
+   "text": "他站起身，摘下那顶狗皮帽子，轻轻放在炉子上。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "帽子你拿着。冬天，戴上，暖和。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "照顾好我叔。"
+  },
+  {
+   "op": "say",
+   "text": "他拍了拍{player}的肩膀，转身，走进夜色里。没有回头。"
+  },
+  {
+   "op": "flag",
+   "key": "char01_jailed",
+   "set": true
+  },
+  {
+   "op": "loyalty",
+   "who": "char01",
+   "amount": 10
+  },
+  {
+   "op": "jump",
+   "to": "merged14"
+  },
+  {
+   "op": "label",
+   "name": "confront"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不能躲。躲，就是认。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，你确定？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我确定。冯世昌设的局，我去会会他。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s18"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "say",
+   "text": "雨夜，开发区的工地。"
+  },
+  {
+   "op": "say",
+   "text": "塔吊的影子，在雨里，像一具巨大的骨架。泥浆，没过脚踝。"
+  },
+  {
+   "op": "say",
+   "text": "工棚里，亮着一盏灯。灯下，站着一个人，撑着伞，慢悠悠地抽烟。"
+  },
+  {
+   "op": "show",
+   "who": "char09",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "来了？"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯世昌。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "阿彪，是我杀的。"
+  },
+  {
+   "op": "say",
+   "text": "他笑着，雨水顺着伞骨，滴在他的金丝眼镜上。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "你想怎样？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你杀人，嫁祸。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "不。是你杀的。凶器在警察手里，动机，是你们抢地盘。逻辑，很完整。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "账本在我手里。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "我知道。所以，你今晚，走不出这个工地。"
+  },
+  {
+   "op": "say",
+   "text": "他把烟蒂扔进泥水里。四周，从黑暗里，一圈一圈，亮起手电筒。"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 29,
+      "power": 160
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 29,
+      "power": 160
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 29,
+      "power": 155
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 29,
+      "power": 155
+     },
+     {
+      "role": "dingMen",
+      "name": "冯家顶门",
+      "level": 29,
+      "power": 150
+     },
+     {
+      "role": "dingMen",
+      "name": "冯家顶门",
+      "level": 29,
+      "power": 150
+     }
+    ],
+    "district": "kaifaqu"
+   },
+   "win": "won14",
+   "lose": "lost14"
+  },
+  {
+   "op": "label",
+   "name": "lost14"
+  },
+  {
+   "op": "say",
+   "text": "钢管从背后砸下，他栽进泥里，满嘴泥浆。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬、小六、黑子，从黑暗里，一个一个冲出来。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥！"
+  },
+  {
+   "op": "say",
+   "text": "小六为他挡了一棍，当场倒下。血，混着雨，顺着手臂流下来。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr14"
+  },
+  {
+   "op": "label",
+   "name": "won14"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "钢管落进泥水里，一声接一声。"
+  },
+  {
+   "op": "say",
+   "text": "冯家的人，捂着胳膊，退进黑暗里。"
+  },
+  {
+   "op": "label",
+   "name": "aftr14"
+  },
+  {
+   "op": "say",
+   "text": "远处，传来警笛。一声，两声，越来越近。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "好好好。精彩。"
+  },
+  {
+   "op": "say",
+   "text": "他收起伞，转身，往停在不远处的黑色奔驰走去。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "站住！"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "警察来了，你想在这儿，跟我谈？"
+  },
+  {
+   "op": "say",
+   "text": "车门关上，引擎低吼，尾灯消失在雨幕里。"
+  },
+  {
+   "op": "say",
+   "text": "小六蜷在泥里，捂着手臂，咬着牙，一声没哼。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥……我没事……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "别说话。"
+  },
+  {
+   "op": "flag",
+   "key": "char02_injured",
+   "set": true
+  },
+  {
+   "op": "label",
+   "name": "merged14"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "say",
+   "text": "夜里。办公室。"
+  },
+  {
+   "op": "say",
+   "text": "铁皮垃圾桶里，火光跳动。周姐把一本一本账册，一页一页撕下来，扔进去。"
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "三年的账。每一笔收入，每一笔支出。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "烧了，没事吗？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "不烧，才有事。"
+  },
+  {
+   "op": "say",
+   "text": "她的手停了一下。最后一本，是第一页写着“{gang}”的那本。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "这是我写的第一页。"
+  },
+  {
+   "op": "say",
+   "text": "她盯着看了很久，然后，丢进火里。"
+  },
+  {
+   "op": "say",
+   "text": "火苗蹿起来，映在她脸上，亮晃晃的。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "烧完了。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "有一样东西，不能烧。"
+  },
+  {
+   "op": "say",
+   "text": "他从怀里，掏出那本黑色的账簿，放在桌上。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "冯世昌的账。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "带着吧。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "对。你带着。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "现在，这本账，是唯一能让你回来的东西。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "回来？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "你得走。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "寒川，待不下去了。通缉令，全省都在发。"
+  },
+  {
+   "op": "say",
+   "text": "他拍了拍账簿，像拍一个老朋友。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "一天，这本账，会把他们，一个一个，拉下来。"
+  },
+  {
+   "op": "say",
+   "text": "电话铃，在这时，响了。"
+  },
+  {
+   "op": "say",
+   "text": "周姐拿起听筒，听了几秒钟，脸色微变。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "找你的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谁？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "一个南方口音。"
+  },
+  {
+   "op": "flag",
+   "key": "ch14_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

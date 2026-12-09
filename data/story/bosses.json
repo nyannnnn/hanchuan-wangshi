@@ -1,0 +1,102 @@
+{
+  "bosses": [
+    {
+      "id": "boss_era1",
+      "chapter": "ch05",
+      "character": "char07",
+      "era": 1,
+      "lastNode": "beizhan_venue2",
+      "totalPower": 324,
+      "phases": 2,
+      "bossUnit": "炮哥",
+      "squad": [
+        {
+          "name": "炮哥",
+          "role": "daShou",
+          "power": 178,
+          "boss": true,
+          "ultimateId": "paoge_luangun"
+        },
+        {
+          "name": "黑子",
+          "role": "daShou",
+          "power": 81
+        },
+        {
+          "name": "混混",
+          "role": "shenShou",
+          "power": 32
+        },
+        {
+          "name": "混混",
+          "role": "shenShou",
+          "power": 33
+        }
+      ]
+    },
+    {
+      "id": "boss_era2",
+      "chapter": "ch10",
+      "character": "char08",
+      "era": 2,
+      "lastNode": "heyan_venue2",
+      "totalPower": 699,
+      "phases": 2,
+      "bossUnit": "金四爷",
+      "squad": [
+        {
+          "name": "金四爷",
+          "role": "junShi",
+          "power": 490,
+          "boss": true,
+          "ultimateId": "jin_guaizhang"
+        },
+        {
+          "name": "金家打手",
+          "role": "daShou",
+          "power": 105
+        },
+        {
+          "name": "金家打手",
+          "role": "shenShou",
+          "power": 104
+        }
+      ]
+    },
+    {
+      "id": "boss_era3",
+      "chapter": "ch13",
+      "character": "char10",
+      "era": 3,
+      "lastNode": "kaifaqu_venue2",
+      "totalPower": 1509,
+      "phases": 2,
+      "bossUnit": "阿彪",
+      "squad": [
+        {
+          "name": "阿彪",
+          "role": "shenShou",
+          "power": 756,
+          "boss": true,
+          "ultimateId": "abiao_hudiedao"
+        },
+        {
+          "name": "冯家打手",
+          "role": "dingMen",
+          "power": 251
+        },
+        {
+          "name": "冯家打手",
+          "role": "daShou",
+          "power": 251
+        },
+        {
+          "name": "冯家打手",
+          "role": "daShou",
+          "power": 251
+        }
+      ]
+    }
+  ],
+  "_note": "Era boss fights as data: totalPower = 1.5 x the era's last node (data/economy.json nodePowerBase x growth^k). The chapter script embeds the same squad; tests keep them equal. Phase 2 is the sim's boss rule (50% HP)."
+}

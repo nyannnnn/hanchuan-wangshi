@@ -1,0 +1,689 @@
+{
+ "id": "ch05",
+ "gate": {
+  "node": "beizhan_street2"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "入冬以来最大的一场雪，压在寒川头上。"
+  },
+  {
+   "op": "say",
+   "text": "北站的五个点，被一个一个拿下来了。炮哥的钱，越来越少。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他的账，今天到期。金四爷的人已经上门了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他会怎么做？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "狗急跳墙。"
+  },
+  {
+   "op": "say",
+   "text": "话音刚落，摊子外头走进来一个瘦巴巴的小混混，抖着手递过来一张字条。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "炮……炮哥让我给你……"
+  },
+  {
+   "op": "say",
+   "text": "字条上，歪歪扭扭的几个字："
+  },
+  {
+   "op": "say",
+   "text": "“今晚十点，北站货场。一个人来，敢不敢？”"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "他想一个人打你！"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他想要的是一对多。货场上埋伏着三十多个人。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我知道。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "那你还去？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他叫了，我不去，他永远是炮哥。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "say",
+   "text": "老厂区的街上，家家户户的窗口亮着灯。"
+  },
+  {
+   "op": "say",
+   "text": "有人从窗户里探出头来，看他走过，又缩了回去。"
+  },
+  {
+   "op": "say",
+   "text": "路过晓雨的面馆，门口站着她。"
+  },
+  {
+   "op": "show",
+   "who": "char15",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你要去哪儿？"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "北站。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "为什么？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "有些账，得算清楚。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你还回来吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "回来。"
+  },
+  {
+   "op": "say",
+   "text": "她沉默了一会儿，把手里一个热乎乎的东西塞给他。是一个烤红薯，用报纸包着。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "路上吃。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "text": "他走了。雪把他的背影一点点吃掉。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s07"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "say",
+   "text": "北站货场。几盏钠灯在大雪里发着昏黄的光，一节节集装箱，像一排冰冷的墓碑。"
+  },
+  {
+   "op": "say",
+   "text": "货场中央，站着一个胖大的人。皮夹克敞着，里头什么也没穿，胸口一条金链子，在灯下一晃一晃。"
+  },
+  {
+   "op": "show",
+   "who": "char07",
+   "side": "left",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "{player}！你他妈终于来了！"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "孙大炮。"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "老子这条街，被你拿了五个点！你知不知道老子欠了多少钱？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "知道。"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "你知道个屁！金四爷的账，一天不还，我这条命就悬在裤腰带上！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你把这笔账，转到了摊子上，转到了老百姓头上。"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "老百姓？老百姓算什么东西！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你的账，是你的。我爸的账，我今天来结。"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "好！好！有种！黑子——"
+  },
+  {
+   "op": "say",
+   "text": "一道黑影从集装箱后面走出来。他很高，很黑，鼻梁是断的，两只手缠着拳击胶带。"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "给我打！打死这个退伍兵！"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char04",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "炮哥，这人，我来。"
+  },
+  {
+   "op": "say",
+   "text": "他走进雪里，一步一步，没出声。"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "炮哥",
+      "level": 10,
+      "power": 178,
+      "boss": true,
+      "ultimateId": "paoge_luangun"
+     },
+     {
+      "role": "daShou",
+      "name": "黑子",
+      "level": 10,
+      "power": 81,
+      "ultimateId": "zhongquan_chuji"
+     },
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 10,
+      "power": 32
+     },
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 10,
+      "power": 33
+     }
+    ],
+    "district": "beizhan"
+   },
+   "clear": "beizhan_venue2",
+   "win": "won5",
+   "lose": "lost5"
+  },
+  {
+   "op": "label",
+   "name": "lost5"
+  },
+  {
+   "op": "sfx",
+   "id": "lose"
+  },
+  {
+   "op": "say",
+   "text": "黑子一拳打在他的肋骨上。他喉咙一甜，眼前一黑，倒进雪里。"
+  },
+  {
+   "op": "say",
+   "text": "远处，有人在喊他的名字。大刘、小六、老猫、周姐，一个一个从货场外面冲进来——是他们，把人从雪里拖了出来。"
+  },
+  {
+   "op": "say",
+   "text": "炮哥的人本来要追，却被老猫提前报了警的警笛，吓退了。"
+  },
+  {
+   "op": "say",
+   "text": "那一夜，炮哥没有赢，{player}也没有输。只是，他知道，下一次，他不会再倒下。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr5"
+  },
+  {
+   "op": "label",
+   "name": "won5"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "炮哥抓起一根钢筋，吼得整个货场都在抖。"
+  },
+  {
+   "op": "say",
+   "text": "可钢筋砸在雪地里，砸出一个坑。钠灯下，他喘着粗气，膝盖一点一点沉下去。"
+  },
+  {
+   "op": "say",
+   "who": "char07",
+   "text": "你……你……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你输了。"
+  },
+  {
+   "op": "say",
+   "text": "炮哥跪在雪地里，大口大口地喘。他没有求饶，只是用那双充血的眼睛，死死瞪着{player}。"
+  },
+  {
+   "op": "label",
+   "name": "aftr5"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "show",
+   "who": "char04",
+   "side": "left",
+   "expr": "hurt"
+  },
+  {
+   "op": "say",
+   "text": "黑子靠着一个集装箱，坐在雪里。他的嘴角在流血，手上的胶带松了一半。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你为什么替他打？"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "欠债。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "多少？"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "两万。我爸得了肺病，我欠了炮哥两万。我替他打了三年，一场黑拳一百，还到现在。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他骗你。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "……我知道。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你还打吗？"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "我不知道。"
+  },
+  {
+   "op": "say",
+   "text": "他看着自己的手，看着那一圈松掉的胶带，像看着一件别人的东西。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你想走，可以走。想留，也可以留。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "为什么不杀我？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我不杀没有输的人。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "我输了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你没有输。你只是欠债。"
+  },
+  {
+   "op": "say",
+   "text": "黑子低下头，肩膀轻轻抖了一下。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "我替你还那两万。你欠的，我不让你背。",
+     "set": {
+      "ch05_paid_heizi": true
+     },
+     "goto": "paid"
+    },
+    {
+     "text": "你走吧。以后的路，你自己走。",
+     "set": {
+      "ch05_let_heizi_go": true
+     },
+     "goto": "gone"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "paid"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我替你还那两万。以后你不欠任何人。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "……为什么？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "因为你是个能打的人。能打的人，不该被钱压着。"
+  },
+  {
+   "op": "say",
+   "text": "黑子沉默了很久。他把手上的胶带一圈一圈拆下来，递给了{player}。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "我这条命，以后是你的。"
+  },
+  {
+   "op": "give",
+   "money": -2000
+  },
+  {
+   "op": "give",
+   "brother": "char04"
+  },
+  {
+   "op": "loyalty",
+   "who": "char04",
+   "amount": 40
+  },
+  {
+   "op": "jump",
+   "to": "merged5"
+  },
+  {
+   "op": "label",
+   "name": "gone"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你走吧。你想去哪儿，都行。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "text": "他爬起来，一瘸一拐地走进雪里，没有回头。"
+  },
+  {
+   "op": "say",
+   "text": "过了几天，摊子旁边的台阶上，多了一个人，抱着胳膊，靠着墙，像一尊石像。"
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "我不欠你什么。但是……我想看看，你到底是什么样的人。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你自己看。"
+  },
+  {
+   "op": "give",
+   "brother": "char04"
+  },
+  {
+   "op": "loyalty",
+   "who": "char04",
+   "amount": 10
+  },
+  {
+   "op": "label",
+   "name": "merged5"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "music",
+   "id": "hub_era1"
+  },
+  {
+   "op": "say",
+   "text": "炮哥连夜跑了。有人说他坐上了南下的火车，有人说他在半路被债主截住了。"
+  },
+  {
+   "op": "say",
+   "text": "总之，从那以后，寒川再也没人见过孙大炮。"
+  },
+  {
+   "op": "show",
+   "who": "char14",
+   "side": "right",
+   "expr": "neutral"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "text": "那天夜里，{player}回到摊子，父亲还没睡，坐在炉子边上抽烟。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "听说，孙大炮……没了？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "走了。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "那笔账……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不用还了。"
+  },
+  {
+   "op": "say",
+   "text": "老人手里的烟，抖了一下。烟灰落在袖口上，他没拍。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "你爹这辈子，没求过人。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "……谢了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "爸。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "嗯？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "回家吃饭吧。"
+  },
+  {
+   "op": "say",
+   "text": "老人抹了把眼睛，咳了两声，站起来，背过身去收拾炉子。"
+  },
+  {
+   "op": "say",
+   "text": "那一年，北站的人，开始叫他“哥”。"
+  },
+  {
+   "op": "give",
+   "item": "breakthrough_10",
+   "money": 3000
+  },
+  {
+   "op": "flag",
+   "key": "ch05_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

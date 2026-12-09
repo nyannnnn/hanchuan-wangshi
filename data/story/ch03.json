@@ -1,0 +1,515 @@
+{
+ "id": "ch03",
+ "gate": {
+  "node": "laochang_market1"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "music",
+   "id": "hub_era1"
+  },
+  {
+   "op": "say",
+   "text": "老厂区拿下了三条街，炮哥的人开始绕着摊子走。"
+  },
+  {
+   "op": "say",
+   "text": "可北站那边，有间台球厅，还在往下烂。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "往前走，就是北站。台球厅在铁道边上。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "听说，快倒了。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "烂透了。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s06"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "铁道边上，一间两层的矮楼，门口的灯箱，在风里晃。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "就是这儿。以前是钢厂工会的活动室，后来被人承包了，改成了台球厅。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "现在谁在管？"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "北站“黄毛”那一伙。几个混混，开着场子收保护费，自个儿也不会算账，去年亏得连台呢子布都换不起。"
+  },
+  {
+   "op": "say",
+   "text": "门口的牌子歪着，霓虹灯管坏了一截，“台球”两个字，只剩半边亮。"
+  },
+  {
+   "op": "say",
+   "text": "里头烟雾缭绕，桌面破了好几个口子。几个青年叼着烟，把脚翘在桌沿上。"
+  },
+  {
+   "op": "show",
+   "who": "extra01",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "谁啊？生人勿进，没看牌子？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "来接场子。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "接场子？你知道这场子是谁的吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "现在是我的。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "哈！哥几个，来了个疯子！"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "混混",
+      "level": 3,
+      "power": 42
+     },
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 3,
+      "power": 42
+     },
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 3,
+      "power": 42
+     }
+    ]
+   },
+   "win": "won3",
+   "lose": "lost3"
+  },
+  {
+   "op": "label",
+   "name": "lost3"
+  },
+  {
+   "op": "say",
+   "text": "他被一杆球棍抽在肩上，疼得倒吸冷气。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "小心！"
+  },
+  {
+   "op": "say",
+   "text": "大刘一把抱住那个混混的腰，把人整个举起来，砸在球桌上。一屋子人愣了，没人再敢上前。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr3"
+  },
+  {
+   "op": "label",
+   "name": "won3"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "球杆折了三根，球滚了一地。"
+  },
+  {
+   "op": "say",
+   "text": "黄毛那帮人缩在墙角，没人敢吭声。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "钥匙。"
+  },
+  {
+   "op": "label",
+   "name": "aftr3"
+  },
+  {
+   "op": "music",
+   "id": "hub_era1"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "那个叫“黄毛”的领头的，哆哆嗦嗦把钥匙交出来，带着人跑了。"
+  },
+  {
+   "op": "say",
+   "text": "整间屋子，一下安静了。"
+  },
+  {
+   "op": "say",
+   "text": "收银台后头，一个女人没动。"
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "你们打完了？"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你是？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "周婉。这儿的账房。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "场子换主了，你可以走。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我不走。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为什么？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "这三年的账本都在我手上。谁偷了钱，谁糊弄了谁，我都记着。你要是想接手，不看账，一个月就赔光。"
+  },
+  {
+   "op": "say",
+   "text": "她把一本厚厚的账簿往柜台上一磕，啪地一声。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "你叫什么？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "{player}。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "{player}。你会算账吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不会。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "那你得留下我。"
+  },
+  {
+   "op": "say",
+   "text": "大刘在旁边小声嘀咕。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "这娘们儿，真横……"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我听见了。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "嘿嘿，嘿嘿。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你为什么留下？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我爹是钢厂的会计。厂子黄了，他一口气没上来，人就没了。我只会算账。我想看着，这笔账，最后是怎么算完的。"
+  },
+  {
+   "op": "say",
+   "text": "她眼里没有泪，只有一股冷冷的、倔强的光。"
+  },
+  {
+   "op": "give",
+   "brother": "char05"
+  },
+  {
+   "op": "give",
+   "business": "pool_hall"
+  },
+  {
+   "op": "say",
+   "text": "场子里的老伙计们，还站在角落里。有端茶倒水的，有擦桌子的，有看门的。"
+  },
+  {
+   "op": "say",
+   "text": "周婉翻着账本，头也不抬。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "这些人，跟了黄毛三年，也挨了黄毛三年的打。你要不要留，你自己定。"
+  },
+  {
+   "op": "say",
+   "text": "她顿了顿。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "要是你想换自己的人，也行。账面上，能多挣两成。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "老伙计都留下。他们没错。",
+     "set": {
+      "ch03_kept_staff": true
+     },
+     "goto": "kept"
+    },
+    {
+     "text": "换成自己人，场子要管得住。",
+     "set": {
+      "ch03_own_people": true
+     },
+     "goto": "swap"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "kept"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "都留下。工钱，我来发。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "……你确定？账面上，你会亏。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "亏一点，没事。他们也有家。"
+  },
+  {
+   "op": "say",
+   "text": "周婉没说话。她低头在账簿上，重重地画了一笔。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "行。"
+  },
+  {
+   "op": "say",
+   "text": "她的声音比刚才低了半度。"
+  },
+  {
+   "op": "loyalty",
+   "who": "char05",
+   "amount": 10
+  },
+  {
+   "op": "jump",
+   "to": "merged"
+  },
+  {
+   "op": "label",
+   "name": "swap"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "换人。场子要管得住。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "这就对了。账面上，下个月能多两成。"
+  },
+  {
+   "op": "say",
+   "text": "她点点头，在账簿上画了一道线。但她的目光，在那些被挥手赶走的人身上，停了一瞬。"
+  },
+  {
+   "op": "label",
+   "name": "merged"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "say",
+   "text": "傍晚，雪停了。老厂区的街上，亮起了零零星星的灯。"
+  },
+  {
+   "op": "say",
+   "text": "回家的路上，大刘指着路边一间关了门的铺子。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "那是老王头的修车铺，他儿子进了号子，没人看铺子，关了仨月了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "去问问。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "问啥？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他要是想卖，我们接。要是不想卖，我们帮他开。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你……你这是要把整个老厂区都管起来啊。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "管不了整个。能管一条街，就先管一条街。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "嘿，那我就帮你看着这条街。"
+  },
+  {
+   "op": "give",
+   "business": "repair_shop"
+  },
+  {
+   "op": "flag",
+   "key": "ch03_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

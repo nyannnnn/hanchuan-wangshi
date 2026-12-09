@@ -3,7 +3,8 @@ import type { Stats } from './state';
 
 export type FlagValue = string | number | boolean;
 
-/** Condition on a flag. With no operator the flag must be truthy. An unset flag counts as false / 0. */
+/** Condition on a flag. With no operator the flag must be truthy. An unset flag counts as false / 0.
+ * `loyalty.<id>` reads the current 义气 of a story 兄弟 (0 when not in the roster). */
 export interface FlagCond {
   flag: string;
   /** Flag equals this value. */
@@ -34,10 +35,10 @@ export type StoryCommand = Cond &
     | { op: 'say'; who?: string; text: string }
     | { op: 'choice'; options: StoryChoiceOption[] }
     | { op: 'flag'; key: string; set?: FlagValue; add?: number }
-    | { op: 'give'; money?: number; business?: string; brother?: string; item?: string; count?: number }
+    | { op: 'give'; money?: number; fame?: number; heat?: number; business?: string; brother?: string; item?: string; count?: number }
     /** `who` is a story 兄弟 id, or "all". */
     | { op: 'loyalty'; who: string; amount: number }
-    | { op: 'battle'; node?: string; squad?: ScriptedSquad; win?: string; lose?: string }
+    | { op: 'battle'; node?: string; squad?: ScriptedSquad; clear?: string; win?: string; lose?: string }
     | { op: 'wait'; ms: number }
     | { op: 'label'; name: string }
     | { op: 'jump'; to: string }
@@ -83,6 +84,8 @@ export interface ChapterGate {
   rank?: string;
   /** Another chapter is completed. */
   chapter?: string;
+  /** A business has reached this level. */
+  business?: { id: string; level: number };
 }
 
 export interface ChapterFile {
@@ -169,7 +172,7 @@ export type StoryEvent =
   | { kind: 'sfx'; id: string }
   | { kind: 'show'; who: string; expr: string; side: PortraitSide }
   | { kind: 'hide'; side: PortraitSide | 'all' }
-  | { kind: 'give'; money?: number; business?: string; brother?: string; item?: string; count?: number }
+  | { kind: 'give'; money?: number; fame?: number; heat?: number; business?: string; brother?: string; item?: string; count?: number }
   | { kind: 'loyalty'; who: string; amount: number }
   /** Blocking: show it, then next(). */
   | { kind: 'say'; index: number; who: string | null; name: string | null; text: string; seen: boolean }
@@ -177,5 +180,5 @@ export type StoryEvent =
   /** Blocking: show the options, then choose(option.id). */
   | { kind: 'choice'; options: { id: number; text: string }[] }
   /** Blocking: fight it, then resolveBattle(won). */
-  | { kind: 'battle'; node?: string; squad?: ScriptedSquad }
+  | { kind: 'battle'; node?: string; squad?: ScriptedSquad; clear?: string }
   | { kind: 'end' };

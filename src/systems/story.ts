@@ -7,21 +7,27 @@ import type { GameData } from './data';
 import { addLoyalty, findBrother, squadMembers } from './brothers';
 import { findBusiness } from './businesses';
 import { earn, spend } from './economy';
+import { addHeat } from './heat';
 import { rankIndex, reputationRank } from './era';
 import { PLAYER_ID } from './newGame';
+import { takeNode } from './turf';
 
 const MAX_SILENT_STEPS = 10_000;
 const LOOK_LETTERS = 'abcd';
 
 // --- conditions ----------------------------------------------------------------
 
+const LOYALTY_PREFIX = 'loyalty.';
+
+/** A flag's value. `loyalty.<id>` is a virtual flag: the 义气 of that 兄弟 (0 when not in the roster). */
 export function flagValue(state: GameState, key: string): FlagValue | undefined {
+  if (key.startsWith(LOYALTY_PREFIX)) return findBrother(state, key.slice(LOYALTY_PREFIX.length))?.loyalty ?? 0;
   return state.flags[key];
 }
 
 export function checkCond(state: GameState, c: FlagCond | undefined): boolean {
   if (!c) return true;
-  const v = state.flags[c.flag];
+  const v = flagValue(state, c.flag);
   if (c.is !== undefined) return v === c.is;
   if (c.not !== undefined) return v !== c.not;
   if (c.min !== undefined || c.max !== undefined) {
@@ -57,9 +63,9 @@ export function portraitCandidates(who: string, expr: string, state: GameState, 
   return out;
 }
 
-/** Replaces `{player}` with the protagonist's name (single pass, so a name can never inject another token). */
+/** Replaces `{player}` with the protagonist's name and `{gang}` with the chosen crew name (single pass, so a name can never inject another token). */
 export function fillTokens(text: string, state: GameState): string {
-  return text.replace(/\{player\}/g, () => state.player.name);
+  return text.replace(/\{(player|gang)\}/g, (_m, k: string) => (k === 'player' ? state.player.name : String(state.flags.gang_name ?? '')));
 }
 
 // --- chapter gating --------------------------------------------------------------
@@ -68,6 +74,7 @@ export function gateOpen(state: GameState, gate: ChapterGate, data: GameData): b
   if (gate.node && !state.turf[gate.node]?.cleared) return false;
   if (gate.boss && !state.turf[gate.boss]?.cleared) return false;
   if (gate.chapter && !state.chapters.includes(gate.chapter)) return false;
+  if (gate.business && (state.businesses[gate.business.id]?.level ?? 0) < gate.business.level) return false;
   if (gate.rank && rankIndex(reputationRank(state.fame, data).id, data) < rankIndex(gate.rank, data)) return false;
   return true;
 }
@@ -108,6 +115,7 @@ export function validateChapter(ch: ChapterFile, data: GameData): string[] {
       needLabel(c.win, i);
       needLabel(c.lose, i);
       if (!c.node && !c.squad) errs.push(`#${i}: battle needs node or squad`);
+      if (c.clear && !data.turf.nodes.some((n) => n.id === c.clear)) errs.push(`#${i}: unknown node ${c.clear}`);
       if (c.node && !data.turf.nodes.some((n) => n.id === c.node)) errs.push(`#${i}: unknown node ${c.node}`);
       for (const u of [...(c.squad?.enemies ?? []), ...(c.squad?.allies ?? [])]) {
         if (!data.roles.roles.some((r) => r.id === u.role)) errs.push(`#${i}: unknown role ${u.role}`);
@@ -116,6 +124,7 @@ export function validateChapter(ch: ChapterFile, data: GameData): string[] {
     }
     if (c.op === 'give') {
       if (c.business && !findBusiness(data, c.business)) errs.push(`#${i}: unknown business ${c.business}`);
+      if (c.item && c.count !== undefined && !(c.count > 0)) errs.push(`#${i}: bad item count`);
       if (c.brother && !data.storyBrothers.brothers.some((b) => b.id === c.brother)) errs.push(`#${i}: unknown brother ${c.brother}`);
     }
     if (c.op === 'loyalty' && c.who !== 'all' && !data.storyBrothers.brothers.some((b) => b.id === c.who) && c.who !== PLAYER_ID) {
@@ -302,7 +311,7 @@ export class StoryRunner {
       case 'battle':
         this.awaiting = 'battle';
         this.save();
-        return { kind: 'battle', node: cmd.node, squad: cmd.squad };
+        return { kind: 'battle', node: cmd.node, squad: cmd.squad, clear: cmd.clear };
       case 'label':
         this.pc += 1;
         return null;
@@ -322,6 +331,14 @@ export class StoryRunner {
       if (cmd.money > 0) earn(st, cmd.money);
       else spend(st, Math.min(st.money, -cmd.money));
       ev.money = cmd.money;
+    }
+    if (cmd.fame) {
+      st.fame = Math.max(0, st.fame + cmd.fame);
+      ev.fame = cmd.fame;
+    }
+    if (cmd.heat) {
+      addHeat(st, cmd.heat, d);
+      ev.heat = cmd.heat;
     }
     if (cmd.business && findBusiness(d, cmd.business)) {
       if (!st.businesses[cmd.business]) {
@@ -366,6 +383,7 @@ export class StoryRunner {
     const cmd = this.chapter.commands[this.pc];
     if (cmd.op !== 'battle') throw new Error('story: bad battle state');
     this.state.flags.battle_won = won;
+    if (won && cmd.clear) takeNode(this.state, cmd.clear, this.data);
     this.awaiting = null;
     this.jump(won ? cmd.win : cmd.lose);
   }

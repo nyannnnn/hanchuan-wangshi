@@ -1,0 +1,629 @@
+{
+ "id": "ch12",
+ "gate": {
+  "business": {
+   "id": "demolition_co",
+   "level": 5
+  }
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s14"
+  },
+  {
+   "op": "music",
+   "id": "hub_era3"
+  },
+  {
+   "op": "say",
+   "text": "三月，寒川的柳树刚抽芽，市政府的一封请柬，送到了办公室。"
+  },
+  {
+   "op": "say",
+   "text": "请客的人，姓杨。杨广德，分管城建的副市长。"
+  },
+  {
+   "op": "show",
+   "who": "char12",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "{player}同志，坐，坐。这是我的老家，龙井，尝尝。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "杨市长。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "别叫市长，叫老杨就行。咱们是自己人。"
+  },
+  {
+   "op": "say",
+   "text": "他五十来岁，头发梳得很整齐，穿一件干部夹克，笑得很温暖——暖得有点过头，像一杯放久了的温水。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "你们公司，这半年发展很快啊。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "都是政府政策好。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "不用客气。我听说，你们在拆迁这一块，有兴趣？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯总找过我。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "老冯，是个人才。他的项目，是市里的重点。"
+  },
+  {
+   "op": "say",
+   "text": "他放下茶杯，身子往前倾了一点，声音压低。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "新区、开发区的几个大项目，规划都在我手上。你要是肯帮忙，合同，不是问题。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "杨市长想要什么？"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "我什么都不要。我只想，咱们寒川，发展得快一点。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "当然……做事嘛，要有人手，要有人脉。你说是不是？"
+  },
+  {
+   "op": "say",
+   "text": "他笑着，那双眼睛，一点笑意也没有。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "你不用立刻答复。你回去想一想，是跟我，还是跟老秦。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "您知道老秦。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "寒川的事，我都知道。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "接下杨市长这条线。大合同，也要大靠山。",
+     "set": {
+      "ch12_yang": true
+     },
+     "goto": "yang"
+    },
+    {
+     "text": "谢绝。我跟秦副局长，已经有了约定。",
+     "set": {
+      "ch12_stay_qin": true
+     },
+     "goto": "qin"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "yang"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我跟您。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "好！爽快！"
+  },
+  {
+   "op": "say",
+   "text": "他笑着，伸出手来。手指干燥，有点凉。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "以后，有什么事，直接找我。"
+  },
+  {
+   "op": "give",
+   "money": 80000
+  },
+  {
+   "op": "jump",
+   "to": "merged12"
+  },
+  {
+   "op": "label",
+   "name": "qin"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谢谢杨市长。我跟秦副局长，有约在先。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "text": "他脸上的笑容，没有变，但那杯茶，却在他手里，慢慢停住了。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "好。人各有志。"
+  },
+  {
+   "op": "say",
+   "who": "char12",
+   "text": "不过，年轻人，路还长。"
+  },
+  {
+   "op": "give",
+   "fame": 500
+  },
+  {
+   "op": "label",
+   "name": "merged12"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s15"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "四月，老厂区。"
+  },
+  {
+   "op": "say",
+   "text": "推土机，开进了{player}长大的街道。"
+  },
+  {
+   "op": "say",
+   "text": "一排排老平房，墙上被红漆刷了一个大大的“拆”字。有人在哭，有人在骂，有人蹲在墙根，沉默。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "这是咱们的家！他们要把这拆了！"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯总的项目。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "他的人，在强拆！晚上砸窗户，白天推墙，不给补偿！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "晓雨的面馆呢？"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "也在名单上！"
+  },
+  {
+   "op": "say",
+   "text": "他咬着牙。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "带人。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "面馆门口，七八个戴安全帽的壮汉，抄着钢管，把门口堵得严严实实。"
+  },
+  {
+   "op": "say",
+   "text": "晓雨一个人，站在门里，手里握着一把擀面杖，脸色发白，却一步没退。"
+  },
+  {
+   "op": "show",
+   "who": "char15",
+   "side": "left",
+   "expr": "hurt"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你们别想进来！这是我的家！"
+  },
+  {
+   "op": "show",
+   "who": "extra10",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra10",
+   "text": "小妹儿，识相点。拆迁办的通知，都贴了三回了。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我不搬！"
+  },
+  {
+   "op": "say",
+   "who": "extra10",
+   "text": "不搬？那我们就帮你搬！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "住手。"
+  },
+  {
+   "op": "say",
+   "who": "extra10",
+   "text": "又是你？这是冯总的项目，你管得着吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "这条街，我管。"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "拆迁队",
+      "level": 23,
+      "power": 150
+     },
+     {
+      "role": "daShou",
+      "name": "拆迁队",
+      "level": 23,
+      "power": 150
+     },
+     {
+      "role": "shenShou",
+      "name": "拆迁队",
+      "level": 23,
+      "power": 145
+     },
+     {
+      "role": "dingMen",
+      "name": "拆迁队",
+      "level": 23,
+      "power": 145
+     }
+    ],
+    "district": "laochang"
+   },
+   "win": "won12",
+   "lose": "lost12"
+  },
+  {
+   "op": "label",
+   "name": "lost12"
+  },
+  {
+   "op": "say",
+   "text": "钢管砸在肩上，他踉跄着撞在墙上。"
+  },
+  {
+   "op": "say",
+   "text": "可大刘的脊背，已经挡在了面馆的门口。老工人们，一个个，从屋里走了出来。"
+  },
+  {
+   "op": "say",
+   "text": "有人拿着铁锹，有人拿着扁担，围成了一圈。"
+  },
+  {
+   "op": "say",
+   "text": "拆迁队的人，见势不妙，一个个往后退。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr12"
+  },
+  {
+   "op": "label",
+   "name": "won12"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "钢管落了一地。拆迁队的人，抱着胳膊腿，一个一个，往街口退。"
+  },
+  {
+   "op": "say",
+   "who": "extra10",
+   "text": "你们……你们等着！冯总不会放过你们的！"
+  },
+  {
+   "op": "label",
+   "name": "aftr12"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char15",
+   "side": "left",
+   "expr": "hurt"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你来了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你受伤了吗？"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "没有。就是……手有点抖。"
+  },
+  {
+   "op": "say",
+   "text": "她把擀面杖放下，手指在微微发颤。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我没想到，这条街，也会有这么一天。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我不会让他们动你的店。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你能拦住多久？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我不是怪你。我是怕，你拦着拦着，把自己搭进去。"
+  },
+  {
+   "op": "say",
+   "text": "她抬起头，眼睛里有水光。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "那样，我宁愿这间面馆，不要了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不会。"
+  },
+  {
+   "op": "say",
+   "text": "他从没觉得，一个人的肩膀，能这么沉。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "夜里，办公室。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "查清楚了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "说。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "皇朝夜总会。冯世昌的买卖。表面上是歌舞厅，实际上，是个白面儿的窝点。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "证据？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "一个服务生，被我“请”来了。他说，每天夜里，后门有货进，货从一个叫阿彪的手里，分出去。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "阿彪。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "冯的打手，疤脸，使一把蝴蝶刀。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，别急。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬靠在门边，端着一杯咖啡，声音懒懒的。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "动他，就是动市里的人。我们现在的位置，不是最好的时候。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你怕了？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我不怕。我只是……觉得，咱们先把手头的事做好，别惹麻烦。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "手头的事？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "比如，拆迁的合同，不是已经有了吗？"
+  },
+  {
+   "op": "say",
+   "text": "老猫瞥了他一眼，没再说话。韩冬低下头，喝了一口咖啡，没抬头。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……韩冬。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "嗯？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "没事。"
+  },
+  {
+   "op": "give",
+   "business": "hotel"
+  },
+  {
+   "op": "give",
+   "business": "transport_co"
+  },
+  {
+   "op": "give",
+   "money": 60000
+  },
+  {
+   "op": "flag",
+   "key": "ch12_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

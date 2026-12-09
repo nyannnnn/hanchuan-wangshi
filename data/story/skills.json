@@ -1,0 +1,140 @@
+{
+  "_note": "Story 兄弟 and boss 绝技. Same schema as data/skills.json; merged after the generic skills by src/systems/data.ts.",
+  "skills": [
+    {
+      "id": "gangchang_tiequan",
+      "name": "钢厂铁拳",
+      "kind": "ultimate",
+      "role": "dingMen",
+      "description": "One heavy hit with stun",
+      "cooldown": 0,
+      "mSkill": 3.4,
+      "hits": 1,
+      "effect": {
+        "kind": "stun",
+        "duration": 1.2,
+        "value": 0
+      }
+    },
+    {
+      "id": "liulian_ti",
+      "name": "六连踢",
+      "kind": "ultimate",
+      "role": "shenShou",
+      "description": "6 fast hits on random enemies",
+      "cooldown": 0,
+      "mSkill": 0.45,
+      "hits": 6,
+      "effect": {
+        "kind": "multi_hit",
+        "duration": 0,
+        "value": 0
+      }
+    },
+    {
+      "id": "fudi_chouxin",
+      "name": "釜底抽薪",
+      "kind": "ultimate",
+      "role": "junShi",
+      "description": "All allies +40% attack for 7 s",
+      "cooldown": 0,
+      "mSkill": 0,
+      "hits": 0,
+      "effect": {
+        "kind": "buff_attack_allies",
+        "duration": 7,
+        "value": 0.4
+      }
+    },
+    {
+      "id": "zhongquan_chuji",
+      "name": "重拳出击",
+      "kind": "ultimate",
+      "role": "daShou",
+      "description": "Heavy single hit with stun",
+      "cooldown": 0,
+      "mSkill": 3.4,
+      "hits": 1,
+      "effect": {
+        "kind": "stun",
+        "duration": 1.5,
+        "value": 0
+      }
+    },
+    {
+      "id": "jingda_xisuan",
+      "name": "精打细算",
+      "kind": "ultimate",
+      "role": "zhangFang",
+      "description": "Allies' crit chance +30% for 7 s",
+      "cooldown": 0,
+      "mSkill": 0,
+      "hits": 0,
+      "effect": {
+        "kind": "buff_crit_allies",
+        "duration": 7,
+        "value": 0.3
+      }
+    },
+    {
+      "id": "zhencha_tuxi",
+      "name": "侦察兵突袭",
+      "kind": "ultimate",
+      "role": "shenShou",
+      "description": "4 hits on random enemies",
+      "cooldown": 0,
+      "mSkill": 0.75,
+      "hits": 4,
+      "effect": {
+        "kind": "multi_hit",
+        "duration": 0,
+        "value": 0
+      }
+    },
+    {
+      "id": "paoge_luangun",
+      "name": "钢筋乱抡",
+      "kind": "ultimate",
+      "role": "daShou",
+      "description": "Boss: heavy hit with stun",
+      "cooldown": 0,
+      "mSkill": 2.8,
+      "hits": 1,
+      "effect": {
+        "kind": "stun",
+        "duration": 0.8,
+        "value": 0
+      }
+    },
+    {
+      "id": "jin_guaizhang",
+      "name": "拐杖连点",
+      "kind": "ultimate",
+      "role": "junShi",
+      "description": "Boss: 3 cane strikes",
+      "cooldown": 0,
+      "mSkill": 1.1,
+      "hits": 3,
+      "effect": {
+        "kind": "multi_hit",
+        "duration": 0,
+        "value": 0
+      }
+    },
+    {
+      "id": "abiao_hudiedao",
+      "name": "蝴蝶刀",
+      "kind": "ultimate",
+      "role": "shenShou",
+      "description": "Boss: 5 knife strikes",
+      "cooldown": 0,
+      "mSkill": 0.6,
+      "hits": 5,
+      "effect": {
+        "kind": "multi_hit",
+        "duration": 0,
+        "value": 0
+      }
+    }
+  ]
+}
