@@ -4,7 +4,7 @@
 import { Rng, createInitialState } from '../../src/core';
 import type { GameState, Stats } from '../../src/types';
 import {
-  assign, availableBusinesses, bribe, brotherPower, breakthrough, businessIncome, canAttack,
+  assign, availableBusinesses, bribe, brotherPower, breakthrough, breakthroughBlock, businessIncome, canAttack,
   currentEra, defaultData, discounted, enemyPowerAt, findBusiness, freeSlots, gearItemId, gearPrice, levelUp,
   levelUpCost, loyaltyStatMultiplier, managerBonus, payBrother, rankIndex, recruit,
   recruitCost, recruitableRoles, reputationRank, resolveEvent, squadMembers, squadPower, unitPower, upgradeBusiness,
@@ -19,8 +19,19 @@ import { createGame, incomeAt, stepGame, type Game } from '../../src/ui/game';
 export const ASSUMPTIONS = {
   /** New game grants the protagonist (an 打手 in the squad). `quality` is the stat roll, like a 小弟 roll. */
   protagonist: { role: 'daShou', quality: 10 },
-  /** ...plus these story 兄弟, in the squad. No other free 兄弟: everyone else is recruited as a 小弟. */
-  startBrothers: [{ role: 'dingMen', quality: 8 }],
+  /**
+   * Story 兄弟 (generic stand-ins: the real chapters add ~5 named 兄弟 in era 1 and 1 early in era 2). Each joins the
+   * roster (squad if there is room) when `afterNodes` turf nodes have been cleared; 0 = at new game with the protagonist.
+   * Everyone else is recruited as a 小弟.
+   */
+  storyBrothers: [
+    { afterNodes: 0, role: 'dingMen', quality: 8 },
+    { afterNodes: 2, role: 'shenShou', quality: 9 },
+    { afterNodes: 4, role: 'junShi', quality: 10 },
+    { afterNodes: 6, role: 'zhangFang', quality: 11 },
+    { afterNodes: 8, role: 'daShou', quality: 12 },
+    { afterNodes: 11, role: 'shenShou', quality: 16 }, // early era 2
+  ] as { afterNodes: number; role: string; quality: number }[],
   /** ...and these businesses (granted without a turf slot, so the next build waits for the 2nd node). */
   startBusinesses: { bbq_stall: 1 } as Record<string, number>,
   /** Era boss k (1, 2) drops this many 突破 items for the next breakthrough level (level 10, then 20). */
@@ -106,7 +117,11 @@ export interface RunResult {
   losses: number;
   sweeps: number;
   nodesCleared: number;
-  finalState: { fame: number; incomePerSec: number; squadPower: number; money: number };
+  /** Wall-clock seconds (since new game) at which each node was cleared, in map order. */
+  nodeClearSec: number[];
+  /** Play seconds of each purchase made in the first 10 play minutes. */
+  earlyPurchases: number[];
+  finalState: { fame: number; incomePerSec: number; squadPower: number; money: number; squad: string[] };
 }
 
 type Cand = { cost: number; gain: number; apply: () => boolean; label: string };
@@ -114,7 +129,8 @@ type Cand = { cost: number; gain: number; apply: () => boolean; label: string };
 const DAY = 86400;
 const T0 = 1_000_000_000_000; // arbitrary epoch ms
 
-export interface RunOptions { profile: Profile['id']; seed?: number; days?: number; data?: GameData }
+export interface TraceRow { day: number; era: number; nodes: number; money: number; incomePerSec: number; squadPower: number; nextEnemyPower: number; fame: number; roster: number }
+export interface RunOptions { profile: Profile['id']; seed?: number; days?: number; data?: GameData; /** Called at the end of every session (diagnostics). */ trace?: (row: TraceRow) => void }
 
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -124,16 +140,18 @@ function rolledStats(role: string, quality: number, data: GameData): Stats {
   return { attack: r(w.attack), vitality: r(w.vitality), agility: r(w.agility), wisdom: r(w.wisdom) };
 }
 
+function addStoryBrother(state: GameState, s: { id: string; role: string; quality: number }, data: GameData): void {
+  state.brothers.push({
+    id: s.id, kind: 'story', role: s.role, baseStats: rolledStats(s.role, s.quality, data), breakthroughs: [], level: 1,
+    loyalty: data.loyalty.startValue, assignment: { kind: 'idle' }, gear: {},
+  });
+}
+
 function newGame(seed: number, data: GameData): Game {
   const state = createInitialState(T0, seed);
   state.player.name = 'bot';
-  const start = [{ ...ASSUMPTIONS.protagonist, id: 'hero' }, ...ASSUMPTIONS.startBrothers.map((b, i) => ({ ...b, id: `start_${i}` }))];
-  for (const s of start) {
-    state.brothers.push({
-      id: s.id, kind: 'story', role: s.role, baseStats: rolledStats(s.role, s.quality, data), breakthroughs: [], level: 1,
-      loyalty: data.loyalty.startValue, assignment: { kind: 'squad' }, gear: {},
-    });
-  }
+  addStoryBrother(state, { ...ASSUMPTIONS.protagonist, id: 'hero' }, data);
+  ASSUMPTIONS.storyBrothers.forEach((b, i) => { if (b.afterNodes === 0) addStoryBrother(state, { ...b, id: `story_${i}` }, data); });
   for (const [id, level] of Object.entries(ASSUMPTIONS.startBusinesses)) state.businesses[id] = { level };
   const store = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
   const game = createGame(state, store, {}, data);
@@ -156,7 +174,7 @@ export function runProfile(opts: RunOptions): RunResult {
 
   const res: RunResult = {
     profile: profile.id, seed, daysSimulated: 0, milestones: {}, bosses: [], longestWall: { beforeNode: '', seconds: 0 },
-    battles: 0, losses: 0, sweeps: 0, sweepMoney: 0, nodesCleared: 0, finalState: { fame: 0, incomePerSec: 0, squadPower: 0, money: 0 },
+    battles: 0, losses: 0, sweeps: 0, sweepMoney: 0, nodesCleared: 0, nodeClearSec: [], earlyPurchases: [], finalState: { fame: 0, incomePerSec: 0, squadPower: 0, money: 0, squad: [] },
   };
   let lastClearAt = 0;
   let failed: { node: string; power: number } | null = null;
@@ -170,6 +188,8 @@ export function runProfile(opts: RunOptions): RunResult {
   function onNodeCleared(nodeId: string): void {
     const node = data.turf.nodes.find((n) => n.id === nodeId)!;
     res.nodesCleared += 1;
+    res.nodeClearSec.push(wallSec());
+    ASSUMPTIONS.storyBrothers.forEach((b, i) => { if (b.afterNodes === res.nodesCleared) addStoryBrother(state, { ...b, id: `story_${i}` }, data); });
     const gap = wallSec() - lastClearAt;
     if (gap > res.longestWall.seconds) res.longestWall = { beforeNode: nodeId, seconds: gap };
     lastClearAt = wallSec();
@@ -254,7 +274,7 @@ export function runProfile(opts: RunOptions): RunResult {
     const era = currentEra(state, data);
     for (const b of squad) {
       const p0 = brotherPower(b, data);
-      if (b.level < data.roles.levelCap) {
+      if (b.level < data.roles.levelCap && !breakthroughBlock(b, data)) { // a brother waiting for a 突破 item cannot level: skip, don't stall the whole shopping pass
         out.push({ cost: levelUpCost(state, b, data), gain: powerOf(b, { level: b.level + 1 }) - p0, label: `lvl:${b.id}`, apply: () => levelUp(state, b.id, data).ok });
       }
       for (const slot of data.gear.slots) {
@@ -313,6 +333,7 @@ export function runProfile(opts: RunOptions): RunResult {
       const pick: Cand | undefined = e && (!power || !isBlocked() || paybackSec(e) <= Math.min(P.econPaybackCapSec, timeToUnblock(power))) ? e : power;
       if (!pick || pick.cost > state.money) return; // the preferred item is not affordable yet: saving is part of the plan
       if (!pick.apply()) return;
+      if (state.clock.playSeconds <= 600) res.earlyPurchases.push(state.clock.playSeconds);
       reassign();
     }
   }
@@ -341,7 +362,7 @@ export function runProfile(opts: RunOptions): RunResult {
     const result = runBattle({ seed, allies: buildAllies(squad, data), enemies: buildEnemySquad(node, data), autoUltimate: true }, data);
     const won = result.winner === 'ally';
     res.battles += 1;
-    if (!won) res.losses += 1;
+    if (!won) { res.losses += 1; if (process.env.SIM_DEBUG) console.error(`LOSS ${nodeId} t=${(clock.ms/86400000).toFixed(3)}d ${result.winner} dur ${result.duration.toFixed(0)} squad ${squad.map((b) => b.role[0] + b.level).join(',')} pow ${sqPower().toFixed(0)} vs ${enemyPowerAt(node, data).toFixed(0)}`); }
     return { won, sec: Math.min(result.duration, 60) + P.battleOverheadSec };
   }
 
@@ -421,6 +442,7 @@ export function runProfile(opts: RunOptions): RunResult {
     clock.ms = startSec * 1000;
     applyOfflineProgress(state, T0 + clock.ms, data); // collect what the businesses earned while away
     if (state.brothers.length === 0) return;
+    failed = null; // a player who lost last session just tries again (a capped squad would otherwise never re-fight a coin-flip boss)
     let used = 0;
     while (used < profile.sessionSec && !done) {
       const spent = pass(P.idleStepSec);
@@ -429,6 +451,11 @@ export function runProfile(opts: RunOptions): RunResult {
       used += dt;
     }
     state.clock.lastSeenAt = T0 + clock.ms;
+    const nn = nextNode();
+    opts.trace?.({
+      day: wallSec() / DAY, era: currentEra(state, data).era, nodes: res.nodesCleared, money: state.money, incomePerSec: income(), squadPower: sqPower(),
+      nextEnemyPower: nn ? enemyPowerAt(nn, data) : 0, fame: state.fame, roster: state.brothers.length,
+    });
   }
 
   for (let d = 0; d < days && !done; d++) {
@@ -438,6 +465,9 @@ export function runProfile(opts: RunOptions): RunResult {
     }
     res.daysSimulated = d + 1;
   }
-  res.finalState = { fame: state.fame, incomePerSec: income(), squadPower: sqPower(), money: state.money };
+  res.finalState = {
+    fame: state.fame, incomePerSec: income(), squadPower: sqPower(), money: state.money,
+    squad: squadMembers(state).map((b) => `${b.role} L${b.level} gear ${Object.values(b.gear).map((g) => g.split('_t')[1]).join('')} p${brotherPower(b, data).toFixed(0)}`),
+  };
   return res;
 }

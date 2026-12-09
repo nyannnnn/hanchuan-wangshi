@@ -30,10 +30,11 @@ const withData = (patch: Partial<GameData>): GameData => ({ ...D, ...patch });
 describe('economy formulas (PLAN > Progression and pacing)', () => {
   const bbq = D.businesses.businesses[0]; // baseCost 200, baseIncome 0.5
 
-  it('business upgrade cost(L) = b × 1.12^L', () => {
+  it('business upgrade cost(L) = b × growth^L', () => {
     expect(S.businessUpgradeCost(bbq, 0, D)).toBeCloseTo(200);
-    expect(S.businessUpgradeCost(bbq, 10, D)).toBeCloseTo(200 * 1.12 ** 10);
-    expect(S.businessUpgradeCost(bbq, 19, D)).toBeCloseTo(200 * 1.12 ** 19);
+    const g = D.economy.businessUpgradeGrowth;
+    expect(S.businessUpgradeCost(bbq, 10, D)).toBeCloseTo(200 * g ** 10);
+    expect(S.businessUpgradeCost(bbq, 19, D)).toBeCloseTo(200 * g ** 19);
   });
 
   it('business income(L) = r × L × (1 + 0.25 × floor(L/5)) × (1 + M)', () => {
@@ -47,17 +48,21 @@ describe('economy formulas (PLAN > Progression and pacing)', () => {
     expect(S.businessIncome(bbq, 0, 0, D)).toBe(0);
   });
 
-  it('兄弟 level-up cost(L) = 50 × e × 1.15^L with e = 1, 8, 60', () => {
-    expect(S.brotherLevelUpCost(1, 1, D)).toBeCloseTo(50 * 1.15);
-    expect(S.brotherLevelUpCost(10, 8, D)).toBeCloseTo(50 * 8 * 1.15 ** 10);
-    expect(S.brotherLevelUpCost(20, 60, D)).toBeCloseTo(50 * 60 * 1.15 ** 20);
-    expect(D.eras.eras.map((e) => e.costMultiplier)).toEqual([1, 8, 60]);
+  it('兄弟 level-up cost(L) = base × e × growth^L (e from data/eras.json)', () => {
+    const { brotherLevelUpBaseCost: b, brotherLevelUpGrowth: g } = D.economy;
+    expect(S.brotherLevelUpCost(1, 1, D)).toBeCloseTo(b * g);
+    expect(S.brotherLevelUpCost(10, 8, D)).toBeCloseTo(b * 8 * g ** 10);
+    expect(S.brotherLevelUpCost(20, 60, D)).toBeCloseTo(b * 60 * g ** 20);
+    expect(D.eras.eras.map((e) => e.costMultiplier)).toEqual([1, 10, 4]);
   });
 
-  it('enemy power at node k = P0 × 1.08^k, boss = 1.5× its era-end node', () => {
-    expect(S.nodePower(1, D)).toBeCloseTo(100 * 1.08);
-    expect(S.nodePower(30, D)).toBeCloseTo(100 * 1.08 ** 30);
-    expect(S.bossPower(10, D)).toBeCloseTo(1.5 * 100 * 1.08 ** 10);
+  it('enemy power at node k = P0 × Π growth(era of j), boss = bossPowerFactor× its era-end node', () => {
+    const growth = D.economy.enemyGrowthByEra;
+    const expected = (k: number) => D.economy.nodePowerBase * growth.slice(0, 3).reduce((p, g, i) => p * g ** Math.max(0, Math.min(k, (i + 1) * 10) - i * 10), 1);
+    for (const k of [1, 5, 10, 11, 20, 21, 30]) expect(S.nodePower(k, D)).toBeCloseTo(expected(k));
+    expect(S.bossPower(10, D)).toBeCloseTo(D.economy.bossPowerFactor * expected(10));
+    const flat = withData({ economy: { ...D.economy, enemyGrowthByEra: [1.08, 1.08, 1.08] } });
+    expect(S.nodePower(30, flat)).toBeCloseTo(D.economy.nodePowerBase * 1.08 ** 30);
     const boss = D.turf.nodes.find((n) => n.eraBoss)!;
     expect(S.enemyPowerAt(boss, D)).toBeCloseTo(S.bossPower(boss.index, D));
     const normal = D.turf.nodes[0];
@@ -139,7 +144,7 @@ describe('businesses', () => {
     expect(S.upgradeBusiness(s, 'bbq_stall', D).ok).toBe(true);
     expect(s.money).toBeCloseTo(10_000 - 200);
     expect(S.upgradeBusiness(s, 'bbq_stall', D).ok).toBe(true); // upgrading needs no new slot
-    expect(s.money).toBeCloseTo(10_000 - 200 - 200 * 1.12);
+    expect(s.money).toBeCloseTo(10_000 - 200 - 200 * D.economy.businessUpgradeGrowth);
     expect(s.businesses.bbq_stall.level).toBe(2);
     expect(S.upgradeBusiness(s, 'pool_hall', D)).toEqual({ ok: false, reason: 'no free turf slot' });
   });
@@ -182,12 +187,12 @@ describe('businesses', () => {
 });
 
 describe('兄弟', () => {
-  it('level-up costs 50 × e × 1.15^L, is capped at 30, and stops at 突破 until done', () => {
+  it('level-up costs base × e × growth^L, is capped at 30, and stops at 突破 until done', () => {
     const s = newState();
     s.money = 1e9;
     s.brothers.push(bro('a'));
     expect(S.levelUp(s, 'a', D).ok).toBe(true);
-    expect(s.money).toBeCloseTo(1e9 - 50 * 1.15);
+    expect(s.money).toBeCloseTo(1e9 - D.economy.brotherLevelUpBaseCost * D.economy.brotherLevelUpGrowth);
     s.brothers[0].level = 10;
     expect(S.levelUp(s, 'a', D)).toEqual({ ok: false, reason: 'needs 突破' });
     expect(S.breakthrough(s, 'a', D).ok).toBe(false); // era 1 has not unlocked 突破 I
@@ -198,7 +203,7 @@ describe('兄弟', () => {
     expect(s.items.breakthrough_10).toBe(0);
     const before = s.money;
     expect(S.levelUp(s, 'a', D).ok).toBe(true);
-    expect(before - s.money).toBeCloseTo(50 * 8 * 1.15 ** 10); // era 2 multiplier 8
+    expect(before - s.money).toBeCloseTo(D.economy.brotherLevelUpBaseCost * D.eras.eras[1].costMultiplier * D.economy.brotherLevelUpGrowth ** 10); // era 2 multiplier
     s.brothers[0].level = 30;
     expect(S.levelUp(s, 'a', D)).toEqual({ ok: false, reason: 'at level cap' });
   });
@@ -262,7 +267,7 @@ describe('兄弟', () => {
 
   it('gear: buy by era tier, equip from inventory, previous item returns', () => {
     const s = newState();
-    s.money = 1e6;
+    s.money = 1e12;
     s.brothers.push(bro('a'));
     expect(S.buyGear(s, 'weapon', 3, D)).toEqual({ ok: false, reason: 'tier not unlocked' });
     expect(S.buyGear(s, 'weapon', 1, D).ok).toBe(true);
@@ -277,7 +282,7 @@ describe('兄弟', () => {
     expect(S.equipGear(s, 'a', 'weapon_t4', D).ok).toBe(false);
     expect(S.equipGear(s, 'a', 'accessory_t1', D).ok).toBe(true);
     expect(s.brothers[0].gear.accessory).toBe('accessory_t1');
-    expect(S.gearPrice(3, D)).toBe(300 * 16);
+    expect(S.gearPrice(3, D)).toBe(D.systems.gear.baseCost * D.systems.gear.tierGrowth ** 2);
   });
 });
 
@@ -298,12 +303,12 @@ describe('turf', () => {
     const s = newState();
     const n1 = D.turf.nodes[0];
     expect(S.takeNode(s, n1.id, D).ok).toBe(true);
-    expect(s.money).toBeCloseTo(60 * 1.08);
-    expect(s.fame).toBeCloseTo(8 * 1.08);
+    expect(s.money).toBeCloseTo(D.systems.turf.rewardMoneyBase * 1.08);
+    expect(s.fame).toBeCloseTo(D.systems.turf.rewardFameBase * 1.08);
     expect(s.heat).toBe(4);
     expect(S.ownedSlots(s, D)).toBe(1);
-    expect(S.turfIncomePerSec(s, D)).toBeCloseTo(0.2 * 1.08);
-    expect(S.turfFamePerHour(s, D)).toBeCloseTo(0.4 * 1.08);
+    expect(S.turfIncomePerSec(s, D)).toBeCloseTo(D.systems.turf.incomePerSecBase * 1.08);
+    expect(S.turfFamePerHour(s, D)).toBeCloseTo(D.systems.turf.famePerHourBase * 1.08);
     expect(S.takeNode(s, n1.id, D).ok).toBe(false);
   });
 
@@ -312,7 +317,7 @@ describe('turf', () => {
     own(s, 2);
     const n = D.turf.nodes[1];
     const r = S.sweepReward(n, D);
-    expect(r.money).toBeCloseTo(S.nodeRewardMoney(n, D) * 0.5);
+    expect(r.money).toBeCloseTo(S.nodeRewardMoney(n, D) * D.systems.turf.sweepRewardFactor);
     expect(S.grantSweep(s, n.id, D).ok).toBe(true);
     expect(s.money).toBeCloseTo(r.money);
     expect(S.grantSweep(s, D.turf.nodes[5].id, D).ok).toBe(false);
@@ -485,9 +490,10 @@ describe('patrons (fixtures)', () => {
 
   it('pay request costs era-scaled money; fight request pays once on a win', () => {
     const s = era2State();
-    s.money = 799;
+    const cost = 100 * D.eras.eras[1].costMultiplier;
+    s.money = cost - 1;
     expect(S.startRequest(s, 'fx_a', 'pay', T0, PD).ok).toBe(false);
-    s.money = 800;
+    s.money = cost;
     expect(S.startRequest(s, 'fx_a', 'pay', T0, PD).ok).toBe(true);
     expect(s.money).toBe(0);
     expect(s.patrons.fx_a.favor).toBe(15);
@@ -593,13 +599,13 @@ describe('offline progress with the real systems', () => {
     s.heat = 20;
     const hours = 2;
     const sum = S.applyOfflineProgress(s, T0 + hours * HOUR, D);
-    const perSec = 0.5 * 5 * 1.25 + 0.2 * 1.08;
+    const perSec = 0.5 * 5 * 1.25 + D.systems.turf.incomePerSecBase * 1.08;
     expect(sum.creditedSeconds).toBe(7200);
     expect(sum.moneyEarned).toBeCloseTo(perSec * 7200);
     expect(s.money).toBeCloseTo(perSec * 7200);
     expect(s.heat).toBeCloseTo(20 - 2 * hours);
     expect(sum.heatAfter).toBeCloseTo(16);
-    expect(s.fame).toBeCloseTo(0.4 * 1.08 * hours);
+    expect(s.fame).toBeCloseTo(D.systems.turf.famePerHourBase * 1.08 * hours);
     expect(s.clock.lastSeenAt).toBe(T0 + hours * HOUR);
   });
 

@@ -1,6 +1,6 @@
 // `npm run balance`: plays the game as a casual and an active bot and prints the PLAN pacing table.
-// Flags: --seed N (default 1), --days N (default 30), --profile casual|active|both, --no-sweep.
-import { POLICY, PROFILES, TARGETS, runProfile, type MilestoneKey, type RunResult, type Target } from './balance/sim';
+// Flags: --seed N (default 1), --days N (default 30), --profile casual|active|both, --no-sweep, --trace (a row per session).
+import { POLICY, PROFILES, TARGETS, runProfile, type MilestoneKey, type RunResult, type Target, type TraceRow } from './balance/sim';
 
 const arg = (name: string, def: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -10,6 +10,8 @@ const seed = Number(arg('seed', '1'));
 const days = Number(arg('days', '30'));
 if (process.argv.includes('--no-sweep')) POLICY.sweeps = false;
 const which = arg('profile', 'both');
+const trace = process.argv.includes('--trace'); // one diagnostic row per session (per-era money/s, power vs next enemy)
+const fmtRow = (r: TraceRow) => `  d${r.day.toFixed(2).padStart(6)} era ${r.era} nodes ${String(r.nodes).padStart(2)} ¥/s ${fmtN(r.incomePerSec).padStart(8)} money ${fmtN(r.money).padStart(9)} power ${r.squadPower.toFixed(0).padStart(5)} vs next ${r.nextEnemyPower.toFixed(0).padStart(5)} fame ${fmtN(r.fame)} roster ${r.roster}`;
 
 const ROWS: { key: MilestoneKey; label: string }[] = [
   { key: 'firstNode', label: 'First turf node taken' },
@@ -53,6 +55,11 @@ function report(r: RunResult): boolean {
   for (const b of r.bosses) {
     console.log(`  era ${b.era} boss: day ${(b.wallSec / 86400).toFixed(2)}, ¥${fmtN(b.incomePerSec)}/s, squad power ${fmtN(b.squadPower)} vs boss ${fmtN(b.bossPower)} (${(b.squadPower / b.bossPower).toFixed(2)}×)`);
   }
+  const gaps = r.nodeClearSec.map((t, i) => t - (r.nodeClearSec[i - 1] ?? 0));
+  console.log(`  time per node (h): ${gaps.map((g) => (g / 3600).toFixed(1)).join(' ')}`);
+  const early = r.earlyPurchases;
+  const biggestGap = early.reduce((m, t, i) => Math.max(m, t - (early[i - 1] ?? 0)), 0);
+  console.log(`  first 10 play min: ${early.length} purchases, longest gap ${biggestGap.toFixed(0)} s`);
   console.log(`  longest wall: ${fmtDay(r.longestWall.seconds)} stuck before ${r.longestWall.beforeNode || '—'}`);
   console.log(`  battles ${r.battles} (lost ${r.losses}), sweeps ${r.sweeps} (¥${fmtN(r.sweepMoney)} earned), nodes cleared ${r.nodesCleared}/30`);
   console.log(`  at end: ¥${fmtN(r.finalState.money)} in hand, ¥${fmtN(r.finalState.incomePerSec)}/s, squad power ${fmtN(r.finalState.squadPower)}, 名声 ${fmtN(r.finalState.fame)}`);
@@ -62,5 +69,5 @@ function report(r: RunResult): boolean {
 const t0 = Date.now();
 const ids = which === 'both' ? (['casual', 'active'] as const) : [which as 'casual' | 'active'];
 let allOk = true;
-for (const id of ids) allOk = report(runProfile({ profile: id, seed, days })) && allOk;
+for (const id of ids) allOk = report(runProfile({ profile: id, seed, days, trace: trace ? (row) => console.log(fmtRow(row)) : undefined })) && allOk;
 console.log(`\n${allOk ? 'All pacing targets met.' : 'Some pacing targets are not met (H6 tunes data/).'} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

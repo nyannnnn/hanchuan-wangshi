@@ -19,9 +19,21 @@ export function brotherLevelUpCost(level: number, eraMultiplier: number, data: G
   return data.economy.brotherLevelUpBaseCost * eraMultiplier * data.economy.brotherLevelUpGrowth ** level;
 }
 
-/** enemy power at node k = P0 × 1.08^k (k counted across the whole map, from 1). */
+/** Era (1-based) of map node k, from its district. */
+function eraOfNode(k: number, data: GameData): number {
+  const node = data.turf.nodes.find((n) => n.index === k);
+  return data.turf.districts.find((d) => d.id === node?.district)?.era ?? data.eras.eras.length;
+}
+
+/**
+ * enemy power at node k = P0 × Π_{j=1..k} growth(era of j)  (k counted across the whole map, from 1).
+ * With the same growth in every era this is P0 × growth^k (PLAN: 1.08^k); `enemyGrowthByEra` lets each era climb at its own rate.
+ */
 export function nodePower(k: number, data: GameData): number {
-  return data.economy.nodePowerBase * data.economy.nodePowerGrowth ** k;
+  const byEra = data.economy.enemyGrowthByEra;
+  let power = data.economy.nodePowerBase;
+  for (let j = 1; j <= k; j++) power *= byEra[Math.min(eraOfNode(j, data), byEra.length) - 1] ?? data.economy.nodePowerGrowth;
+  return power;
 }
 
 /** Era boss power is about 1.5× the last node of its era; the boss node is that last node. */

@@ -304,7 +304,10 @@ export interface EconomyFile extends DataNote {
   brotherLevelUpGrowth: number;
   /** P0 in enemy power P0 × 1.08^k (starting value). */
   nodePowerBase: number;
+  /** Growth per node of turf rewards and passive income (also the old enemy growth). */
   nodePowerGrowth: number;
+  /** Enemy power growth per node, by era: power(k) = P0 × Π growth(era of j), j ≤ k. */
+  enemyGrowthByEra: number[];
   bossPowerFactor: number;
   offlineCapHours: number;
 }

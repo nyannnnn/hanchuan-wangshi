@@ -147,53 +147,18 @@ Generic enemy types per era (混混, 打手, 胖子, 头目) reuse the role kits
 ### Formulas
 
 ```
-damage = 武力 × m_skill × 100 / (100 + 体魄_target) × U(0.9, 1.1) × c
-```
-
-c = 1.5 on a crit, else 1. Crit chance = 5% + 0.5% × 身法 (capped at 50%). HP = 10 × 体魄 + 5 × level.
-
-```
-power = 武力 + 0.2 × HP + 2 × 身法 + 0.8 × 智谋
-```
-
-Power is shown on squad and enemy cards so the player can tell if a fight is winnable.
-
-### Making it feel alive (VFX and juice)
-
-- **Every hit:** white flash on the target sprite (2 frames), knockback of 4–8 px, a damage number that pops and floats, spark or dust particles, and an impact sound.
-- **Heavy hits and crits:** 60–80 ms hit-stop, a small screen shake, a bigger gold number.
-- **绝技:** the screen dims, a pixel portrait cut-in slides across with the skill name in a display font, speed lines, then the attack with a burst of VFX and a bass hit.
-- **Finishing blow:** a slow-motion zoom on the last hit (0.6 s), then a victory pose and a rewards panel.
-- **Atmosphere:** falling snow or rain particles, puddle and neon glow light sprites, a cinematic color grade per backdrop, and slight camera drift.
-- **Readability:** HP bars above units, clear role icons, and enemy names in Chinese.
-
-## Progression and pacing
-
-v1 is tuned so a casual player (four 8-minute sessions a day) finishes in about 12 days, and a very active player can't finish in under 5. The numbers below are starting values; the simulator task tunes them.
-
-### Pacing targets
-
-| Milestone | Casual player | Active player (minimum) |
-| --- | --- | --- |
-| First turf node taken | 5 min | 3 min |
-| Era 1 boss beaten | Day 3 | Day 1 |
-| Era 2 boss beaten | Day 8 | Day 3 |
-| Era 3 boss beaten | Day 11 | Day 4 |
-| Final chapter (跑路) finished | Day 12–14 | Day 5 |
-
-There are 15 story chapters in v1 (`ch01`–`ch15`, about 5 per era). Each chapter is gated by a milestone: a node, a 名声 rank or a boss.
-
-### Formulas
-
-```
-business upgrade cost(L) = b × 1.12^L                     (b = base cost)
+business upgrade cost(L) = b × 1.5^L                      (b = base cost; growth in economy.json)
 business income(L)       = r × L × (1 + 0.25 × floor(L/5)) × (1 + M)
-                           (r = base income; M = 0.5 for a 会计 manager, 0.15 for other roles)
-兄弟 level-up cost(L)     = 50 × e × 1.15^L                (e = era multiplier: 1, 8, 60)
-enemy power at node k    = P0 × 1.08^k                    (k counted across the whole map)
+                           (r = base income; M = 0.5 for a 账房 manager, 0.15 for other roles)
+兄弟 level-up cost(L)     = 100 × e × 1.45^L               (e = era multiplier: 1, 10, 4)
+gear price(tier)         = 200000 × 3^(tier-1) × e
+enemy power at node k    = P0 × Π g(era of j), j = 1..k   (P0 = 100; g = 1.18, 1.05, 1.01 for eras 1, 2, 3)
+turf rewards / passive   = base × 1.08^k                  (unchanged shape; independent of the enemy curve)
 ```
 
-Boss power is about 1.5× the last node of its era, so beating a boss needs a deliberate push: levels, gear and the right 绝技.
+Boss power is 1.3× the last node of its era. The enemy curve is steep in era 1 and nearly flat later on purpose: a squad's power is capped by
+levels (10 / 20 / 30 per era, behind 突破) and gear tier (2 / 3 / 4), so each boss sits just under what a fully levelled and geared squad of
+that era can reach, and money (levels, gear), not a sprint, is the wall. Fights also get slower as stats grow, so `battle.maxSeconds` is 150.
 
 ### Offline progress
 
