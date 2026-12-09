@@ -13,7 +13,8 @@
     "placeholders": "node tools/placeholders.mjs",
     "icons": "node tools/make-icons.mjs",
     "fonts": "node tools/subset-fonts.mjs",
-    "test:tools": "python3 -W ignore -m unittest tools.test_pixelize"
+    "test:tools": "python3 -W ignore -m unittest tools.test_pixelize",
+    "audio": "node tools/gen-audio.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

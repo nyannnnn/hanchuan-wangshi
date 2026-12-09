@@ -1,6 +1,7 @@
 // Shared TypeScript types, split by area so parallel tasks touch different files.
 // Import from '../types' (this index); add new types to the file for their area.
 export * from './assets';
+export * from './audio';
 export * from './battle';
 export * from './content';
 export * from './state';

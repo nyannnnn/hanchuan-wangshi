@@ -4,6 +4,7 @@ import type { Ui } from '../context';
 import pkg from '../../../package.json';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
+import { loadCreditLines } from '../credits';
 import { sheetHeader } from '../shell';
 import { emitSettingsChanged, playSfx } from '../sound';
 
@@ -121,11 +122,14 @@ export function renderSettings(ui: Ui): HTMLElement {
   wrap.append(
     h('div', 'paper block',
       h('div', 'btn-row', btn(t('settings.credits'), () => {
+        const sources = h('div', 'sheet-body');
         const body = h('div', 'sheet-body',
           sheetHeader(t('settings.credits'), ui.shell.closeSheet),
           ...t('settings.creditsBody').split('\n').map((line) => h('p', 'credit-line', line)),
+          sources,
           h('p', 'note', t('settings.version', { v: pkg.version })));
         ui.shell.openSheet(body);
+        void loadCreditLines().then((lines) => sources.append(...lines.map((line) => h('p', 'credit-line', line))));
       }, { wide: true }))),
   );
   return wrap;

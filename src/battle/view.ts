@@ -9,6 +9,7 @@ import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import type { Battle, BattleEvent, BattleUnitView } from './sim';
 import type { BattleAssets } from './assets';
 import { CutIn } from './cutin';
+import { music } from '../audio';
 import { playSfx } from './sfx';
 import { Tweens, ease } from './tween';
 import { UnitView } from './unitView';
@@ -117,6 +118,7 @@ export class BattleView {
   private banners: Container | null = null;
 
   constructor(o: ViewOptions) {
+    music(o.boss ? 'boss' : 'battle');
     this.app = o.app;
     this.battle = o.battle;
     this.data = o.data;

@@ -1,6 +1,7 @@
 // The single place that launches a battle: fights play in the S6 battle scene, sweeps resolve instantly.
 import { Rng } from '../core';
 import { buildAllies, buildEnemySquad, finishNodeBattle, runBattle, sweepNode } from '../battle';
+import { playMusicOnce, releaseMusic } from '../audio';
 import { findNode, squadMembers } from '../systems';
 import type { BattleOutcome, BattleReport } from '../types';
 import type { Game } from './game';
@@ -46,6 +47,9 @@ export async function launchBattle(host: HTMLElement, game: Game, req: BattleReq
     const outcome = await playBattle(host, game, req.nodeId, seed);
     won = outcome.won;
     finishNodeBattle(state, req.nodeId, won, data);
+    // the battle track ends with the fight: a win plays the sting, then the hub track returns
+    if (won) playMusicOnce('victory_sting');
+    else releaseMusic();
   }
   game.changed();
   return {

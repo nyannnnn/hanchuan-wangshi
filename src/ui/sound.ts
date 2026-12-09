@@ -1,4 +1,4 @@
-// UI sound hook. The audio manager (H5) installs a handler with setSfxHandler; until then every call is a no-op.
+// UI sound hook. The audio manager (src/audio) installs its handler with setSfxHandler at boot; until then every call is a no-op.
 import type { SfxName } from '../types';
 
 let handler: ((name: SfxName) => void) | null = null;
