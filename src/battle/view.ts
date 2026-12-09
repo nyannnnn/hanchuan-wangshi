@@ -1,7 +1,7 @@
 // Battle view (task S6): plays the seeded simulator live with Pixi at 360x640 and layers every juice item on top.
 // The sim is the clock: view.tick() steps it on game time (speed, hit-stop and slow-mo scale that time), turns the
 // events it returns into timed animations, and renders. sim.ts is untouched; it only gets read and driven.
-import { Application, Container, Rectangle, Sprite, Text, Texture } from 'pixi.js';
+import { Application, Container, Rectangle, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { ColorMatrixFilter, type Filter } from 'pixi.js';
 import { AdjustmentFilter, ShockwaveFilter } from 'pixi-filters';
 import type { BattleSpeed, BattleStrings, PortraitState, WeatherKind } from '../types';
@@ -19,6 +19,8 @@ import { ComboCounter, FloatingNumbers, Particles, VFX_CAP, Weather, glowTexture
 
 // --- layout (virtual pixels) --------------------------------------------------------------------------
 const BG_Y = 70;
+/** Extra backdrop width on each side so a camera shake or zoom never shows the edge. */
+const BG_PAD = 40;
 const LANE_FRONT = [322, 366, 410];
 const LANE_ALLY_BACK = [344, 388];
 const LANE_ENEMY_BACK = [322, 366, 410];
@@ -105,6 +107,10 @@ export class BattleView {
   private readonly dim = new Sprite(Texture.WHITE);
   private readonly overlay = new Sprite(Texture.WHITE); // full-screen colour flash
   private readonly bgLayers: Sprite[] = [];
+  /** Sky, parallax layers and ground are drawn into this once and again only when a layer moves a whole pixel. */
+  private bgSrc: Container | null = null;
+  private bgTex: RenderTexture | null = null;
+  private bgKey = '';
   private readonly lights: { s: Sprite; base: number; phase: number }[] = [];
   private readonly filter = new AdjustmentFilter();
   private readonly gradeNow: Grade;
@@ -178,15 +184,19 @@ export class BattleView {
 
   private buildScene(o: ViewOptions): void {
     const stage = this.app.stage;
+    // Static backdrop pieces live in an off-stage container that is baked into one texture (see bakeBackdrop):
+    // three alpha-blended 720-wide layers redrawn every frame were the biggest fill cost of the battle.
+    const src = new Container();
+    src.position.set(BG_PAD, 0);
     const sky = new Sprite(Texture.WHITE);
     sky.tint = 0x141a2e;
     sky.width = VIRTUAL_W;
     sky.height = VIRTUAL_H;
-    this.cam.addChild(sky);
+    src.addChild(sky);
     for (const tex of o.assets.backdrop) {
       const l = new Sprite(tex);
       l.position.set(-(tex.width - VIRTUAL_W) / 2, BG_Y);
-      this.cam.addChild(l);
+      src.addChild(l);
       this.bgLayers.push(l);
     }
     const ground = new Sprite(Texture.WHITE);
@@ -194,23 +204,44 @@ export class BattleView {
     ground.width = VIRTUAL_W + 80;
     ground.height = VIRTUAL_H;
     ground.position.set(-40, BG_Y + 330);
-    this.cam.addChild(ground);
-    // light sprites: added on top, flickering a little (fire barrel / neon / floodlight)
+    src.addChild(ground);
+    // Light sprites sit behind the units, so their steady part is baked into the backdrop too. Only the flicker (the
+    // 15-30% swing around the steady level) is drawn live, and only for the two torches; the puddle glow stays steady.
     const glow = glowTexture();
     const [c1, c2] = LIGHTS[Math.min(LIGHTS.length, Math.max(1, o.era)) - 1];
     for (const [x, y, size, color, base] of [
       [52, 330, 150, c1, 0.7], [312, 318, 170, c2, 0.6], [VIRTUAL_W / 2, 428, 300, c1, 0.18],
     ] as [number, number, number, number, number][]) {
-      const g = new Sprite(glow);
-      g.anchor.set(0.5);
-      g.tint = color;
-      g.blendMode = 'add';
-      g.width = size;
-      g.height = y > 400 ? size * 0.28 : size; // the puddle glow is a flat ellipse
-      g.position.set(x, y);
-      this.cam.addChild(g);
-      this.lights.push({ s: g, base, phase: Math.random() * 6 });
+      const puddle = y > 400; // flat ellipse
+      const mk = (alpha: number): Sprite => {
+        const g = new Sprite(glow);
+        g.anchor.set(0.5);
+        g.tint = color;
+        g.blendMode = 'add';
+        g.width = size;
+        g.height = puddle ? size * 0.28 : size;
+        g.position.set(x, y);
+        g.alpha = alpha;
+        return g;
+      };
+      src.addChild(mk(base * (puddle ? 0.92 : 0.7)));
+      if (!puddle) {
+        const live = mk(0);
+        this.cam.addChild(live);
+        this.lights.push({ s: live, base, phase: Math.random() * 6 });
+      }
     }
+    // vignette is part of the backdrop (it only needs to darken the corners behind the units)
+    const vig = new Sprite(vignetteTexture());
+    vig.width = VIRTUAL_W;
+    vig.height = VIRTUAL_H;
+    src.addChild(vig);
+    this.bgSrc = src;
+    this.bgTex = RenderTexture.create({ width: VIRTUAL_W + BG_PAD * 2, height: VIRTUAL_H, resolution: 1, scaleMode: 'nearest' });
+    const bg = new Sprite(this.bgTex);
+    bg.position.set(-BG_PAD, 0);
+    this.cam.addChildAt(bg, 0);
+    this.bakeBackdrop();
     this.cam.addChild(this.weather.far);
 
     this.world.sortableChildren = true;
@@ -231,11 +262,6 @@ export class BattleView {
     this.grade.filterArea = new Rectangle(0, 0, VIRTUAL_W, VIRTUAL_H);
     this.grade.filters = [this.filter];
     stage.addChild(this.grade);
-
-    const vig = new Sprite(vignetteTexture());
-    vig.width = VIRTUAL_W;
-    vig.height = VIRTUAL_H;
-    stage.addChild(vig);
 
     this.overlay.width = VIRTUAL_W;
     this.overlay.height = VIRTUAL_H;
@@ -385,15 +411,33 @@ export class BattleView {
     this.grade.filters = list;
   }
 
+  /** Frees the baked backdrop texture (the scene teardown does not destroy textures). */
+  dispose(): void {
+    this.bgTex?.destroy(true);
+    this.bgTex = null;
+    this.bgSrc?.destroy({ children: true });
+    this.bgSrc = null;
+  }
+
+  private bakeBackdrop(): void {
+    if (this.bgSrc && this.bgTex) this.app.renderer.render({ container: this.bgSrc, target: this.bgTex, clear: true });
+  }
+
   private updateScene(rdt: number): void {
     this.syncFilters(rdt);
     // parallax drift (pixel-snapped) on the three backdrop layers
     const t = this.realTime;
     const amp = [10, 18, 28];
+    let key = '';
     this.bgLayers.forEach((l, i) => {
       l.x = Math.round(-(l.texture.width - VIRTUAL_W) / 2 + Math.sin(t * 0.12 + i) * amp[i]);
+      key += `${l.x},`;
     });
-    for (const l of this.lights) l.s.alpha = l.base * (0.85 + 0.15 * Math.sin(t * 9 + l.phase) * Math.sin(t * 3.1 + l.phase));
+    if (key !== this.bgKey) {
+      this.bgKey = key;
+      this.bakeBackdrop();
+    }
+    for (const l of this.lights) l.s.alpha = l.base * 0.15 * (1 + Math.sin(t * 9 + l.phase) * Math.sin(t * 3.1 + l.phase));
     // colour grade eases toward the target (boss / phase shifts)
     const k = Math.min(1, rdt * 3);
     let changed = false;
