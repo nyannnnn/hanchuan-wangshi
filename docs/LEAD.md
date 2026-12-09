@@ -40,6 +40,12 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
   - Lead art batch 1 (~10 credits): 5 unit stills + 5 building stage-1s in manifest (cleaned). Issue: buildings all share the reference's striped awning → batch 2 gives each a distinct silhouette; faint rim glow on units.
   - O4 story review delegated to an Opus session `session_01RNZ1PGW79EKvMgSw1Bvbi3` (SPOILERS: Max must not open it; it reports counts only).
   - Pending Max: 东北 display names for roles/enemies/era 2 (lead proposed a table; ids stay).
+- ✅ Review 6 (2026-12-09): S12 rig, S13 VFX, O4 + O4b story review merged; 东北 role names (胖子/打手/快刀/参谋/会计, company titles from era 3; eras 街头/江湖/公司). 200 tests, build passes.
+  - Lead fixes: S13 view.ts conflict (kept H5 sounds); story 绝技 borrow their role's FX recipe (`withRoleFallbacks`); battle HUD uses era role titles.
+  - ⚠️ Battle 39 fps headless (was 59 before S13): check on a real iPhone; `fxQuality` halves particles.
+  - O4 decisions: ch14 time gate dropped (business gate only); boss loss → retry on the map. Story income modifiers live in data/story/effects.json.
+  - Art batch 2 (lead, ~18 credits): 4 player looks, 15 story neutral portraits (expressions = neutral stand-ins), card portrait, 4 buildings with distinct silhouettes. Next: batch 3 story backgrounds + district battle backdrops.
+  - Part two (after v1): role titles gain military ranks the same way (eraNames).
 - ▶️ Assigned (lead-run, started 05:17 UTC): S9 `session_01RNZ1PFsKZJke6o74cfcSsW` (SPOILERS: Max must not open it) · rebalance `session_01RNZ1PHmcKGXwTGaTFwTnJ5` · fonts pipeline + sounds `session_01RNZ1PHZRLp1UMma91a77XB` · H4 art batch 1 (≤25 credits) `session_01RNZ1PK6JVnAHy4XfYsWmCM` · S12 rig `session_01RNZ1PJq4ii3X9Wj9m3hHiP` (05:33) · S13 VFX upgrade `session_01RNZ1PFu8D881d39KYsT3FS` (05:34; Max wants battles to look cool).
 - Child sessions have NO Higgsfield tools: the lead generates all art in this session and hands stills/images to tools (H4 batch-1 session told to stop and commit only pipeline fixes).
 - Art next: after batch 1, check the Higgsfield house-style (Soul) training cost against the ~720 credits; train only if a small share, else stay on strict refs.
