@@ -1,2 +1,419 @@
-// Battle simulator: pure, deterministic, seeded; returns a list of events (task S5).
-export {};
+// Battle simulator: pure, deterministic, seeded. No DOM, no Pixi, no clock. It turns two squads and a seed
+// into a list of timed events; view.ts plays them back, and sweeps, power checks, tests and the balance tool
+// call it directly. Formulas: docs/PLAN.md > Battle system. Constants: data/battle.json, data/skills.json.
+//
+// Gauge rule (not in the plan, chosen here): a unit's gauge fills at (1 + 身法 / agilityScale) / baseInterval
+// per second (agilityScale 50, baseInterval 2 s: 身法 0 acts every 2.0 s, 身法 50 every 1.0 s). At 1 it acts.
+import { Rng } from '../core/rng';
+import type { SkillDef, Stats } from '../types';
+import type { GameData } from '../systems/data';
+
+export type Side = 'ally' | 'enemy';
+export type Row = 'front' | 'back';
+
+/** Everything the sim needs to know about a fighter. Build them with squads.ts. */
+export interface BattleUnit {
+  /** Unique within a battle (a 兄弟 id, or "e0".."e5" for enemies). */
+  id: string;
+  name: string;
+  side: Side;
+  role: string;
+  row: Row;
+  /** Position inside its row, 0-based (for the view's staggered formation). */
+  slot: number;
+  level: number;
+  /** Final stats (gear, loyalty and growth already applied). */
+  stats: Stats;
+  /** Era boss: powers up once at 50% HP. */
+  boss?: boolean;
+  /** Overrides the role's 绝技 (story 兄弟 have their own). */
+  ultimateId?: string;
+}
+
+export type BattleEvent =
+  | { t: number; kind: 'start'; units: BattleUnitView[] }
+  | { t: number; kind: 'attack'; actor: string; target: string; skillId?: string }
+  | { t: number; kind: 'skill'; actor: string; skillId: string; ultimate: boolean; targets: string[] }
+  | {
+      t: number; kind: 'hit'; actor: string; target: string; skillId?: string; damage: number; crit: boolean;
+      blocked: boolean; absorbed: number; hp: number; actorEnergy: number; targetEnergy: number;
+    }
+  | { t: number; kind: 'effect'; actor: string; effect: string; targets: string[]; duration: number; value: number }
+  | { t: number; kind: 'skipped'; unit: string }
+  | { t: number; kind: 'ultimate_ready'; unit: string }
+  | { t: number; kind: 'phase'; unit: string }
+  | { t: number; kind: 'ko'; unit: string }
+  | { t: number; kind: 'end'; winner: Side | 'draw'; duration: number };
+
+/** Snapshot of a unit for the 'start' event. */
+export interface BattleUnitView {
+  id: string; name: string; side: Side; role: string; row: Row; slot: number; level: number; boss: boolean;
+  maxHp: number; stats: Stats;
+}
+
+export interface BattleConfig {
+  seed: number;
+  allies: BattleUnit[];
+  enemies: BattleUnit[];
+  /** Fire allies' 绝技 as soon as they are ready (the "auto 绝技" toggle). Enemies always auto-fire. */
+  autoUltimate?: boolean;
+}
+
+export interface BattleResult {
+  winner: Side | 'draw';
+  duration: number;
+  events: BattleEvent[];
+  /** Ids still standing per side. */
+  survivors: { ally: string[]; enemy: string[] };
+}
+
+interface Fighter {
+  def: BattleUnit;
+  hp: number;
+  maxHp: number;
+  attack: number;
+  agility: number;
+  gauge: number;
+  energy: number;
+  cooldown: number;
+  alive: boolean;
+  phase2: boolean;
+  shield: number;
+  shieldUntil: number;
+  tauntUntil: number;
+  stunUntil: number;
+  slowUntil: number;
+  slowValue: number;
+  skipNext: boolean;
+  atkBuffUntil: number;
+  atkBuffValue: number;
+  critBuffUntil: number;
+  critBuffValue: number;
+  ready: boolean;
+}
+
+export class Battle {
+  readonly events: BattleEvent[] = [];
+  time = 0;
+  winner: Side | 'draw' | null = null;
+  private readonly rng: Rng;
+  private readonly fighters: Fighter[];
+  private readonly blockUntil: Record<Side, number> = { ally: 0, enemy: 0 };
+  private pending: BattleEvent[] = [];
+
+  constructor(private readonly cfg: BattleConfig, private readonly data: GameData) {
+    this.rng = new Rng(cfg.seed);
+    this.fighters = [
+      ...cfg.allies.map((u) => ({ ...u, side: 'ally' as const })),
+      ...cfg.enemies.map((u) => ({ ...u, side: 'enemy' as const })),
+    ].map((def) => {
+      const maxHp = data.battle.hp.perVitality * def.stats.vitality + data.battle.hp.perLevel * def.level;
+      return {
+        def, hp: maxHp, maxHp, attack: def.stats.attack, agility: def.stats.agility, gauge: 0, energy: 0,
+        cooldown: 0, alive: true, phase2: false, shield: 0, shieldUntil: 0, tauntUntil: 0, stunUntil: 0, slowUntil: 0,
+        slowValue: 0, skipNext: false, atkBuffUntil: 0, atkBuffValue: 0, critBuffUntil: 0, critBuffValue: 0, ready: false,
+      };
+    });
+    this.emit({
+      t: 0, kind: 'start',
+      units: this.fighters.map((f) => ({
+        id: f.def.id, name: f.def.name, side: f.def.side, role: f.def.role, row: f.def.row, slot: f.def.slot,
+        level: f.def.level, boss: !!f.def.boss, maxHp: f.maxHp, stats: f.def.stats,
+      })),
+    });
+  }
+
+  get over(): boolean {
+    return this.winner !== null;
+  }
+
+  /** Current HP and energy, for the view's bars. */
+  status(id: string): { hp: number; maxHp: number; energy: number; alive: boolean; ready: boolean } | null {
+    const f = this.byId(id);
+    return f ? { hp: f.hp, maxHp: f.maxHp, energy: f.energy, alive: f.alive, ready: f.ready } : null;
+  }
+
+  /** Player taps a portrait. Returns false if that 绝技 is not ready (or the unit is dead or stunned). */
+  fireUltimate(unitId: string): boolean {
+    const f = this.byId(unitId);
+    if (!f || this.over || !f.alive || !f.ready || this.time < f.stunUntil) return false;
+    this.castUltimate(f);
+    this.checkEnd();
+    return true;
+  }
+
+  /** Advances by one fixed step and returns the events it produced. */
+  step(): BattleEvent[] {
+    this.pending = [];
+    if (this.over) return this.pending;
+    const dt = this.data.battle.stepSeconds;
+    this.time = round(this.time + dt);
+    for (const f of this.fighters) {
+      if (!f.alive || this.over) continue;
+      if (this.time >= f.shieldUntil) f.shield = 0;
+      f.cooldown = Math.max(0, f.cooldown - dt);
+      if (this.time < f.stunUntil) continue;
+      const slow = this.time < f.slowUntil ? 1 - f.slowValue : 1;
+      const phase = f.phase2 ? this.data.battle.bossPhase.gaugeMultiplier : 1;
+      f.gauge += ((1 + f.agility / this.data.battle.gauge.agilityScale) / this.data.battle.gauge.baseIntervalSeconds) * slow * phase * dt;
+      if (f.ready && (f.def.side === 'enemy' || this.cfg.autoUltimate)) this.castUltimate(f);
+      if (this.over || !f.alive) continue;
+      if (f.gauge >= 1) {
+        f.gauge -= 1;
+        this.act(f);
+      }
+    }
+    if (!this.over && this.time >= this.data.battle.maxSeconds) this.finish('draw');
+    return this.pending;
+  }
+
+  // --- internals -------------------------------------------------------------------------------
+
+  private emit(e: BattleEvent): void {
+    this.events.push(e);
+    this.pending.push(e);
+  }
+
+  private byId(id: string): Fighter | undefined {
+    return this.fighters.find((f) => f.def.id === id);
+  }
+
+  private foes(f: Fighter): Fighter[] {
+    return this.fighters.filter((o) => o.alive && o.def.side !== f.def.side);
+  }
+
+  private skill(id: string): SkillDef {
+    return this.data.skills.skills.find((s) => s.id === id) as SkillDef;
+  }
+
+  private roleDef(role: string) {
+    return this.data.roles.roles.find((r) => r.id === role)!;
+  }
+
+  private isRanged(f: Fighter): boolean {
+    return this.roleDef(f.def.role).preferredRow === 'back';
+  }
+
+  /** Melee hits the front row first (taunt overrides everything); ranged roles pick anyone. */
+  private pickTarget(f: Fighter, forceAny = false, onlyBack = false): Fighter | null {
+    const foes = this.foes(f);
+    if (foes.length === 0) return null;
+    const taunting = foes.filter((o) => this.time < o.tauntUntil);
+    if (taunting.length) return this.rng.pick(taunting);
+    if (onlyBack) {
+      const back = foes.filter((o) => o.def.row === 'back');
+      if (back.length) return this.rng.pick(back);
+    }
+    if (forceAny || this.isRanged(f)) return this.rng.pick(foes);
+    const front = foes.filter((o) => o.def.row === 'front');
+    return this.rng.pick(front.length ? front : foes);
+  }
+
+  private act(f: Fighter): void {
+    if (f.skipNext) {
+      f.skipNext = false;
+      this.emit({ t: this.time, kind: 'skipped', unit: f.def.id });
+      return;
+    }
+    const role = this.roleDef(f.def.role);
+    const active = this.skill(role.activeSkill);
+    if (f.cooldown <= 0 && active) {
+      this.castActive(f, active);
+    } else {
+      const target = this.pickTarget(f);
+      if (target) {
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id });
+        this.hit(f, target, this.data.battle.basicMSkill);
+      }
+    }
+    this.checkEnd();
+  }
+
+  private castActive(f: Fighter, s: SkillDef): void {
+    f.cooldown = s.cooldown;
+    const foes = this.foes(f);
+    const e = s.effect;
+    if (s.hits > 0) {
+      const target = this.pickTarget(f, false, e.kind === 'dash');
+      if (!target) return;
+      this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: false, targets: [target.def.id] });
+      this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
+      for (let i = 0; i < s.hits && target.alive; i++) this.hit(f, target, s.mSkill, s.id);
+      return;
+    }
+    switch (e.kind) {
+      case 'taunt_shield': {
+        f.tauntUntil = this.time + e.duration;
+        f.shieldUntil = this.time + e.duration;
+        f.shield = Math.round(e.value * f.maxHp);
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: false, targets: [f.def.id] });
+        this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: e.kind, targets: [f.def.id], duration: e.duration, value: e.value });
+        break;
+      }
+      case 'slow_gauge': {
+        for (const o of foes) {
+          o.slowUntil = this.time + e.duration;
+          o.slowValue = e.value;
+        }
+        this.skillWithEffect(f, s, foes);
+        break;
+      }
+      case 'skip_turn': {
+        const target = foes.length ? this.rng.pick(foes) : null;
+        if (!target) return;
+        target.skipNext = true;
+        this.skillWithEffect(f, s, [target]);
+        break;
+      }
+    }
+  }
+
+  private skillWithEffect(f: Fighter, s: SkillDef, targets: Fighter[]): void {
+    const ids = targets.map((t) => t.def.id);
+    this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: s.kind === 'ultimate', targets: ids });
+    this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: s.effect.kind, targets: ids, duration: s.effect.duration, value: s.effect.value });
+  }
+
+  private castUltimate(f: Fighter): void {
+    const s = this.skill(f.def.ultimateId ?? this.roleDef(f.def.role).ultimate);
+    f.energy = 0;
+    f.ready = false;
+    const allies = this.fighters.filter((o) => o.alive && o.def.side === f.def.side);
+    const e = s.effect;
+    if (s.hits > 0) {
+      // 绝技 with several hits scatter over random enemies; a single heavy hit picks a normal target
+      const first = this.pickTarget(f, s.hits > 1);
+      if (!first) return;
+      this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: [first.def.id] });
+      let target: Fighter | null = first;
+      for (let i = 0; i < s.hits && target; i++) {
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
+        this.hit(f, target, s.mSkill, s.id);
+        if (e.kind === 'stun' && target.alive) {
+          target.stunUntil = this.time + e.duration;
+          this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'stun', targets: [target.def.id], duration: e.duration, value: e.value });
+        }
+        target = s.hits > 1 ? this.pickTarget(f, true) : target;
+      }
+    } else if (e.kind === 'block_allies') {
+      this.blockUntil[f.def.side] = this.time + e.duration;
+      this.skillWithEffect(f, s, allies);
+    } else if (e.kind === 'buff_attack_allies') {
+      for (const a of allies) {
+        a.atkBuffUntil = this.time + e.duration;
+        a.atkBuffValue = e.value;
+      }
+      this.skillWithEffect(f, s, allies);
+    } else if (e.kind === 'buff_crit_allies') {
+      for (const a of allies) {
+        a.critBuffUntil = this.time + e.duration;
+        a.critBuffValue = e.value;
+      }
+      this.skillWithEffect(f, s, allies);
+    }
+    this.checkEnd();
+  }
+
+  /** damage = 武力 × m_skill × 100 / (100 + 体魄_target) × U(0.9, 1.1) × c */
+  private hit(actor: Fighter, target: Fighter, mSkill: number, skillId?: string): void {
+    if (!target.alive) return;
+    const b = this.data.battle;
+    const crit = this.rng.chance(this.critChance(actor));
+    const variance = this.rng.range(b.damageVariance.min, b.damageVariance.max);
+    const attack = actor.attack * (this.time < actor.atkBuffUntil ? 1 + actor.atkBuffValue : 1) * (actor.phase2 ? b.bossPhase.attackMultiplier : 1);
+    let damage = (attack * mSkill * 100) / (100 + target.def.stats.vitality) * variance * (crit ? b.crit.multiplier : 1);
+    if (target.def.row === 'back') damage *= b.backRowDamageMultiplier;
+    damage = Math.max(1, Math.round(damage));
+    const blocked = this.time < this.blockUntil[target.def.side];
+    let absorbed = 0;
+    if (blocked) {
+      damage = 0;
+    } else if (target.shield > 0) {
+      absorbed = Math.min(target.shield, damage);
+      target.shield -= absorbed;
+      damage -= absorbed;
+    }
+    target.hp = Math.max(0, target.hp - damage);
+    this.gainEnergy(actor, b.energyGain.dealt);
+    this.gainEnergy(target, b.energyGain.received);
+    this.emit({
+      t: this.time, kind: 'hit', actor: actor.def.id, target: target.def.id, skillId, damage, crit, blocked, absorbed,
+      hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy,
+    });
+    if (target.hp <= 0) {
+      target.alive = false;
+      target.ready = false;
+      this.emit({ t: this.time, kind: 'ko', unit: target.def.id });
+    } else if (target.def.boss && !target.phase2 && target.hp <= b.bossPhaseHpShare * target.maxHp) {
+      target.phase2 = true;
+      this.emit({ t: this.time, kind: 'phase', unit: target.def.id });
+    }
+  }
+
+  /** Crit chance = 5% + 身法 × perAgility percentage points, capped at 50%; 绝技 buffs add on top (max 100%). */
+  private critChance(f: Fighter): number {
+    const c = this.data.battle.crit;
+    return critChance(f.agility, c, this.time < f.critBuffUntil ? f.critBuffValue : 0);
+  }
+
+  private gainEnergy(f: Fighter, amount: number): void {
+    if (!f.alive) return;
+    f.energy = Math.min(this.data.battle.energyMax, f.energy + amount);
+    if (f.energy >= this.data.battle.energyMax && !f.ready) {
+      f.ready = true;
+      this.emit({ t: this.time, kind: 'ultimate_ready', unit: f.def.id });
+    }
+  }
+
+  private checkEnd(): void {
+    if (this.over) return;
+    const allies = this.fighters.some((f) => f.alive && f.def.side === 'ally');
+    const enemies = this.fighters.some((f) => f.alive && f.def.side === 'enemy');
+    if (!allies || !enemies) this.finish(allies ? 'ally' : enemies ? 'enemy' : 'draw');
+  }
+
+  private finish(winner: Side | 'draw'): void {
+    this.winner = winner;
+    this.emit({ t: this.time, kind: 'end', winner, duration: this.time });
+  }
+
+  survivors(): { ally: string[]; enemy: string[] } {
+    const alive = (side: Side) => this.fighters.filter((f) => f.alive && f.def.side === side).map((f) => f.def.id);
+    return { ally: alive('ally'), enemy: alive('enemy') };
+  }
+}
+
+/** Crit chance with an optional flat bonus: min(cap, base + 身法 × perAgility / 100) + bonus, at most 1. */
+export function critChance(agility: number, crit: { base: number; perAgility: number; cap: number }, bonus = 0): number {
+  return Math.min(1, Math.min(crit.cap, crit.base + (agility * crit.perAgility) / 100) + bonus);
+}
+
+/** damage = 武力 × m_skill × 100 / (100 + 体魄_target) × variance × crit multiplier (pure helper, no RNG). */
+export function damageFormula(attack: number, mSkill: number, targetVitality: number, variance: number, crit: boolean, critMultiplier: number): number {
+  return ((attack * mSkill * 100) / (100 + targetVitality)) * variance * (crit ? critMultiplier : 1);
+}
+
+export interface Tap {
+  /** Battle time in seconds at which the player taps the portrait. */
+  t: number;
+  unitId: string;
+}
+
+/** Runs a whole battle. `taps` are the player's 绝技 taps; with autoUltimate they are rarely needed. */
+export function runBattle(cfg: BattleConfig, data: GameData, taps: Tap[] = []): BattleResult {
+  const battle = new Battle(cfg, data);
+  const queue = [...taps].sort((a, b) => a.t - b.t);
+  while (!battle.over) {
+    while (queue.length && queue[0].t <= battle.time + data.battle.stepSeconds && !battle.over) {
+      battle.fireUltimate((queue.shift() as Tap).unitId);
+    }
+    battle.step();
+  }
+  return {
+    winner: battle.winner as Side | 'draw', duration: battle.time, events: battle.events, survivors: battle.survivors(),
+  };
+}
+
+function round(x: number): number {
+  return Math.round(x * 1e6) / 1e6; // keeps t exact over thousands of 0.05 s steps
+}

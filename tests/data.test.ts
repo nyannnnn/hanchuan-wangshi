@@ -162,37 +162,38 @@ describe('systems data', () => {
   it('has 30 random street events with 1–2 choices each', () => {
     expect(events.events).toHaveLength(30);
     expect(unique(ids(events.events))).toBe(true);
+    const businessIds = new Set(ids(businesses.businesses));
     for (const e of events.events) {
       expect(e.title.length).toBeGreaterThan(0);
-      expect(e.body.length).toBeGreaterThan(0);
+      expect(e.text.length).toBeGreaterThan(0);
+      expect(e.minEra).toBeGreaterThanOrEqual(1);
+      expect(e.weight).toBeGreaterThan(0);
       expect(e.choices.length).toBeGreaterThanOrEqual(1);
       expect(e.choices.length).toBeLessThanOrEqual(2);
+      if (e.requires?.businessId) expect(businessIds.has(e.requires.businessId), e.id).toBe(true);
     }
   });
 
-  it('gives every choice at least one effect, using only valid keys and numbers', () => {
-    const validKeys = new Set(['money', 'heat', 'loyalty', 'reputation']);
+  it('gives every choice at least one effect, using only valid kinds and numbers', () => {
+    const validKinds = new Set(['money', 'heat', 'loyalty', 'fame']);
     for (const e of events.events) {
+      expect(unique(e.choices.map((c) => c.id)), e.id).toBe(true);
       for (const c of e.choices) {
-        const keys = Object.keys(c.effects);
-        expect(keys.length, `${e.id}: "${c.label}" has no effect`).toBeGreaterThanOrEqual(1);
-        for (const key of keys) {
-          expect(validKeys.has(key), `${e.id}: bad effect key ${key}`).toBe(true);
-          const value = c.effects[key as keyof typeof c.effects];
-          expect(Number.isFinite(value), `${e.id}: ${key} is not a number`).toBe(true);
-          expect(value).not.toBe(0);
+        expect(c.effects.length, `${e.id}: "${c.text}" has no effect`).toBeGreaterThanOrEqual(1);
+        for (const fx of c.effects) {
+          expect(validKinds.has(fx.kind), `${e.id}: bad effect kind ${fx.kind}`).toBe(true);
+          expect(Number.isFinite(fx.amount), `${e.id}: ${fx.kind} is not a number`).toBe(true);
+          expect(fx.amount).not.toBe(0);
         }
       }
     }
   });
 
   it('keeps event effects modest (starting values)', () => {
+    const limit: Record<string, number> = { money: 600, heat: 5, loyalty: 6, fame: 4 };
     for (const e of events.events) {
       for (const c of e.choices) {
-        expect(Math.abs(c.effects.money ?? 0)).toBeLessThanOrEqual(600);
-        expect(Math.abs(c.effects.heat ?? 0)).toBeLessThanOrEqual(5);
-        expect(Math.abs(c.effects.loyalty ?? 0)).toBeLessThanOrEqual(6);
-        expect(Math.abs(c.effects.reputation ?? 0)).toBeLessThanOrEqual(4);
+        for (const fx of c.effects) expect(Math.abs(fx.amount), `${e.id} ${fx.kind}`).toBeLessThanOrEqual(limit[fx.kind]);
       }
     }
   });
