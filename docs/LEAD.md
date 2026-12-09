@@ -25,7 +25,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
   - S5 ✅ same seed → same events; sweep runs the sim. Gauge: fills at (1 + 身法/50)/2 s⁻¹.
   - H3 ✅ 30 generic events (checked: no story content).
   - Lead fixes: H3 events converted to S3's `RandomEventDef` schema (agents had built two schemas); added `requires.businessId` so business-specific events only fire if owned; crit formula changed to 5% + 0.5% × 身法 (PLAN updated; the literal 身法/20 either capped at 身法 9 or gave ~6%); `src/types.ts` split into `src/types/{assets,content,state,systems}.ts`.
-- ▶️ Assigned (lead-run sessions): Sonnet A S6 · Sonnet B S7 · Haiku H2 fonts via npm
+- ▶️ Assigned (lead-run sessions, started 2026-12-09 03:27 UTC): S6 `session_01RNZ1PFybqotuFHAV8NXMmq` · S7 `session_01RNZ1PG14PaLCiBGx41s9EE` · H2 fonts `session_01RNZ1PFJBFvEnfX4KQm8y68`. File ownership: S6 = src/battle render + src/scenes/battle.ts (+1 line in main.ts); S7 = src/ui, other scenes, main.ts routing, `src/ui/battleLauncher.ts` (lead wires S6's `startBattleScene` into it at review).
 - Next after that: S8, then S9 (+ lead writes `data/story/patrons.json`), O4, H5 (after S7), H4 (after style-lock PNGs), S10/H6, S11
 
 ## Review notes / conventions
