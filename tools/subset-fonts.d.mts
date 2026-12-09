@@ -1,7 +1,15 @@
 export const FONT_BUDGET_BYTES: number;
 export const BASE_RANGES: [number, number][];
+export const SOURCES: Record<string, string>;
 export function collectStrings(value: unknown, out?: string[]): string[];
 export function collectCharSet(texts: Iterable<string>): string[];
+export function collectSourceChars(text: string): string[];
 export function checkBudget(totalBytes: number, budgetBytes?: number): void;
+export function listJsonFiles(dir: string): string[];
 export function readDataTexts(dataDir: string): string[];
-export function main(root?: string): { chars: number; total: number };
+export function readSourceChars(root: string): string;
+export function parseUnicodeRange(value: string): [number, number][];
+export function parseFusionFaces(css: string): { file: string; ranges: [number, number][] }[];
+export function toUnicodeRangeList(codePoints: number[]): string;
+export function pixelFontCss(blocks: { file: string; codePoints: number[] }[]): string;
+export function main(root?: string): Promise<{ chars: number; total: number }>;

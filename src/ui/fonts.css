@@ -1,3 +1,5 @@
+@import "./fonts-pixel.css";
+
 /* Web fonts (STYLE.md section 7). Files live in public/fonts/ and are precached by the service worker.
    URLs start with /fonts/; Vite rewrites them to relative paths for base './'. All three are OFL.
    font-display: swap shows the fallback at once, so text never waits on a font download. */
@@ -6,14 +8,6 @@
   font-family: "HC Title";
   src: url("/fonts/NotoSansSC-Black.woff2") format("woff2");
   font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "HC Pixel";
-  src: url("/fonts/FusionPixel-12px-Proportional-zh_hans.woff2") format("woff2");
-  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
