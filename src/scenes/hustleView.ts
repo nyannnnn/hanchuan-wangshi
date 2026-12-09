@@ -34,6 +34,8 @@ export interface HustleView {
   spawnWalker(kind: string): void;
   /** True while the mini-fight covers the street. */
   modalOpen(): boolean;
+  /** Stage x of every walker still on the street (screenshot/debug hook). */
+  walkerXs(): number[];
 }
 
 interface Pop { tx: Text; vy: number; age: number; life: number }
@@ -165,15 +167,15 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
   banner.visible = false;
   {
     const bg = new Graphics();
-    rect(bg, 0, 0, 290, 58, 0x3a1010);
-    border(bg, 0, 0, 290, 58, GOLD, 2);
+    rect(bg, 0, 0, 290, 66, 0x3a1010);
+    border(bg, 0, 0, 290, 66, GOLD, 2);
     rect(bg, 4, 4, 282, 4, 0xd03030);
     const title = label(t('hustle.nightOpen'), 24, GOLD);
     title.anchor.set(0.5, 0);
     title.position.set(145, 12);
     const sub = label(t('hustle.nightSub', { mult: game.data.hustle.nightMarket.incomeMultiplier }), 15, 0xffe8c0);
     sub.anchor.set(0.5, 0);
-    sub.position.set(145, 38);
+    sub.position.set(145, 40);
     banner.addChild(bg, title, sub);
     banner.x = Math.round((VIRTUAL_W - 290) / 2);
   }
@@ -309,18 +311,18 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     const bub = new Graphics();
     rect(bub, -58, 0, 116, 38, 0xfff4cf);
     border(bub, -58, 0, 116, 38, COLORS.ink, 2);
-    rect(bub, -4, 38, 8, 6, 0xfff4cf);
+    rect(bub, 58, 14, 7, 8, 0xfff4cf); // tail towards the punk
     const tx = label(t('hustle.brawlOffer'), 15, 0xb02020, { stroke: { color: 0xfff4cf, width: 0 } });
     tx.anchor.set(0.5, 0);
     tx.position.set(0, 4);
     bub.addChild(tx);
-    bub.position.set(0, -FOLK_H - 56);
+    bub.position.set(-72, -FOLK_H + 4);
     offer.addChild(offerFolk.root, bub, offerBar);
-    offerBar.position.set(0, -FOLK_H - 56);
+    offerBar.position.set(-72, -FOLK_H + 4);
     offer.position.set(OFFER_X, OFFER_Y);
     offer.eventMode = 'static';
     offer.cursor = 'pointer';
-    offer.hitArea = new Rectangle(-62, -FOLK_H - 60, 124, FOLK_H + 70);
+    offer.hitArea = new Rectangle(-134, -FOLK_H - 8, 168, FOLK_H + 18);
     offer.on('pointertap', () => openBrawl());
   }
   offerLayer.addChild(offer);
@@ -554,10 +556,11 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     // knockback springs back
     f.foeKnock *= 0.8;
     f.heroKnock *= 0.8;
-    f.foe.root.x = Math.round(f.foeX + f.foeKnock + (f.phase === 'ko' ? f.koT * 40 : 0));
+    f.foe.root.x = Math.round(f.foeX + f.foeKnock + (f.b.result === 'win' && f.phase !== 'fight' ? -(Math.min(0.9, f.koT) / 0.9) * 62 : 0));
     f.hero.root.x = Math.round(f.heroX + f.heroKnock);
-    f.foe.root.alpha = f.phase === 'ko' ? f.foeAlpha : 1;
-    f.foe.root.rotation = f.phase === 'ko' ? Math.min(1.4, f.koT * 2.6) : 0;
+    const downed = f.b.result === 'win' && f.phase !== 'fight'; // the punk stays on the ground
+    f.foe.root.alpha = downed ? Math.max(0.3, f.foeAlpha) : 1;
+    f.foe.root.rotation = downed ? Math.min(1.45, f.koT * 2.6) : 0;
     f.hero.root.y = f.floorY + 56 - (f.phase === 'done' && f.b.result === 'win' ? Math.round(Math.abs(Math.sin(f.time * 7)) * 14) : 0); // victory hops
     // shake + zoom on the stage container
     f.shakeT = Math.max(0, f.shakeT - rawDt);
@@ -649,6 +652,7 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     tapBusiness: tapBiz,
     spawnWalker,
     modalOpen: () => fight !== null,
+    walkerXs: () => walkers.map((w) => w.box.x),
     update(dt) {
       time += dt;
       bursts.update(dt);

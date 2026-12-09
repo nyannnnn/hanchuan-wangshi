@@ -312,6 +312,7 @@ async function mountGame(
     walker: (kind = 'customer') => hub.hustle.spawnWalker(kind),
     brawlOffer: () => { game.state.hustle.brawlOffer = data.hustle.brawl.offerSec; },
     night: () => startNightMarket(game.state, data),
+    walkerXs: () => hub.hustle.walkerXs(),
   };
   if (isNewGame && findChapter('ch01')) void playChapter('ch01');
   return ui;

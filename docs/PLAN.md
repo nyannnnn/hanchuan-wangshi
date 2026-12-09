@@ -390,6 +390,7 @@ Opus does the work that needs taste and holds the story; Sonnet builds the syste
 | 6 | S10 | Sonnet | `tools/balance-sim.mjs`: simulates a casual and an active player with the real systems and battle sim | S5, S3 | Prints the pacing table |
 | 6 | H6 | Haiku | Run the simulator and tune numbers (only within ±30%) until the pacing targets are met | S10 | Targets met, or a note on what can't be met |
 | 7 | S11 | Sonnet | Polish pass: juice checklist on every screen, audio mix, performance on iPhone, final deploy | All | Testing checklist passes |
+| 7 | S14 | Sonnet | Hub active play, all tuned in `data/hustle.json` (pure logic `src/systems/hustle.ts`, save v4): tap a building to earn a few seconds of its income (diminishing returns via a tap bank, so tapping adds ≤ ~18% of idle income) with a combo meter that triggers a timed 2× rush; street walkers to tap for a tip, 名声 or a small heat change; up to 3 tap-fast street brawls per real day; a 60 s night market every ~4 h of play with boosted income. Upgrade sheet moves to the signboard under each building. Balance sim's active profile models 10 min/day of tapping | S7, S6 | Build + tests pass; each feature screenshotted at 390×844; caps and before/after boss days reported; casual sim unchanged |
 | 8 | — | Max | Play it | S11 | — |
 
 ### Handoff prompt
