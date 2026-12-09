@@ -46,6 +46,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - Patron entries are story content → they go in `data/story/patrons.json` (written in S9 or by the lead), not `data/patrons.json`, which keeps only the generic schema/kinds.
 
 ## Decisions made with Max
+- Art (2026-12-09): no paid tools. Existing Higgsfield credits only; house-style model if affordable, else strict refs; Higgsfield elements for recurring characters; units = one still + `tools/rig` cut-out animation (S12); VFX in code; contact-sheet review.
 - Title 《寒川往事》, Chinese UI, portrait iPhone PWA, fully offline, no monetization.
 - Max is a native Chinese reader: write story and copy at full novel level, northeast flavour welcome, no simplification.
 - v1 = part one (eras 1–3, 15 chapters, cliffhanger ending). Part two later. No New Game+ yet.

@@ -265,10 +265,10 @@ Art is produced from a manifest after the style lock, and code never waits for i
 
 1. **Manifest:** `assets/manifest.json` lists every asset with `id`, type, size, frames, status (`placeholder` / `generated` / `cleaned` / `final`) and a prompt key. Prompts for story characters live in the story bible, not here.
 2. **Placeholders:** a script draws a colored box with the asset ID for every entry, so the game is playable from day one.
-3. **Generate:** high-resolution images in Higgsfield, always attaching the approved style-lock images as references (`docs/style-lock/`). Animated sprite sets come from a dedicated pixel-sprite tool such as PixelLab (check pricing before subscribing).
+3. **Generate:** high-resolution images in Higgsfield, always attaching the approved style-lock images as references (`docs/style-lock/`). No paid tools (Max's rule): only the existing Higgsfield credits. For consistency: a house-style model trained on the style-lock images if it fits the credit budget (else strict style-lock references), and saved character references (Higgsfield elements) for recurring characters. Animated units are not AI frames: one still pose per body is generated, then `tools/rig` cuts it into parts (head, torso, arms, legs, weapon) and builds every animation by moving parts in code (cut-out animation). Variants (enemies, eras) are palette swaps and part swaps. VFX are drawn in code.
 4. **Clean up into true pixel art (`tools/pixelize.py`):** remove the background, detect the fake-pixel grid, downscale with nearest-neighbor to the target size, snap to the Resurrect 64 palette, trim and save.
 5. **Pack:** combine frames into sprite sheets with a JSON atlas that PixiJS can load; set status to `final`.
-6. **Review:** view each batch in the in-game asset viewer (`?debug=assets`) at phone size before it's marked final.
+6. **Review:** view each batch in the in-game asset viewer (`?debug=assets`) at phone size, and on a contact sheet next to the style-lock references and already-final assets, before it's marked final.
 
 ### File names
 
@@ -278,10 +278,10 @@ Art is produced from a manifest after the style lock, and code never waits for i
 
 | Category | Count | Made with |
 | --- | --- | --- |
-| Protagonist presets | 4 looks × (1 sprite set, 3 half-body expressions, 1 card portrait) | Higgsfield + sprite tool |
-| Story characters | About 14, each with a card portrait and 2–3 expressions; fighters also get a sprite set | Higgsfield + sprite tool |
-| Generic units | 5 roles × 2 body types, with palette swaps for allies and enemies per era | Sprite tool |
-| Bosses | 3 sprite sets at 64 × 80 | Sprite tool |
+| Protagonist presets | 4 looks × (1 sprite set, 3 half-body expressions, 1 card portrait) | Higgsfield + `tools/rig` |
+| Story characters | About 14, each with a card portrait and 2–3 expressions; fighters also get a sprite set | Higgsfield + `tools/rig` |
+| Generic units | 5 roles × 2 body types, with palette swaps for allies and enemies per era | Higgsfield still + `tools/rig` |
+| Bosses | 3 sprite sets at 64 × 80 | Higgsfield still + `tools/rig` |
 | Story backdrops | About 20 | Higgsfield |
 | Battle backdrops | 6 (one per district) × 3 parallax layers | Higgsfield |
 | Hub buildings | 15 businesses × 4 visual stages | Higgsfield |
@@ -382,6 +382,7 @@ Opus does the work that needs taste and holds the story; Sonnet builds the syste
 | 4 | H3 | Haiku | Write the 30 generic random events as data with Chinese copy | H1 | Each has 1–2 choices with effects |
 | 5 | O4 | Opus | Review the story scripts for voice, pacing and consistency | S9 | Fixes made; Max sees nothing |
 | 5 | H4 | Haiku | Asset production from the manifest in batches: Higgsfield with references → pixelize → pack | O2, S4 | Every manifest entry is `final`; credit spend reported |
+| 5 | S12 | Sonnet | `tools/rig`: cut-out animation from one still per body (part masks, idle/walk/attack/hit/KO/skill frames, palette and part swaps), packed atlases the battle view plays | S4, S6 | Every role animates from its still; frames palette-locked; plays in `?debug=battle` |
 | 5 | H5 | Haiku | Source and wire SFX and music from the audio list | S7 | Every sound in the list plays in the right place |
 | 6 | S10 | Sonnet | `tools/balance-sim.mjs`: simulates a casual and an active player with the real systems and battle sim | S5, S3 | Prints the pacing table |
 | 6 | H6 | Haiku | Run the simulator and tune numbers (only within ±30%) until the pacing targets are met | S10 | Targets met, or a note on what can't be met |

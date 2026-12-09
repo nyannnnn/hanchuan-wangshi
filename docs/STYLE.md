@@ -40,6 +40,7 @@ S4 (`tools/pixelize.py`) tests units at both 48×64 and 32×48 on the style-lock
 - Weapons: fists, steel pipes, wooden bats, bricks, the occasional knife. No guns in v1.
 
 ## 5. Animation
+- Units are cut-out rigs built by `tools/rig` from one generated still per body: shared part layout, shared timing, so every unit moves the same way. Lighting is never baked into frames beyond the base still's key light.
 - Frame counts: idle 4, walk 6, attack 4, hit 2, KO 4, skill 4–6. 10–12 fps playback.
 - Anticipation on attacks (1 wind-up frame), smear frame on swings.
 - Breath steam puffs in cold scenes (particle, not baked in).
