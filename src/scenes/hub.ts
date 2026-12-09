@@ -37,7 +37,7 @@ function tintFor(id: string): number {
 /** Placeholder art: building_<id>_stage<n> if it exists in the manifest, else the generic placeholder. */
 async function buildingTexture(id: string, stage: number): Promise<Texture> {
   const want = `building_${id}_stage${Math.min(4, stage + 1)}`;
-  return loadAsset(hasAsset(want) ? want : 'building_bbq_stage1');
+  return loadAsset(hasAsset(want) ? want : hasAsset(`building_${id}_stage1`) ? `building_${id}_stage1` : 'building_bbq_stage1');
 }
 
 type SlotKind = { kind: 'built'; id: string } | { kind: 'free' } | { kind: 'locked' };
