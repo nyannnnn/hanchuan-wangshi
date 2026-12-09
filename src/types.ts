@@ -414,3 +414,28 @@ export interface OfflineSummary {
   /** Results of automatic counterattacks on guarded nodes, as i18n-key strings or ids. */
   counterattacks: string[];
 }
+
+// --- Random street events (Systems > Random events) ------------------------
+
+/** Effect keys an event choice may change. Values are signed amounts. */
+export type EventEffectKey = 'money' | 'heat' | 'loyalty' | 'reputation';
+
+/** Starting-value changes for one choice: ¥, heat, 义气, 名声. */
+export type EventEffects = Partial<Record<EventEffectKey, number>>;
+
+export interface EventChoiceDef {
+  label: string;
+  effects: EventEffects;
+}
+
+export interface EventDef {
+  id: string;
+  title: string;
+  body: string;
+  /** 1 or 2 choices; each has at least one effect. */
+  choices: EventChoiceDef[];
+}
+
+export interface EventsFile extends DataNote {
+  events: EventDef[];
+}

@@ -1,0 +1,604 @@
+{
+  "_note": "Systems > Random events. 30 generic street events, no story content. Effects are starting values: money in ¥, heat and loyalty (义气) and reputation (名声) as changes. Each choice has at least one effect; effect keys are money, heat, loyalty, reputation only.",
+  "events": [
+    {
+      "id": "ev01_bbq_drunk",
+      "title": "醉客闹事",
+      "body": "烧烤摊来了一桌喝多的客人，吃完非说没点过酒，还摔了啤酒瓶。",
+      "choices": [
+        {
+          "label": "好言劝走，自己贴点钱",
+          "effects": {
+            "money": -200
+          }
+        },
+        {
+          "label": "叫兄弟过来镇住场子",
+          "effects": {
+            "heat": 3,
+            "reputation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev02_pool_cue",
+      "title": "争台子",
+      "body": "台球厅两个客人为一张台子吵起来，眼看要动手。",
+      "choices": [
+        {
+          "label": "出面和气调停",
+          "effects": {
+            "reputation": 3
+          }
+        },
+        {
+          "label": "让两边都赔台费",
+          "effects": {
+            "money": 100,
+            "reputation": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev03_video_hall_check",
+      "title": "查执照",
+      "body": "录像厅门口来了两个人，要看营业执照和消防登记。",
+      "choices": [
+        {
+          "label": "拿出证件，客气配合",
+          "effects": {
+            "money": -150
+          }
+        },
+        {
+          "label": "推说老板不在，拖一拖",
+          "effects": {
+            "heat": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev04_repair_claim",
+      "title": "车修坏了",
+      "body": "一个客人说车是修完才坏的，要求赔钱。",
+      "choices": [
+        {
+          "label": "拿出维修记录对证",
+          "effects": {
+            "reputation": 2
+          }
+        },
+        {
+          "label": "赔点钱，息事宁人",
+          "effects": {
+            "money": -300
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev05_snow_shovel",
+      "title": "门口积雪",
+      "body": "大雪一夜，小卖部门口的雪没人铲，街坊在背后议论。",
+      "choices": [
+        {
+          "label": "叫小弟去铲，给点辛苦钱",
+          "effects": {
+            "money": -50,
+            "reputation": 2
+          }
+        },
+        {
+          "label": "自己动手铲干净",
+          "effects": {
+            "reputation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev06_pipe_burst",
+      "title": "水管冻裂",
+      "body": "三九天，小卖部后墙的水管冻裂了，屋里进了不少水。",
+      "choices": [
+        {
+          "label": "花钱找师傅来修",
+          "effects": {
+            "money": -400
+          }
+        },
+        {
+          "label": "叫兄弟们一起挖开修",
+          "effects": {
+            "money": -100,
+            "loyalty": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev07_chengguan",
+      "title": "城管来了",
+      "body": "城管来收摊子，说你占了人行道，要没收小推车。",
+      "choices": [
+        {
+          "label": "陪笑递烟，花钱打点",
+          "effects": {
+            "money": -200,
+            "heat": -5
+          }
+        },
+        {
+          "label": "硬顶着，跟他们讲道理",
+          "effects": {
+            "heat": 4,
+            "reputation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev08_brother_fight",
+      "title": "兄弟打架",
+      "body": "一个兄弟在街上跟人打起来了，对方已经有人见了血。",
+      "choices": [
+        {
+          "label": "亲自去拉开，护住他",
+          "effects": {
+            "loyalty": 5,
+            "heat": 2
+          }
+        },
+        {
+          "label": "不管，让他自己处理",
+          "effects": {
+            "loyalty": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev09_brother_pay",
+      "title": "发工钱",
+      "body": "月底了，一个兄弟来问工钱，说家里等着用。",
+      "choices": [
+        {
+          "label": "照数发，一分不少",
+          "effects": {
+            "money": -300,
+            "loyalty": 4
+          }
+        },
+        {
+          "label": "说下个月一起补",
+          "effects": {
+            "loyalty": -4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev10_brother_loan",
+      "title": "借钱",
+      "body": "一个兄弟开口借钱，说是给老娘抓药，还没说什么时候还。",
+      "choices": [
+        {
+          "label": "借给他，不催还",
+          "effects": {
+            "money": -200,
+            "loyalty": 2
+          }
+        },
+        {
+          "label": "说手头紧，婉拒",
+          "effects": {
+            "loyalty": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev11_brother_family",
+      "title": "家里出事",
+      "body": "一个兄弟的父亲住进了医院，他急得在店里转圈。",
+      "choices": [
+        {
+          "label": "拿钱出来，让他先去医院",
+          "effects": {
+            "money": -500,
+            "loyalty": 6,
+            "reputation": 1
+          }
+        },
+        {
+          "label": "让他先回去，别的以后再说",
+          "effects": {
+            "loyalty": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev12_old_machines",
+      "title": "搬机器的活",
+      "body": "厂子里的旧机器要搬走，有人找兄弟去干，钱给得不少，就是活累。",
+      "choices": [
+        {
+          "label": "让兄弟去干，拿一份中介费",
+          "effects": {
+            "money": 200,
+            "loyalty": -2
+          }
+        },
+        {
+          "label": "推掉，让兄弟歇着",
+          "effects": {
+            "loyalty": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev13_wall_dispute",
+      "title": "墙根的事",
+      "body": "两家邻居为一堵墙的归属吵了半个月，今天找到了店门口。",
+      "choices": [
+        {
+          "label": "请两边街坊一起来调解",
+          "effects": {
+            "reputation": 3
+          }
+        },
+        {
+          "label": "直接压下去，谁也别吵",
+          "effects": {
+            "heat": 2,
+            "reputation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev14_reporter",
+      "title": "小报记者",
+      "body": "一家地方小报的记者来采访，想写写街边的生意。",
+      "choices": [
+        {
+          "label": "接受采访，好好说说",
+          "effects": {
+            "reputation": 4,
+            "heat": 2
+          }
+        },
+        {
+          "label": "婉拒，低调做事",
+          "effects": {
+            "heat": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev15_layoff_protest",
+      "title": "下岗工人",
+      "body": "老厂区的下岗工人在街口拉横幅，把路堵了半条。",
+      "choices": [
+        {
+          "label": "出面劝大家散开",
+          "effects": {
+            "reputation": 3,
+            "heat": 1
+          }
+        },
+        {
+          "label": "不管，绕着走",
+          "effects": {
+            "reputation": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev16_snow_shed",
+      "title": "棚子压塌",
+      "body": "大雪压塌了后院的棚子，堆在里面的货全淋了雪。",
+      "choices": [
+        {
+          "label": "花钱请人来修",
+          "effects": {
+            "money": -300
+          }
+        },
+        {
+          "label": "叫兄弟们一起搭回去",
+          "effects": {
+            "money": -80,
+            "loyalty": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev17_wedding",
+      "title": "喜酒",
+      "body": "街坊家的孩子结婚，请你去喝喜酒，要随份子。",
+      "choices": [
+        {
+          "label": "随大礼，给足面子",
+          "effects": {
+            "money": -200,
+            "reputation": 2
+          }
+        },
+        {
+          "label": "随小礼，人去就行",
+          "effects": {
+            "money": -50,
+            "reputation": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev18_fruit_stall",
+      "title": "翻了的摊子",
+      "body": "街口卖红薯的老太太，摊子被风吹翻了，红薯滚了一地。",
+      "choices": [
+        {
+          "label": "停下帮忙扶起来",
+          "effects": {
+            "money": -20,
+            "reputation": 2
+          }
+        },
+        {
+          "label": "从旁边走过去，不惹事",
+          "effects": {
+            "reputation": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev19_rival_shop",
+      "title": "对面开店",
+      "body": "对面新开了一家台球厅，把你的老客人都拉走了一半。",
+      "choices": [
+        {
+          "label": "降价应战",
+          "effects": {
+            "money": -150,
+            "reputation": 1
+          }
+        },
+        {
+          "label": "不降价，靠老主顾撑着",
+          "effects": {
+            "money": -30,
+            "reputation": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev20_bus_stop",
+      "title": "公交站迁移",
+      "body": "公交站搬到了街口，人流换了方向，店门口冷清了几天。",
+      "choices": [
+        {
+          "label": "重新装修门面，招揽新客",
+          "effects": {
+            "money": -400,
+            "reputation": 2
+          }
+        },
+        {
+          "label": "先观望，看看人流怎么走",
+          "effects": {
+            "money": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev21_old_acquaintance",
+      "title": "熟人串门",
+      "body": "派出所的一个老熟人来串门，说最近上面查得紧。",
+      "choices": [
+        {
+          "label": "请他吃饭，说几句好话",
+          "effects": {
+            "money": -200,
+            "heat": -4
+          }
+        },
+        {
+          "label": "谢过他，自己收敛些",
+          "effects": {
+            "heat": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev22_fuse_blown",
+      "title": "跳闸",
+      "body": "店里的电线老化，一开大功率的电器就跳闸。",
+      "choices": [
+        {
+          "label": "找电工来查，一次弄好",
+          "effects": {
+            "money": -150
+          }
+        },
+        {
+          "label": "自己换根保险丝，凑合用",
+          "effects": {
+            "money": -20
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev23_school_fight",
+      "title": "学生打架",
+      "body": "学校门口几个学生打起来，家长找到了店里，要说法。",
+      "choices": [
+        {
+          "label": "亲自出面劝两边",
+          "effects": {
+            "reputation": 2,
+            "heat": 1
+          }
+        },
+        {
+          "label": "让人先避开，不掺和",
+          "effects": {
+            "reputation": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev24_anonymous_tip",
+      "title": "匿名举报",
+      "body": "有人匿名举报隔壁铺子违章搭建，搞得大家都紧张。",
+      "choices": [
+        {
+          "label": "帮忙打听是谁举报的",
+          "effects": {
+            "heat": 2,
+            "reputation": 1
+          }
+        },
+        {
+          "label": "不掺和，看别人怎么办",
+          "effects": {
+            "reputation": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev25_flood",
+      "title": "暴雨积水",
+      "body": "夏天暴雨，街上积了水，仓库里的货泡了一半。",
+      "choices": [
+        {
+          "label": "花钱雇人抢救",
+          "effects": {
+            "money": -300,
+            "loyalty": 2
+          }
+        },
+        {
+          "label": "认栽，等水退了再说",
+          "effects": {
+            "money": -600
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev26_meat_price",
+      "title": "肉价涨了",
+      "body": "进货价涨了不少，烧烤摊老板想问你要不要跟着涨价。",
+      "choices": [
+        {
+          "label": "跟着涨价，多赚点",
+          "effects": {
+            "money": 150,
+            "reputation": -1
+          }
+        },
+        {
+          "label": "不涨，自己吃点亏",
+          "effects": {
+            "money": -100,
+            "reputation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev27_chess_old_man",
+      "title": "下棋的老头",
+      "body": "路边两个老头下棋，邀你坐下来凑个热闹，聊聊这些年的街坊。",
+      "choices": [
+        {
+          "label": "陪下一局，听他们讲",
+          "effects": {
+            "reputation": 1
+          }
+        },
+        {
+          "label": "礼貌谢过，继续忙",
+          "effects": {
+            "heat": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev28_young_guy",
+      "title": "想入行的小伙",
+      "body": "一个年轻人跑来说想跟着你干，想要个正经营生。",
+      "choices": [
+        {
+          "label": "收下他，先教规矩",
+          "effects": {
+            "money": -100,
+            "loyalty": 2
+          }
+        },
+        {
+          "label": "婉拒，说现在没位置",
+          "effects": {
+            "reputation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev29_borrow_bike",
+      "title": "借摩托",
+      "body": "一个小伙子想借你的摩托去送货，说今天就还。",
+      "choices": [
+        {
+          "label": "借给他，信他一回",
+          "effects": {
+            "loyalty": 2
+          }
+        },
+        {
+          "label": "说车不在，拒绝",
+          "effects": {
+            "loyalty": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev30_abandoned_bike",
+      "title": "没人认的车",
+      "body": "一辆旧自行车停在店门口好几天，一直没人来取。",
+      "choices": [
+        {
+          "label": "帮忙打听车主，找到还给人家",
+          "effects": {
+            "reputation": 2
+          }
+        },
+        {
+          "label": "先放着，不去管",
+          "effects": {
+            "reputation": -1
+          }
+        }
+      ]
+    }
+  ]
+}
