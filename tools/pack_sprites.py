@@ -7,6 +7,8 @@ The strip layout matches assets/manifest.json (frames left to right, each width 
       --anim idle=0-1 --anim attack=2-3
   python3 tools/pack_sprites.py --id unit_dingMen_a --dir out/dingMen_a/      # frames = sorted *.png in the folder
 
+tools/rig packs through pack_entry() below (it also creates or resizes the manifest entry).
+
 Writes assets/<path> and assets/<path without .png>.json, and sets the manifest status (default: final).
 Frames must already be exactly width x height (run tools/pixelize.py first) and palette-locked.
 """
@@ -38,7 +40,7 @@ def check_frame(img: Image.Image, w: int, h: int, name: str) -> None:
         raise SystemExit(f"{name}: {len(bad)} colors outside Resurrect 64 (run pixelize.py)")
 
 
-def build_atlas(entry: dict, anims: dict, image_name: str) -> dict:
+def build_atlas(entry: dict, anims: dict, image_name: str, meta_extra: dict | None = None) -> dict:
     w, h, n = entry["width"], entry["height"], entry["frames"]
     atlas = {
         "frames": {
@@ -55,7 +57,33 @@ def build_atlas(entry: dict, anims: dict, image_name: str) -> dict:
     }
     if anims:
         atlas["animations"] = {k: [f"{entry['id']}_{i}" for i in v] for k, v in anims.items()}
+    if meta_extra:
+        atlas["meta"].update(meta_extra)  # PixiJS ignores unknown meta keys; tools/rig stores fps and hit frames here
     return atlas
+
+
+def pack_entry(assets: Path, entry: dict, images: list, anims: dict, meta_extra: dict | None = None,
+               status: str = "final") -> Path:
+    """Write the sheet PNG + atlas JSON for `entry` (frames = len(images)) and upsert the entry in manifest.json."""
+    entry = {**entry, "frames": len(images), "status": status}
+    w, h, n = entry["width"], entry["height"], entry["frames"]
+    sheet = Image.new("RGBA", (w * n, h), (0, 0, 0, 0))
+    for i, img in enumerate(images):
+        img = img.convert("RGBA")
+        check_frame(img, w, h, f"{entry['id']} frame {i}")
+        sheet.paste(img, (i * w, 0))
+    png = assets / entry["path"]
+    png.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(png)
+    png.with_suffix(".json").write_text(json.dumps(build_atlas(entry, anims, png.name, meta_extra), indent=2) + "\n", encoding="utf8")
+    manifest_path = assets / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf8"))
+    if any(e["id"] == entry["id"] for e in manifest["assets"]):
+        manifest["assets"] = [entry if e["id"] == entry["id"] else e for e in manifest["assets"]]
+    else:
+        manifest["assets"].append(entry)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    return png
 
 
 def parse_anim(text: str):

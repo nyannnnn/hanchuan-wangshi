@@ -1,0 +1,822 @@
+{
+ "_doc": "Shared timing for every unit and boss (STYLE section 5). Per frame: body=[dx,dy] moves the whole figure; parts.<id>=[dx,dy,deg] moves one part (children follow). Offsets are whole pixels; angles snap to 5 degrees. smear = ghost trail of the listed parts along [dx,dy]. hit marks the frame where the blow lands. Frames facing right; the view mirrors enemies.",
+ "fps": {
+  "idle": 10,
+  "walk": 12,
+  "attack": 12,
+  "hit": 12,
+  "ko": 10,
+  "skill": 12
+ },
+ "loop": {
+  "idle": true,
+  "walk": true,
+  "attack": false,
+  "hit": false,
+  "ko": false,
+  "skill": false
+ },
+ "order": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "ko",
+  "skill"
+ ],
+ "anims": {
+  "idle": [
+   {
+    "parts": {}
+   },
+   {
+    "body": [
+     0,
+     1
+    ],
+    "parts": {
+     "head": [
+      0,
+      0,
+      0
+     ],
+     "arm_back_upper": [
+      0,
+      -1,
+      0
+     ],
+     "arm_front_upper": [
+      0,
+      -1,
+      0
+     ],
+     "leg_front": [
+      0,
+      -1,
+      0
+     ],
+     "leg_back": [
+      0,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     0,
+     1
+    ],
+    "parts": {
+     "head": [
+      0,
+      1,
+      0
+     ],
+     "arm_back_upper": [
+      0,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      0,
+      0,
+      0
+     ],
+     "leg_front": [
+      0,
+      -1,
+      0
+     ],
+     "leg_back": [
+      0,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "parts": {
+     "head": [
+      0,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  ],
+  "walk": [
+   {
+    "body": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_front": [
+      -3,
+      0,
+      -10
+     ],
+     "leg_back": [
+      3,
+      -1,
+      10
+     ],
+     "arm_front_upper": [
+      1,
+      0,
+      5
+     ],
+     "arm_back_upper": [
+      -1,
+      0,
+      -5
+     ]
+    }
+   },
+   {
+    "body": [
+     0,
+     -1
+    ],
+    "parts": {
+     "leg_front": [
+      -1,
+      -1,
+      -5
+     ],
+     "leg_back": [
+      1,
+      0,
+      5
+     ],
+     "arm_front_upper": [
+      0,
+      0,
+      0
+     ],
+     "arm_back_upper": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_front": [
+      0,
+      0,
+      0
+     ],
+     "leg_back": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_front": [
+      3,
+      -1,
+      10
+     ],
+     "leg_back": [
+      -3,
+      0,
+      -10
+     ],
+     "arm_front_upper": [
+      -1,
+      0,
+      -5
+     ],
+     "arm_back_upper": [
+      1,
+      0,
+      5
+     ]
+    }
+   },
+   {
+    "body": [
+     0,
+     -1
+    ],
+    "parts": {
+     "leg_front": [
+      1,
+      0,
+      5
+     ],
+     "leg_back": [
+      -1,
+      -1,
+      -5
+     ],
+     "arm_front_upper": [
+      0,
+      0,
+      0
+     ],
+     "arm_back_upper": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_front": [
+      0,
+      0,
+      0
+     ],
+     "leg_back": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "attack": [
+   {
+    "body": [
+     -2,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -5
+     ],
+     "head": [
+      -1,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      -2,
+      -2,
+      -20
+     ],
+     "arm_front_lower": [
+      -1,
+      -1,
+      -10
+     ],
+     "arm_back_upper": [
+      -1,
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "body": [
+     3,
+     0
+    ],
+    "smear": {
+     "parts": [
+      "weapon"
+     ],
+     "shift": [
+      -6,
+      2
+     ],
+     "n": 2
+    },
+    "parts": {
+     "torso": [
+      0,
+      0,
+      8
+     ],
+     "head": [
+      1,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      5,
+      0,
+      20
+     ],
+     "arm_front_lower": [
+      3,
+      1,
+      15
+     ],
+     "arm_back_upper": [
+      -2,
+      0,
+      -10
+     ]
+    }
+   },
+   {
+    "body": [
+     4,
+     0
+    ],
+    "hit": true,
+    "parts": {
+     "torso": [
+      0,
+      0,
+      10
+     ],
+     "head": [
+      1,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      7,
+      1,
+      25
+     ],
+     "arm_front_lower": [
+      4,
+      2,
+      15
+     ],
+     "arm_back_upper": [
+      -2,
+      0,
+      -10
+     ],
+     "leg_back": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     1,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      5
+     ],
+     "arm_front_upper": [
+      3,
+      0,
+      10
+     ],
+     "arm_front_lower": [
+      2,
+      1,
+      5
+     ]
+    }
+   }
+  ],
+  "hit": [
+   {
+    "body": [
+     -3,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -10
+     ],
+     "head": [
+      -2,
+      1,
+      -10
+     ],
+     "arm_front_upper": [
+      -1,
+      0,
+      10
+     ],
+     "arm_back_upper": [
+      -1,
+      0,
+      10
+     ],
+     "leg_front": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     -1,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -5
+     ],
+     "head": [
+      -1,
+      1,
+      -5
+     ]
+    }
+   }
+  ],
+  "ko": [
+   {
+    "body": [
+     -1,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -10
+     ],
+     "head": [
+      -2,
+      1,
+      -10
+     ],
+     "arm_front_upper": [
+      -1,
+      0,
+      15
+     ],
+     "arm_back_upper": [
+      0,
+      0,
+      15
+     ]
+    }
+   },
+   {
+    "body": [
+     2,
+     4
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -25
+     ],
+     "head": [
+      -3,
+      2,
+      -15
+     ],
+     "arm_front_upper": [
+      -2,
+      1,
+      25
+     ],
+     "arm_back_upper": [
+      0,
+      1,
+      25
+     ],
+     "leg_front": [
+      0,
+      0,
+      10
+     ],
+     "leg_back": [
+      0,
+      0,
+      -10
+     ]
+    }
+   },
+   {
+    "body": [
+     5,
+     10
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -45
+     ],
+     "head": [
+      -3,
+      3,
+      -20
+     ],
+     "arm_front_upper": [
+      -3,
+      2,
+      35
+     ],
+     "arm_back_upper": [
+      0,
+      2,
+      35
+     ],
+     "leg_front": [
+      0,
+      0,
+      20
+     ],
+     "leg_back": [
+      0,
+      0,
+      -20
+     ]
+    }
+   },
+   {
+    "body": [
+     8,
+     15
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -60
+     ],
+     "head": [
+      -4,
+      4,
+      -20
+     ],
+     "arm_front_upper": [
+      -4,
+      3,
+      40
+     ],
+     "arm_back_upper": [
+      0,
+      3,
+      40
+     ],
+     "leg_front": [
+      0,
+      0,
+      25
+     ],
+     "leg_back": [
+      0,
+      0,
+      -25
+     ]
+    }
+   }
+  ],
+  "skill": [
+   {
+    "body": [
+     -1,
+     2
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -5
+     ],
+     "head": [
+      0,
+      1,
+      0
+     ],
+     "arm_front_upper": [
+      -1,
+      0,
+      -15
+     ],
+     "arm_back_upper": [
+      0,
+      0,
+      5
+     ],
+     "leg_front": [
+      -1,
+      0,
+      0
+     ],
+     "leg_back": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     -3,
+     3
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -8
+     ],
+     "head": [
+      -1,
+      1,
+      0
+     ],
+     "arm_front_upper": [
+      -3,
+      -3,
+      -30
+     ],
+     "arm_front_lower": [
+      -2,
+      -2,
+      -15
+     ],
+     "arm_back_upper": [
+      -1,
+      0,
+      15
+     ],
+     "leg_front": [
+      -2,
+      0,
+      0
+     ],
+     "leg_back": [
+      2,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     -3,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      -10
+     ],
+     "head": [
+      -1,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      -3,
+      -6,
+      -40
+     ],
+     "arm_front_lower": [
+      -2,
+      -4,
+      -20
+     ],
+     "arm_back_upper": [
+      -1,
+      -1,
+      20
+     ]
+    }
+   },
+   {
+    "body": [
+     4,
+     0
+    ],
+    "smear": {
+     "parts": [
+      "weapon"
+     ],
+     "shift": [
+      -7,
+      3
+     ],
+     "n": 2
+    },
+    "parts": {
+     "torso": [
+      0,
+      0,
+      12
+     ],
+     "head": [
+      1,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      7,
+      2,
+      30
+     ],
+     "arm_front_lower": [
+      5,
+      3,
+      20
+     ],
+     "arm_back_upper": [
+      -2,
+      0,
+      -10
+     ]
+    }
+   },
+   {
+    "body": [
+     5,
+     1
+    ],
+    "hit": true,
+    "parts": {
+     "torso": [
+      0,
+      0,
+      12
+     ],
+     "head": [
+      2,
+      0,
+      0
+     ],
+     "arm_front_upper": [
+      8,
+      3,
+      35
+     ],
+     "arm_front_lower": [
+      6,
+      4,
+      20
+     ],
+     "arm_back_upper": [
+      -2,
+      0,
+      -10
+     ],
+     "leg_back": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "body": [
+     2,
+     0
+    ],
+    "parts": {
+     "torso": [
+      0,
+      0,
+      5
+     ],
+     "arm_front_upper": [
+      4,
+      1,
+      15
+     ],
+     "arm_front_lower": [
+      2,
+      1,
+      5
+     ]
+    }
+   }
+  ]
+ }
+}

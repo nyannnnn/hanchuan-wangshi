@@ -13,9 +13,10 @@
     "placeholders": "node tools/placeholders.mjs",
     "icons": "node tools/make-icons.mjs",
     "fonts": "node tools/subset-fonts.mjs",
-    "test:tools": "python3 -W ignore -m unittest tools.test_pixelize",
+    "test:tools": "python3 -W ignore -m unittest tools.test_pixelize tools.test_rig",
     "balance": "tsx tools/balance-sim.ts",
-    "audio": "node tools/gen-audio.mjs"
+    "audio": "node tools/gen-audio.mjs",
+    "rig": "python3 -W ignore -m tools.rig"
   },
   "dependencies": {
     "gsap": "^3.15.1",

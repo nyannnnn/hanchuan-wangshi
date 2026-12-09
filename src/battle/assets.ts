@@ -6,11 +6,28 @@ import type { AssetEntry, AssetManifest } from '../types';
 // Vite turns each PNG into a base-relative, cache-friendly URL; keys look like "/assets/units/x.png".
 const urls = import.meta.glob('/assets/**/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const entries = (manifest as AssetManifest).assets;
+// Atlas JSON of rigged units and bosses (tools/rig); keys look like "/assets/units/unit_daShou_a.json".
+const atlases = import.meta.glob('/assets/{units,bosses}/*.json', { import: 'default', eager: true }) as Record<
+  string,
+  { meta?: { rig?: { anims?: Record<string, SheetAnim> } } }
+>;
+
+/** One named animation inside a rigged sheet (written by tools/rig into the atlas meta). */
+export interface SheetAnim {
+  start: number;
+  count: number;
+  fps: number;
+  loop: boolean;
+  /** index (within the animation) of the frame where the blow lands, if any */
+  hit: number | null;
+}
 
 export interface Sheet {
   frames: Texture[];
   width: number;
   height: number;
+  /** idle / walk / attack / hit / ko / skill; absent for placeholder sheets, which keep the old tinted look */
+  anims?: Record<string, SheetAnim>;
 }
 
 export interface BattleAssets {
@@ -34,7 +51,8 @@ async function load(entry: AssetEntry): Promise<Sheet> {
   for (let i = 0; i < entry.frames; i++) {
     frames.push(new Texture({ source: tex.source, frame: new Rectangle(i * entry.width, 0, entry.width, entry.height) }));
   }
-  return { frames, width: entry.width, height: entry.height };
+  const anims = atlases[`/assets/${entry.path.replace(/\.png$/, '.json')}`]?.meta?.rig?.anims;
+  return { frames, width: entry.width, height: entry.height, ...(anims ? { anims } : {}) };
 }
 
 function required(id: string): AssetEntry {
