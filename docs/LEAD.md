@@ -97,3 +97,8 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - Purchase flash/burst on every buy, press feedback on hub buildings and map nodes, master limiter, safe-area insets on the tab bar.
 - Last four placeholders hand-drawn by tools/draw_placeholders.py; char00 stand-in portrait done by the lead. No placeholders left.
 - Device-only checklist items handed to Max: home-screen install, airplane-mode relaunch, update on deploy, force-quit resume, fps/warmth, text crispness.
+
+## Review 9 — S14 hub active play + S15 battle look merged
+- S14: tap-to-hustle with combo/rush, street walkers, daily brawls, night market, locked-plot hint; save v4 migration; 233 tests pass.
+- S15: hero scale/front placement, auras, anticipation/afterimage/smears, stronger 绝技 and KO presentation (render-only; sim unchanged).
+- Precache 8.15 MB. Follow-ups queued: battle HUD shows the same portrait for every ally (use role/recruit portraits, S17); unit name labels overlap in crowded fights (S19); S14/S15 still use code-drawn FX + old SFX where the CC0 packs would be better (follow-up commits).
