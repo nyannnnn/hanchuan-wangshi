@@ -25,8 +25,15 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
   - S5 ✅ same seed → same events; sweep runs the sim. Gauge: fills at (1 + 身法/50)/2 s⁻¹.
   - H3 ✅ 30 generic events (checked: no story content).
   - Lead fixes: H3 events converted to S3's `RandomEventDef` schema (agents had built two schemas); added `requires.businessId` so business-specific events only fire if owned; crit formula changed to 5% + 0.5% × 身法 (PLAN updated; the literal 身法/20 either capped at 身法 9 or gave ~6%); `src/types.ts` split into `src/types/{assets,content,state,systems}.ts`.
-- ▶️ Assigned (lead-run sessions, started 2026-12-09 03:27 UTC): S6 `session_01RNZ1PFybqotuFHAV8NXMmq` · S7 `session_01RNZ1PG14PaLCiBGx41s9EE` · H2 fonts `session_01RNZ1PFJBFvEnfX4KQm8y68`. File ownership: S6 = src/battle render + src/scenes/battle.ts (+1 line in main.ts); S7 = src/ui, other scenes, main.ts routing, `src/ui/battleLauncher.ts` (lead wires S6's `startBattleScene` into it at review).
-- Next after that: S8, then S9 (+ lead writes `data/story/patrons.json`), O4, H5 (after S7), H4 (after style-lock PNGs), S10/H6, S11
+- ✅ Review 3 (2026-12-09): S6, S7, H2 fonts merged. 143 tests, build passes; screenshots of hub/map/battle checked, no console errors.
+  - S6 ✅ every juice item; 59 fps headless (real iPhone untested). Own tween clock instead of GSAP (needed for hit-stop/slow-mo).
+  - S7 ✅ all tab screens at 390×844; script-checked tap targets ≥44 px and text ≥15 px.
+  - H2 ✅ fonts 332 KB, but lead's prompt mislabelled the title font (got ZCOOL QingKe HuangYou); being replaced by Noto Sans SC Black (站酷高端黑 isn't OFL).
+  - Lead: wired S6 `startBattleScene` into `src/ui/battleLauncher.ts` (instant-sim fallback on error).
+- ▶️ Assigned (lead-run, started 04:55 UTC): S8 `session_01RNZ1PFQwozvBnGidmCYvip` · S10 `session_01RNZ1PEqB4DmqsAYgwvnJj8` · Haiku fonts fix + H5 `session_01RNZ1PHNBR4uk8Cz9GV4EUG`.
+  - Decisions in these prompts: protagonist is a squad unit (id `player`, role 打手) from `data/start.json`; first 兄弟/business come from ch01 `give`; story 兄弟 names/stats live in `data/story/brothers.json` (S7 had put a lookup in zh.json — moved, zh.json must never hold story names); CSS font families `HC Title` / `HC Pixel` / `HC Text`.
+- Next: S9 chapters (+ patrons in data/story/), O4, H6 tuning (after S10), H4 art (after style-lock PNGs + portrait pick), S11.
+- Lead process: after starting sessions, schedule a check-in (send_later) so finished work is reviewed without waiting for Max.
 
 ## Review notes / conventions
 - Agents push to their own `claude/*` branch; lead merges into main at review. Agents start each batch from latest `main`.
