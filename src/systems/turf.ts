@@ -7,6 +7,7 @@ import { currentEraNumber } from './era';
 import { brotherPower, loyaltyOutput } from './brothers';
 import { addHeat } from './heat';
 import { grantSmokes } from './smokes';
+import { grantDrops } from './gearItems';
 
 export function findNode(data: GameData, id: string): TurfNodeDef | undefined {
   return data.turf.nodes.find((n) => n.id === id);
@@ -81,6 +82,7 @@ export function takeNode(state: GameState, nodeId: string, data: GameData): Resu
   addHeat(state, data.systems.turf.heatPerNodeTaken, data);
   state.stats.nodesTaken = (state.stats.nodesTaken ?? 0) + 1;
   grantSmokes(state, node.eraBoss ? data.gacha.turfFirstClear.boss : data.gacha.turfFirstClear.node, 'turf'); // 好烟 for the first clear
+  grantDrops(state, node, 'first', data); // S17: gear drops
   return OK;
 }
 
@@ -96,6 +98,7 @@ export function grantSweep(state: GameState, nodeId: string, data: GameData): Re
   const r = sweepReward(node, data);
   earn(state, r.money);
   state.fame += r.fame;
+  grantDrops(state, node, 'sweep', data); // S17: a sweep sometimes drops an item
   return OK;
 }
 

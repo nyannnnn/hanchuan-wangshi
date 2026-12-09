@@ -1,6 +1,8 @@
 // Save/load: localStorage with a backup copy, schema migrations, and text export/import.
 import { SAVE_VERSION, createHustleState, isGameState } from './state';
 import type { GameState } from '../types';
+import nicknames from '../../data/nicknames.json';
+import { nicknameForId } from './hash';
 
 export const SAVE_KEY = 'hcws.save';
 export const BACKUP_KEY = 'hcws.save.bak';
@@ -52,7 +54,44 @@ export const MIGRATIONS: Migrations = {
     daily: { dayKey: '', goals: [] },
     achievements: { claimed: [] },
   }),
+  // v5 -> v6 (S17): bought tier gear becomes dropped-style items (same multipliers); plain recruits get a 外号.
+  5: (old) => {
+    let seq = 0;
+    const mkItem = (id: string): Record<string, unknown> | null => {
+      const m = /^(weapon|clothes|accessory)_t(\d)$/.exec(id);
+      if (!m) return null;
+      const tier = Math.min(4, Math.max(1, Number(m[2])));
+      seq += 1;
+      return { uid: `g${seq}`, base: LEGACY_BASE[m[1]], slot: m[1], tier, mult: LEGACY_MULT[tier - 1], affixes: [] };
+    };
+    const items: Record<string, number> = {};
+    const bag: Record<string, unknown>[] = [];
+    for (const [k, n] of Object.entries((old.items as Record<string, number>) ?? {})) {
+      if (/^(weapon|clothes|accessory)_t\d$/.test(k)) for (let i = 0; i < n; i++) { const it = mkItem(k); if (it) bag.push(it); }
+      else items[k] = n;
+    }
+    const taken = new Set<string>();
+    const brothers = ((old.brothers as Record<string, unknown>[]) ?? []).map((b) => {
+      const gear: Record<string, unknown> = {};
+      for (const [slot, id] of Object.entries((b.gear as Record<string, unknown>) ?? {})) {
+        const it = typeof id === 'string' ? mkItem(id) : null;
+        if (it) gear[slot] = it;
+      }
+      const out: Record<string, unknown> = { ...b, gear };
+      if (b.kind === 'recruit' && typeof b.nick !== 'string') {
+        const nick = nicknameForId(String(b.id), taken, nicknames.nicknames);
+        taken.add(nick);
+        out.nick = nick;
+      }
+      return out;
+    });
+    return { ...old, items, brothers, gear: { bag, seq, rolls: 0, lastDrops: [] } };
+  },
 };
+
+/** Base item and stat multiplier of each tier used by the v5 -> v6 gear migration (data/gear.json bases and tiers). */
+const LEGACY_BASE: Record<string, string> = { weapon: 'pipe', clothes: 'armycoat', accessory: 'wallet' };
+const LEGACY_MULT = [1, 1.25, 1.6, 2];
 
 function renameTrinket(gear: unknown): unknown {
   if (typeof gear !== 'object' || gear === null) return gear;

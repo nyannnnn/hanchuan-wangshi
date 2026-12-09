@@ -7,7 +7,6 @@ import type { Stats } from './state';
 
 export interface SystemsFile extends DataNote {
   stats: { growthPerLevel: number; gearSlotStats: Record<string, string[]> };
-  gear: { baseCost: number; tierGrowth: number };
   recruit: {
     baseCost: number;
     /** Reputation rank id -> [min, max] stat-roll quality. */

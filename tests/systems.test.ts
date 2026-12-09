@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rng, SAVE_VERSION, createInitialState, migrate } from '../src/core';
-import type { BrotherState, GameState, PatronDef, RandomEventDef } from '../src/types';
+import type { BrotherState, GameState, GearItem, PatronDef, RandomEventDef } from '../src/types';
 import * as S from '../src/systems';
 import { defaultData, type GameData } from '../src/systems';
 
@@ -27,6 +27,9 @@ function bro(id: string, role = 'daShou', over: Partial<BrotherState> = {}): Bro
 const withData = (patch: Partial<GameData>): GameData => ({ ...D, ...patch });
 
 // ---------------------------------------------------------------------------------------------------
+/** A plain item of a tier (multiplier straight from data/gear.json). */
+const item = (slot: string, tier: number): GearItem => ({ uid: `t${slot}${tier}`, base: 'pipe', slot, tier, mult: D.gear.tiers[tier - 1].statMultiplier, affixes: [] });
+
 describe('economy formulas (PLAN > Progression and pacing)', () => {
   const bbq = D.businesses.businesses[0]; // baseCost 200, baseIncome 0.5
 
@@ -116,10 +119,10 @@ describe('battle stat formulas (PLAN > Battle system > Formulas)', () => {
     b.level = 11;
     expect(S.brotherStats(b, D).attack).toBeCloseTo(10 * (1 + 0.08 * 10));
     b.level = 1;
-    b.gear = { weapon: 'weapon_t3' };
+    b.gear = { weapon: item('weapon', 3) };
     expect(S.brotherStats(b, D).attack).toBeCloseTo(10 * 1.6);
     expect(S.brotherStats(b, D).vitality).toBeCloseTo(10);
-    b.gear = { accessory: 'accessory_t2' };
+    b.gear = { accessory: item('accessory', 2) };
     expect(S.brotherStats(b, D).agility).toBeCloseTo(12.5);
     expect(S.brotherStats(b, D).wisdom).toBeCloseTo(12.5);
     b.loyalty = 80;
@@ -263,26 +266,6 @@ describe('兄弟', () => {
     expect(s.brothers.map((b) => b.id)).toEqual(['xd_1', 'xd_2']);
     s.money = 100;
     expect(S.recruit(s, 'daShou', new Rng(1), D)).toEqual({ ok: false, reason: 'not enough money' });
-  });
-
-  it('gear: buy by era tier, equip from inventory, previous item returns', () => {
-    const s = newState();
-    s.money = 1e12;
-    s.brothers.push(bro('a'));
-    expect(S.buyGear(s, 'weapon', 3, D)).toEqual({ ok: false, reason: 'tier not unlocked' });
-    expect(S.buyGear(s, 'weapon', 1, D).ok).toBe(true);
-    expect(S.buyGear(s, 'weapon', 2, D).ok).toBe(true);
-    expect(S.buyGear(s, 'weapon', 2, D).ok).toBe(true);
-    expect(S.buyGear(s, 'trinket', 1, D).ok).toBe(false); // the slot is called accessory
-    expect(S.buyGear(s, 'accessory', 1, D).ok).toBe(true);
-    expect(S.equipGear(s, 'a', 'weapon_t1', D).ok).toBe(true);
-    expect(S.equipGear(s, 'a', 'weapon_t2', D).ok).toBe(true);
-    expect(s.items.weapon_t1).toBe(1);
-    expect(s.brothers[0].gear.weapon).toBe('weapon_t2');
-    expect(S.equipGear(s, 'a', 'weapon_t4', D).ok).toBe(false);
-    expect(S.equipGear(s, 'a', 'accessory_t1', D).ok).toBe(true);
-    expect(s.brothers[0].gear.accessory).toBe('accessory_t1');
-    expect(S.gearPrice(3, D)).toBe(D.systems.gear.baseCost * D.systems.gear.tierGrowth ** 2);
   });
 });
 
@@ -677,13 +660,13 @@ describe('save migration v1 -> v2', () => {
     void items; void heatState; void pendingDefense; void events;
     const v1 = {
       ...rest, version: 1, stats: { totalMoneyEarned: 5, battlesWon: 2 },
-      brothers: [{ id: 'old', level: 3, loyalty: 60, assignment: { kind: 'idle' }, gear: { trinket: 'x_t1' } }],
+      brothers: [{ id: 'old', level: 3, loyalty: 60, assignment: { kind: 'idle' }, gear: { trinket: 'accessory_t1' } }],
     };
     const out = migrate(v1);
     expect(out.version).toBe(SAVE_VERSION);
     expect(out.items).toEqual({});
     expect(out.heatState.crackdown).toBe(false);
     expect(out.stats).toMatchObject({ totalMoneyEarned: 5, battlesWon: 2, recruited: 0 });
-    expect(out.brothers[0]).toMatchObject({ id: 'old', level: 3, role: 'daShou', gear: { accessory: 'x_t1' } });
+    expect(out.brothers[0]).toMatchObject({ id: 'old', level: 3, role: 'daShou', gear: { accessory: { slot: 'accessory', tier: 1, mult: 1 } } });
   });
 });

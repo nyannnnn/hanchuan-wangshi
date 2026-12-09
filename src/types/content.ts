@@ -154,20 +154,6 @@ export interface SkillsFile extends DataNote {
   skills: SkillDef[];
 }
 
-// --- Gear (Systems > 兄弟 > Gear slots) ------------------------------------
-
-export interface GearTierDef {
-  tier: number; // 1–4
-  name: string;
-  /** Multiplier applied to a gear item's base stats (starting value). */
-  statMultiplier: number;
-}
-
-export interface GearFile extends DataNote {
-  slots: string[]; // '武器' | '衣服' | '饰品' as ids: weapon, clothes, accessory
-  tiers: GearTierDef[];
-}
-
 // --- Turf map (Systems > Turf map) -----------------------------------------
 
 export interface DistrictDef {

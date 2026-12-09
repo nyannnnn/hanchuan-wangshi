@@ -32,8 +32,12 @@ export interface BattleUnit {
   lifesteal?: number;
   /** Gacha passive: starting gauge (0..1), so the unit acts sooner. */
   firstStrikeGauge?: number;
+  /** Gear affix: share of extra energy gained from hits dealt (0.1 = +10%). */
+  energyGain?: number;
   /** View-only sprite tint for gacha recruits (0xffffff = none). */
   tint?: number;
+  /** View-only colour variant id of the role sheet (data/palettes.json). */
+  palette?: string;
 }
 
 export type BattleEvent =
@@ -57,6 +61,8 @@ export type BattleEvent =
 export interface BattleUnitView {
   id: string; name: string; side: Side; role: string; row: Row; slot: number; level: number; boss: boolean;
   maxHp: number; stats: Stats;
+  /** View-only hints copied from BattleUnit. */
+  tint?: number; palette?: string;
 }
 
 export interface BattleConfig {
@@ -127,6 +133,7 @@ export class Battle {
       units: this.fighters.map((f) => ({
         id: f.def.id, name: f.def.name, side: f.def.side, role: f.def.role, row: f.def.row, slot: f.def.slot,
         level: f.def.level, boss: !!f.def.boss, maxHp: f.maxHp, stats: f.def.stats,
+        ...(f.def.tint !== undefined ? { tint: f.def.tint } : {}), ...(f.def.palette ? { palette: f.def.palette } : {}),
       })),
     });
   }
@@ -347,7 +354,7 @@ export class Battle {
       actor.hp = Math.min(actor.maxHp, actor.hp + Math.round(damage * actor.def.lifesteal));
       actorHp = actor.hp;
     }
-    this.gainEnergy(actor, b.energyGain.dealt);
+    this.gainEnergy(actor, b.energyGain.dealt * (1 + (actor.def.energyGain ?? 0)));
     this.gainEnergy(target, b.energyGain.received);
     this.emit({
       t: this.time, kind: 'hit', actor: actor.def.id, target: target.def.id, skillId, damage, crit, blocked, absorbed,

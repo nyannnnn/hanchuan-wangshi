@@ -5,10 +5,10 @@ import { Rng, createInitialState } from '../../src/core';
 import type { GameState, Stats } from '../../src/types';
 import {
   assign, availableBusinesses, bribe, brotherPower, breakthrough, breakthroughBlock, businessIncome, canAttack,
-  currentEra, defaultData, discounted, enemyPowerAt, findBusiness, freeSlots, gearItemId, gearPrice, levelUp,
+  currentEra, defaultData, enemyPowerAt, findBusiness, freeSlots, levelUp,
   levelUpCost, loyaltyStatMultiplier, managerBonus, payBrother, rankIndex, recruit,
   recruitCost, recruitableRoles, reputationRank, resolveEvent, squadMembers, squadPower, unitPower, upgradeBusiness,
-  upgradeCost, applyOfflineProgress, buyGear, equipGear, claimWalker, brawlTap, brawlTick, finishBrawl, incomeOf, startBrawl, tapBusiness,
+  upgradeCost, applyOfflineProgress, equipItem, salvageItems, claimWalker, brawlTap, brawlTick, finishBrawl, incomeOf, startBrawl, tapBusiness,
   refreshDaily, claimDaily, dailyDone, claimAchievement, achievementDone, achievementClaimed, pull, pullCost, type GameData,
 } from '../../src/systems';
 import { buildAllies, buildEnemySquad, canSweep, finishNodeBattle, runBattle, sweepNode } from '../../src/battle';
@@ -153,6 +153,8 @@ export interface RunResult {
   battles: number;
   /** ¥ earned by sweeps (all sweeps, not counting battle rewards). */
   sweepMoney: number;
+  /** Gear drops (S17): items salvaged by the bot and the ¥ that paid. */
+  gear: { salvaged: number; salvageMoney: number };
   losses: number;
   sweeps: number;
   nodesCleared: number;
@@ -215,7 +217,7 @@ export function runProfile(opts: RunOptions): RunResult {
 
   const res: RunResult = {
     profile: profile.id, seed, daysSimulated: 0, milestones: {}, bosses: [], longestWall: { beforeNode: '', seconds: 0 },
-    battles: 0, losses: 0, sweeps: 0, sweepMoney: 0, nodesCleared: 0, nodeClearSec: [], earlyPurchases: [], finalState: { fame: 0, incomePerSec: 0, squadPower: 0, money: 0, squad: [] },
+    battles: 0, losses: 0, sweeps: 0, sweepMoney: 0, gear: { salvaged: 0, salvageMoney: 0 }, nodesCleared: 0, nodeClearSec: [], earlyPurchases: [], finalState: { fame: 0, incomePerSec: 0, squadPower: 0, money: 0, squad: [] },
     gacha: { earned: {}, spent: 0, pulls: 0, legends: 0, byRarity: {}, brothers: 0, stars: [], inSquad: 0, dailyClaimed: 0, achievementsClaimed: 0 },
   };
   let lastClearAt = 0;
@@ -321,15 +323,6 @@ export function runProfile(opts: RunOptions): RunResult {
       if (b.level < data.roles.levelCap && !breakthroughBlock(b, data)) { // a brother waiting for a 突破 item cannot level: skip, don't stall the whole shopping pass
         out.push({ cost: levelUpCost(state, b, data), gain: powerOf(b, { level: b.level + 1 }) - p0, label: `lvl:${b.id}`, apply: () => levelUp(state, b.id, data).ok });
       }
-      for (const slot of data.gear.slots) {
-        const cur = b.gear[slot as keyof typeof b.gear];
-        const curTier = cur ? Number(/_t(\d+)/.exec(cur)?.[1]) : 0;
-        for (let tier = curTier + 1; tier <= era.maxGearTier; tier++) {
-          const cost = discounted(state, gearPrice(tier, data) * era.costMultiplier, data);
-          const gain = powerOf(b, { gear: { ...b.gear, [slot]: gearItemId(slot, tier) } }) - p0;
-          out.push({ cost, gain, label: `gear:${b.id}:${slot}${tier}`, apply: () => buyGear(state, slot, tier, data).ok && equipGear(state, b.id, gearItemId(slot, tier), data).ok });
-        }
-      }
       if (b.loyalty < P.loyaltyTarget && loyaltyStatMultiplier(b, data) === 1) {
         const pts = P.loyaltyTarget - b.loyalty;
         const cost = pts * data.systems.loyalty.moneyPerPoint * era.costMultiplier;
@@ -337,6 +330,29 @@ export function runProfile(opts: RunOptions): RunResult {
       }
     }
     return out;
+  }
+
+
+  // --- gear drops (S17): the bot wears whatever raises power most and salvages the rest -------------------------
+  function gearRound(): void {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const b of squadMembers(state)) {
+        const p0 = brotherPower(b, data);
+        let best: { uid: string; gain: number } | null = null;
+        for (const it of state.gear.bag) {
+          const gain = powerOf(b, { gear: { ...b.gear, [it.slot]: it } }) - p0;
+          if (gain > 1e-6 && (!best || gain > best.gain)) best = { uid: it.uid, gain };
+        }
+        if (best && equipItem(state, b.id, best.uid, data).ok) changed = true;
+      }
+    }
+    if (state.gear.bag.length) {
+      const r = salvageItems(state, state.gear.bag.map((i) => i.uid), data);
+      res.gear.salvaged += r.count;
+      res.gear.salvageMoney += r.money;
+    }
   }
 
   /** Recruit candidates: a fighter if the squad has room or the recruit would beat the weakest member; a manager otherwise. */
@@ -476,6 +492,7 @@ export function runProfile(opts: RunOptions): RunResult {
     manageHeat();
     useBreakthroughs();
     smokeRound();
+    gearRound();
     reassign();
     spendAll();
     let spent = 0;
@@ -483,9 +500,11 @@ export function runProfile(opts: RunOptions): RunResult {
       const s = fightRound();
       if (s === 0) break;
       spent += s;
+      gearRound();
       spendAll();
     }
     spent += sweepRound(Math.max(0, budgetSec - spent));
+    gearRound();
     checkFinal();
     return spent;
   }
@@ -572,7 +591,7 @@ export function runProfile(opts: RunOptions): RunResult {
   };
   res.finalState = {
     fame: state.fame, incomePerSec: income(), squadPower: sqPower(), money: state.money,
-    squad: squadMembers(state).map((b) => `${b.role} L${b.level} gear ${Object.values(b.gear).map((g) => g.split('_t')[1]).join('')} p${brotherPower(b, data).toFixed(0)}`),
+    squad: squadMembers(state).map((b) => `${b.role} L${b.level} gear ${Object.values(b.gear).map((g) => g.tier).join('')} p${brotherPower(b, data).toFixed(0)}`),
   };
   return res;
 }
