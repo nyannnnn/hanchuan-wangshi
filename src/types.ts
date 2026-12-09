@@ -309,6 +309,21 @@ export interface BattleFile extends DataNote {
   hitStopMs: { min: number; max: number };
   knockbackPx: { min: number; max: number };
   finishingSlowMoSeconds: number;
+  /** m_skill of a basic attack. */
+  basicMSkill: number;
+  /** Gauge fills at (1 + 身法 / agilityScale) / baseIntervalSeconds per second; at 1 the unit acts. */
+  gauge: { baseIntervalSeconds: number; agilityScale: number };
+  /** Energy gained per hit dealt / received (绝技 at energyMax). */
+  energyGain: { dealt: number; received: number };
+  /** Damage multiplier on units standing in the back row. */
+  backRowDamageMultiplier: number;
+  bossPhase: { attackMultiplier: number; gaugeMultiplier: number };
+  /** Boss node: the boss carries bossShare of the node's power, the rest is split among `adds` enemies. */
+  bossComposition: { bossShare: number; adds: number };
+  /** Generic enemy count: base + floor(k / nodesPerExtra), capped. */
+  enemyCount: { base: number; nodesPerExtra: number; max: number };
+  maxSeconds: number;
+  stepSeconds: number;
 }
 
 // --- Economy and pacing constants (Progression and pacing) -----------------
