@@ -4,6 +4,7 @@ import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import { isOpen, ownedSlots, visualStage, type GameData } from '../systems';
 import type { Game } from '../ui/game';
 import { t } from '../ui/i18n';
+import { toast } from '../ui/dom';
 import { playSfx } from '../ui/sound';
 import { COLORS, border, createBursts, createSnow, hasAsset, label, loadAsset, rect } from './common';
 import { createHustleView, type HustleView } from './hustleView';
@@ -190,7 +191,10 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
     } else if (slot.kind === 'free') {
       playSfx('click');
       handlers.onEmptySlot();
-    } else playSfx('click');
+    } else {
+      playSfx('click');
+      toast(t('hub.lockedSlotHint'));
+    }
   });
 
   // --- slots ---
