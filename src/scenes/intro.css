@@ -39,7 +39,7 @@
 .cr-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; padding: 16px 40px 10px; gap: 8px; }
 .cr-pair { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; }
 .cr-portrait { width: 160px; height: 200px; image-rendering: pixelated; image-rendering: crisp-edges; background: #11111f; border: 2px solid #0e0e1a; box-shadow: 0 0 0 2px #3a2a2e; }
-.cr-sprite { width: 96px; height: 128px; background-size: 384px 128px; background-repeat: no-repeat; image-rendering: pixelated; image-rendering: crisp-edges; animation: cr-idle 0.6s steps(4) infinite; }
+.cr-sprite { width: 96px; height: 128px; background-size: auto 128px; background-repeat: no-repeat; image-rendering: pixelated; image-rendering: crisp-edges; animation: cr-idle 0.6s steps(4) infinite; }
 @keyframes cr-idle { from { background-position: 0 0; } to { background-position: -384px 0; } }
 .cr-cap { display: flex; gap: 8px; justify-content: center; width: 100%; font-size: 13px; color: #7a8099; }
 .cr-cap span:first-child { width: 160px; text-align: center; }
