@@ -79,6 +79,13 @@
 .btn.is-disabled { opacity: 0.55; filter: grayscale(0.7); }
 .btn-sub { font-size: var(--fs-cap); font-weight: 400; opacity: 0.85; }
 
+/* --- pixel range slider (settings): square track and thumb, no browser rounding --- */
+.range { -webkit-appearance: none; appearance: none; background: transparent; }
+.range::-webkit-slider-runnable-track { height: 12px; background: var(--ink); border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--paper-edge); }
+.range::-moz-range-track { height: 12px; background: var(--ink); border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--paper-edge); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 28px; margin-top: -10px; background: var(--amber); border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px #fbb954, 0 3px 0 var(--amber-dark); }
+.range::-moz-range-thumb { width: 16px; height: 24px; border-radius: 0; background: var(--amber); border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px #fbb954; }
+
 /* --- type hierarchy: title (HC Title, display) / heading / body / caption --- */
 .t-title { font: 900 var(--fs-title)/1.2 var(--font-title); letter-spacing: 0.1em; color: var(--c-title); }
 .t-head { font: 900 var(--fs-head)/1.25 var(--font-title); letter-spacing: 0.06em; color: var(--c-head); }

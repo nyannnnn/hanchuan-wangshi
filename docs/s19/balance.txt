@@ -1,0 +1,60 @@
+
+> hanchuan-wangshi@0.1.0 balance
+> tsx tools/balance-sim.ts
+
+
+=== CASUAL (4 sessions/day × 8 min, seed 1, 15 days simulated) ===
+Milestone               Simulated     Target        Result
+First turf node taken   6.0 min       ≤ 5 min       FAIL
+Era 1 boss beaten       0.58 d        ≤ 3 d         PASS
+Era 2 boss beaten       9.42 d        ≤ 8 d         FAIL
+Era 3 boss beaten       10.00 d       ≤ 11 d        PASS
+Final milestone         14.42 d       12 d–14 d     FAIL
+Diagnostics:
+  era 1 boss: day 0.58, ¥267.9/s, squad power 577.3 vs boss 562.2 (1.03×)
+  era 2 boss: day 9.42, ¥2633.3/s, squad power 1023.0 vs boss 915.8 (1.12×)
+  era 3 boss: day 10.00, ¥4506.1/s, squad power 1303.2 vs boss 1011.6 (1.29×)
+  time per node (h): 0.1 0.0 0.0 3.9 0.0 0.0 0.0 0.1 9.9 0.0 178.0 0.0 0.0 0.0 4.0 0.0 24.0 0.0 0.0 6.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 14.0
+  first 10 play min: 29 purchases, longest gap 360 s
+  longest wall: 7.42 d stuck before nanshichang_street1
+  gear drops: 16 extra items salvaged for ¥7000.0; worn at end: 332 232 121 311 111
+  battles 1214 (lost 1179), sweeps 25 (¥25.2 earned), nodes cleared 31/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 774 (turf 314, daily 109, achievement 316, refund 35), spent 700; 70 pulls, 17 daily goals + 17 achievements claimed
+  pulled 普通 35 (exp 48.2), 精良 22 (exp 15.2), 稀有 11 (exp 4.8), 传说 2 (exp 1.8)
+  roster: 14/16 recruits (model 13.5), avg 4.1★, 1 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  gear model: first clears over the map 普通 20.0 / 精良 9.0 / 稀有 2.6 / 珍藏 0.3 (32 items)
+    era 1: per 100 sweeps 普通 6.0 / 精良 0.0 / 稀有 0.0 / 珍藏 0.0; mean stat multiplier 1.00
+    era 2: per 100 sweeps 普通 3.6 / 精良 2.1 / 稀有 0.3 / 珍藏 0.0; mean stat multiplier 1.12
+    era 3: per 100 sweeps 普通 2.4 / 精良 2.4 / 稀有 1.0 / 珍藏 0.2; mean stat multiplier 1.23
+  at end: ¥5801.8万 in hand, ¥6219.9/s, squad power 1362.5, 名声 1.8万
+
+=== ACTIVE (32 sessions/day × 20 min, seed 1, 6 days simulated, hub hustle 10 min/day) ===
+Milestone               Simulated     Target        Result
+First turf node taken   1.8 min       ≥ 3 min       FAIL
+Era 1 boss beaten       0.04 d        ≥ 1 d         FAIL
+Era 2 boss beaten       0.33 d        ≥ 3 d         FAIL
+Era 3 boss beaten       1.48 d        ≥ 4 d         FAIL
+Final milestone         5.24 d        ≥ 5 d         PASS
+Diagnostics:
+  era 1 boss: day 0.04, ¥16.0/s, squad power 594.5 vs boss 562.2 (1.06×)
+  era 2 boss: day 0.33, ¥360.5/s, squad power 933.6 vs boss 915.8 (1.02×)
+  era 3 boss: day 1.48, ¥1262.5/s, squad power 1380.1 vs boss 1011.6 (1.36×)
+  time per node (h): 0.0 0.0 0.0 0.1 0.0 0.0 0.0 0.0 0.5 0.3 4.0 1.0 0.0 0.0 0.0 0.0 0.5 0.0 0.5 1.0 0.5 0.0 0.0 0.0 0.0 0.0 0.0 0.5 0.0 26.5
+  first 10 play min: 17 purchases, longest gap 151 s
+  longest wall: 1.10 d stuck before kaifaqu_venue2
+  gear drops: 49 extra items salvaged for ¥2.1万; worn at end: 113 322 312 212 221
+  battles 144 (lost 65), sweeps 520 (¥496.4 earned), nodes cleared 30/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 838 (turf 306, daily 110, achievement 341, brawl 25, refund 56), spent 800; 80 pulls, 15 daily goals + 18 achievements claimed
+  pulled 普通 43 (exp 55.1), 精良 23 (exp 17.3), 稀有 12 (exp 5.5), 传说 2 (exp 2.1)
+  roster: 14/16 recruits (model 13.9), avg 4.1★, 0 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  gear model: first clears over the map 普通 20.0 / 精良 9.0 / 稀有 2.6 / 珍藏 0.3 (32 items)
+    era 1: per 100 sweeps 普通 6.0 / 精良 0.0 / 稀有 0.0 / 珍藏 0.0; mean stat multiplier 1.00
+    era 2: per 100 sweeps 普通 3.6 / 精良 2.1 / 稀有 0.3 / 珍藏 0.0; mean stat multiplier 1.12
+    era 3: per 100 sweeps 普通 2.4 / 精良 2.4 / 稀有 1.0 / 珍藏 0.2; mean stat multiplier 1.23
+  at end: ¥2820.3万 in hand, ¥4010.2/s, squad power 1402.9, 名声 1.8万
+
+Some pacing targets are not met (H6 tunes data/). (17.2 s)

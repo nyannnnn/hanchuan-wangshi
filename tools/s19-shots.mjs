@@ -79,8 +79,8 @@ if (mode === 'shots' || mode === 'all') {
   // title + loading (fresh load without dev kit)
   const c3 = await ctxFor(390, 844);
   const p3 = await c3.newPage();
-  await p3.goto(base);
-  await sleep(300);
+  await p3.goto(base, { waitUntil: 'commit' });
+  await sleep(60);
   await p3.screenshot({ path: `${out}/loading.png` });
   await sleep(3000);
   await p3.screenshot({ path: `${out}/title.png` });

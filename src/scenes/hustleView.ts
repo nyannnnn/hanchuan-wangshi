@@ -170,10 +170,8 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
   const banner = new Container();
   banner.visible = false;
   {
-    const bg = new Graphics();
-    rect(bg, 0, 0, 290, 66, 0x3a1010);
-    border(bg, 0, 0, 290, 66, GOLD, 2);
-    rect(bg, 4, 4, 282, 4, 0xd03030);
+    const bg = new Container();
+    bg.addChild(panelFrame('gold', 0, 0, 290, 66, 0x3a1010, 0.95));
     const title = label(t('hustle.nightOpen'), 24, GOLD);
     title.anchor.set(0.5, 0);
     title.position.set(145, 12);
