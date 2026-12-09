@@ -11,8 +11,12 @@ import { btn, buyFx, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
 import { brotherName, businessName, nodeName, brotherTitle } from '../names';
 import { sheetHeader } from '../shell';
+import { gachaCard } from '../../systems';
+import { iconImg, rarityStyle, recruitPortrait, starsEl } from '../portraits';
+import { renderRecruitSection } from './gacha';
 
 let openId: string | null = null; // detail page being shown
+let section: 'roster' | 'recruit' = 'roster'; // 兄弟 tab sub-section (S16: 招人)
 
 const STAT_KEYS = ['attack', 'vitality', 'agility', 'wisdom'] as const;
 
@@ -37,6 +41,13 @@ function loyaltyBar(ui: Ui, b: BrotherState): HTMLElement {
 }
 
 function portrait(ui: Ui, b: BrotherState): HTMLElement {
+  const gc = b.kind === 'gacha' ? gachaCard(b, ui.game.data) : null;
+  if (gc) {
+    const el = recruitPortrait(ui.game.data, gc.recruit);
+    rarityStyle(el, gc.rarity);
+    el.classList.add('rarity-frame');
+    return el;
+  }
   // placeholder card portrait: role-coloured box with the role's first character
   const role = brotherTitle(ui.game.data, b, ui.game.state);
   const idx = ui.game.data.roles.roles.findIndex((r) => r.id === b.role);
@@ -47,7 +58,19 @@ function portrait(ui: Ui, b: BrotherState): HTMLElement {
 export function renderBrothers(ui: Ui): HTMLElement {
   const { game } = ui;
   if (openId && !findBrother(game.state, openId)) openId = null; // left or removed
-  return openId ? renderDetail(ui, openId) : renderRoster(ui);
+  if (openId) return renderDetail(ui, openId);
+  const inner = section === 'recruit' ? renderRecruitSection(ui) : renderRoster(ui);
+  inner.prepend(sectionTabs(ui));
+  return inner;
+}
+
+/** 兄弟 | 招人 switch at the top of the tab. */
+function sectionTabs(ui: Ui): HTMLElement {
+  const seg = h('div', 'seg section-tabs');
+  for (const [id, key] of [['roster', 'gacha.rosterTab'], ['recruit', 'gacha.tab']] as const) {
+    seg.append(btn(t(key), () => { section = id; ui.refresh(); }, { kind: section === id ? 'primary' : 'plain' }));
+  }
+  return seg;
 }
 
 // --- roster ------------------------------------------------------------------
@@ -65,14 +88,17 @@ function renderRoster(ui: Ui): HTMLElement {
   if (state.brothers.length === 0) wrap.append(h('div', 'paper empty', t('brothers.empty')));
   const grid = h('div', 'roster');
   for (const b of state.brothers) {
-    const card = h('button', 'bcard paper tap',
+    const gc = b.kind === 'gacha' ? gachaCard(b, data) : null;
+    const card = h('button', `bcard paper tap${gc ? ' gacha-card' : ''}`,
       portrait(ui, b),
       h('div', 'bcard-name', brotherName(state, b, data)),
+      gc ? h('div', 'bcard-rar', iconImg(gc.rarity.badge), starsEl(gc.stars, data.gacha.maxStars)) : null,
       h('div', 'bcard-meta', `${brotherTitle(data, b, state)} · ${t('hub.level', { n: b.level })}`),
       h('div', 'bcard-loy', h('span', 'k', t('resource.loyalty')), loyaltyBar(ui, b)),
       h('div', `bcard-tag tag-${b.assignment.kind}`, assignmentText(ui, b)),
     );
     card.type = 'button';
+    if (gc) rarityStyle(card, gc.rarity);
     card.addEventListener('click', () => {
       openId = b.id;
       ui.refresh();
@@ -163,6 +189,18 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
         h('div', 'hero-line', `${t('brothers.power')} ${Math.round(brotherPower(b, data))}`),
         h('div', 'hero-line sub', assignmentText(ui, b)))),
   );
+
+  const gc = b.kind === 'gacha' ? gachaCard(b, data) : null;
+  if (gc) {
+    const info = h('div', 'paper block gacha-detail',
+      h('div', 'kv', h('span', 'k', t('gacha.brotherKind')), h('span', 'v rarity-name', iconImg(gc.rarity.badge), gc.rarity.name)),
+      h('div', 'kv', h('span', 'k', t('gacha.starsLabel')), starsEl(gc.stars, data.gacha.maxStars)),
+      h('div', 'kv', h('span', 'k', t('gacha.passive')), h('span', 'v', gc.passive?.name ?? t('gacha.noPassive'))),
+      gc.passiveText ? h('div', 'note', gc.passiveText) : null,
+      h('div', 'note', gc.recruit.blurb));
+    rarityStyle(info, gc.rarity);
+    wrap.append(info);
+  }
 
   // stats + 义气
   const statRows = STAT_KEYS.map((k) => h('div', 'kv', h('span', 'k', t(`brothers.stat.${k}`)), h('span', 'v', String(Math.round(stats[k])))));

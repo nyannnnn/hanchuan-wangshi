@@ -9,7 +9,7 @@ import { showCreate } from '../scenes/create';
 import { playStory } from '../scenes/story';
 import { showTitle } from '../scenes/title';
 import type { GameState, MusicId, OfflineSummary, TabId, UiHooks } from '../types';
-import { StoryRunner, applyOfflineProgress, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, type GameData } from '../systems';
+import { StoryRunner, applyOfflineProgress, refreshDaily, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, type GameData } from '../systems';
 import { chapters, findChapter } from '../systems/storyData';
 import type { Ui } from './context';
 import { btn, clear, h, installPress, isInteracting, toast } from './dom';
@@ -19,6 +19,7 @@ import { t } from './i18n';
 import { nodeName } from './names';
 import { openBuildSheet, openBusinessSheet } from './panels/business';
 import { renderBrothers } from './panels/brothers';
+import { openGoals } from './panels/goals';
 import { renderJianghu } from './panels/jianghu';
 import { showOfflineSummary } from './panels/offline';
 import { renderSettings } from './panels/settings';
@@ -124,6 +125,7 @@ async function mountGame(
   if (state.events.active.length === 0 && state.events.nextAtPlaySec <= state.clock.playSeconds) {
     state.events.nextAtPlaySec = state.clock.playSeconds + data.systems.events.minIntervalSec; // no street event the instant the game opens
   }
+  refreshDaily(state, now, data); // draw today's goals first, so collecting the offline earnings counts towards them
   if (loaded) pendingSummary = applyOfflineProgress(game.state, now, data);
 
   // --- shell and stage ---
@@ -226,6 +228,7 @@ async function mountGame(
     render(false);
   }
   shell.onTab(setTab);
+  shell.onGoals(() => openGoals(ui));
   game.onChange(() => render(true));
 
   // --- loop ---
@@ -233,12 +236,13 @@ async function mountGame(
     step: (dt) => {
       const n = stepGame(game, dt);
       if (n.newEvent) toast(t('toast.newEvent'));
+      if (n.newDay) toast(t('goals.newDay'));
       for (const c of n.counterattacks) {
         const [kind, node] = c.split(':');
         toast(t(kind === 'repelled' ? 'toast.counterRepelled' : 'toast.counterPending', { node: nodeName(data, node ?? '') }));
       }
       if (n.departed) toast(t('toast.left'));
-      if (n.counterattacks.length || n.departed) game.changed();
+      if (n.counterattacks.length || n.departed || n.newDay) game.changed();
     },
     render: () => {
       const dt = app.ticker.deltaMS / 1000;
@@ -267,6 +271,7 @@ async function mountGame(
       return;
     }
     const gap = (Date.now() - game.state.clock.lastSeenAt) / 1000;
+    refreshDaily(game.state, Date.now(), data);
     if (gap >= MIN_OFFLINE_MODAL_SEC) {
       const sum = applyOfflineProgress(game.state, Date.now(), data);
       game.changed();

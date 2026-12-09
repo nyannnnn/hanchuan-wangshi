@@ -28,4 +28,7 @@ export interface UiHooks {
 }
 
 /** Named UI sounds. The audio manager (H5) maps each to a file. */
-export type SfxName = 'click' | 'coin' | 'buy' | 'error' | 'open' | 'close' | 'hit' | 'win' | 'lose' | 'defeat';
+export type SfxName =
+  | 'click' | 'coin' | 'buy' | 'error' | 'open' | 'close' | 'hit' | 'win' | 'lose' | 'defeat'
+  // S16 pull screen: card drop, flip, rarity flash, 传说 bass hit
+  | 'whoosh' | 'bass_hit' | 'crit' | 'ready' | 'victory';

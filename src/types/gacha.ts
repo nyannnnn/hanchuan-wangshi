@@ -117,6 +117,9 @@ export interface CreditEntry {
   use: string;
   /** Asset ids this entry covers. */
   assets?: string[];
+  licenseUrl?: string;
+  /** What was done to the original (CC BY asks for a note of changes). */
+  changes?: string;
 }
 
 export interface CreditsFile extends DataNote {
