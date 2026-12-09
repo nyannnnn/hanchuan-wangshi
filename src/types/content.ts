@@ -228,9 +228,13 @@ export interface EnemyTypeDef {
   paletteSwap: string;
   /** Relative stat weights; the sim scales them to hit node power. */
   statWeights: Record<string, number>;
+  /** Formation-punishing traits (data/enemies.json > traits), S18. */
+  traits?: string[];
 }
 
 export interface EnemiesFile extends DataNote {
+  traits: import('./formation').EnemyTraitDef[];
+  traitParams: { bruiserSplit: number };
   enemyTypes: EnemyTypeDef[];
 }
 

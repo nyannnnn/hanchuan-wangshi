@@ -24,11 +24,12 @@ import storyBrothers from '../../data/story/brothers.json';
 import storyEffects from '../../data/story/effects.json';
 import storyPatrons from '../../data/story/patrons.json';
 import storySkills from '../../data/story/skills.json';
+import synergies from '../../data/synergies.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
   AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, BarksFile, GachaFile, GearFile, NicknamesFile, PalettesFile, GoalsFile, HeatFile, HustleFile, LoyaltyFile,
-  PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SystemsFile, TurfFile,
+  PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SynergiesFile, SystemsFile, TurfFile,
 } from '../types';
 
 export interface GameData {
@@ -64,6 +65,8 @@ export interface GameData {
   storyBrothers: BrothersFile;
   /** Flag-keyed story effects such as income modifiers (data/story/effects.json). Optional for test fixtures. */
   storyEffects?: StoryEffectsFile;
+  /** Role synergies (data/synergies.json). */
+  synergies: SynergiesFile;
   systems: SystemsFile;
   turf: TurfFile;
 }
@@ -74,7 +77,7 @@ export const defaultData: GameData = {
   patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
   skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },
-  start, storyBrothers, storyEffects: storyEffects as StoryEffectsFile, systems, turf,
+  start, storyBrothers, storyEffects: storyEffects as StoryEffectsFile, synergies: synergies as SynergiesFile, systems, turf,
 };
 
 /** Outcome of a player action. */

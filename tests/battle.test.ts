@@ -153,7 +153,7 @@ describe('formation and targeting', () => {
     expect(units).toHaveLength(5);
     expect(units.filter((u) => u.row === 'front')).toHaveLength(3);
     expect(units.filter((u) => u.row === 'back').map((u) => u.role).sort()).toEqual(['junShi', 'zhangFang']);
-    expect(units.filter((u) => u.row === 'front').map((u) => u.slot)).toEqual([0, 1, 2]);
+    expect(units.filter((u) => u.row === 'front').map((u) => u.slot).sort()).toEqual([0, 1, 2]);
   });
 });
 

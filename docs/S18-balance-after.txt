@@ -1,0 +1,58 @@
+
+=== CASUAL (4 sessions/day × 8 min, seed 1, 12 days simulated) ===
+Milestone               Simulated     Target        Result
+First turf node taken   6.0 min       ≤ 5 min       FAIL
+Era 1 boss beaten       1.42 d        ≤ 3 d         PASS
+Era 2 boss beaten       4.59 d        ≤ 8 d         PASS
+Era 3 boss beaten       8.17 d        ≤ 11 d        PASS
+Final milestone         11.00 d       12 d–14 d     FAIL
+Diagnostics:
+  era 1 boss: day 1.42, ¥440.1/s, squad power 673.2 vs boss 609.0 (1.11×)
+  era 2 boss: day 4.59, ¥2111.7/s, squad power 1002.6 vs boss 992.1 (1.01×)
+  era 3 boss: day 8.17, ¥4415.7/s, squad power 1390.8 vs boss 1095.9 (1.27×)
+  time per node (h): 0.1 0.0 0.0 3.9 0.0 0.1 0.0 0.0 5.9 24.0 52.1 10.0 0.0 0.0 4.0 5.9 0.0 0.0 0.1 4.0 13.9 0.0 0.0 6.0 4.0 0.0 0.0 0.0 10.0 52.1 20.0
+  first 10 play min: 21 purchases, longest gap 360 s
+  longest wall: 2.17 d stuck before kaifaqu_venue2
+  gear drops: 21 extra items salvaged for ¥1.1万; worn at end: 313 331 231 222 222
+  battles 917 (lost 885), sweeps 335 (¥104.7 earned), nodes cleared 31/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 873 (turf 314, daily 162, achievement 341, refund 56), spent 800; 80 pulls, 21 daily goals + 18 achievements claimed
+  pulled 普通 43 (exp 55.1), 精良 23 (exp 17.3), 稀有 12 (exp 5.5), 传说 2 (exp 2.1)
+  roster: 14/16 recruits (model 13.9), avg 4.1★, 1 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  gear model: first clears over the map 普通 20.0 / 精良 9.0 / 稀有 2.6 / 珍藏 0.3 (32 items)
+    era 1: per 100 sweeps 普通 6.0 / 精良 0.0 / 稀有 0.0 / 珍藏 0.0; mean stat multiplier 1.00
+    era 2: per 100 sweeps 普通 3.6 / 精良 2.1 / 稀有 0.3 / 珍藏 0.0; mean stat multiplier 1.12
+    era 3: per 100 sweeps 普通 2.4 / 精良 2.4 / 稀有 1.0 / 珍藏 0.2; mean stat multiplier 1.23
+  at end: ¥7730.1万 in hand, ¥5418.1/s, squad power 1463.5, 名声 1.8万
+
+=== ACTIVE (32 sessions/day × 20 min, seed 1, 6 days simulated, hub hustle 10 min/day) ===
+Milestone               Simulated     Target        Result
+First turf node taken   1.8 min       ≥ 3 min       FAIL
+Era 1 boss beaten       0.04 d        ≥ 1 d         FAIL
+Era 2 boss beaten       0.33 d        ≥ 3 d         FAIL
+Era 3 boss beaten       3.49 d        ≥ 4 d         FAIL
+Final milestone         5.17 d        ≥ 5 d         PASS
+Diagnostics:
+  era 1 boss: day 0.04, ¥19.6/s, squad power 613.8 vs boss 609.0 (1.01×)
+  era 2 boss: day 0.33, ¥308.8/s, squad power 997.9 vs boss 992.1 (1.01×)
+  era 3 boss: day 0.35, ¥336.8/s, squad power 1171.4 vs boss 1095.9 (1.07×)
+  era 3 boss: day 3.12, ¥3317.9/s, squad power 1311.7 vs boss 1095.9 (1.20×)
+  era 3 boss: day 3.49, ¥3497.9/s, squad power 1438.4 vs boss 1095.9 (1.31×)
+  time per node (h): 0.0 0.0 0.0 0.0 0.1 0.1 0.0 0.0 0.3 0.6 2.4 0.5 0.0 1.5 1.5 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 0.0 0.5 0.0 0.0 0.0 0.0 66.3 9.0
+  first 10 play min: 15 purchases, longest gap 206 s
+  longest wall: 2.76 d stuck before kaifaqu_venue2
+  gear drops: 45 extra items salvaged for ¥2.1万; worn at end: 334 333 311 222 122
+  battles 99 (lost 28), sweeps 591 (¥405.3 earned), nodes cleared 32/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 892 (turf 366, brawl 23, daily 106, achievement 341, refund 56), spent 800; 80 pulls, 15 daily goals + 18 achievements claimed
+  pulled 普通 43 (exp 55.1), 精良 23 (exp 17.3), 稀有 12 (exp 5.5), 传说 2 (exp 2.1)
+  roster: 14/16 recruits (model 13.9), avg 4.1★, 1 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  gear model: first clears over the map 普通 20.0 / 精良 9.0 / 稀有 2.6 / 珍藏 0.3 (32 items)
+    era 1: per 100 sweeps 普通 6.0 / 精良 0.0 / 稀有 0.0 / 珍藏 0.0; mean stat multiplier 1.00
+    era 2: per 100 sweeps 普通 3.6 / 精良 2.1 / 稀有 0.3 / 珍藏 0.0; mean stat multiplier 1.12
+    era 3: per 100 sweeps 普通 2.4 / 精良 2.4 / 稀有 1.0 / 珍藏 0.2; mean stat multiplier 1.23
+  at end: ¥1185.1万 in hand, ¥4180.1/s, squad power 1468.5, 名声 1.8万
+
+Some pacing targets are not met (H6 tunes data/). (17.5 s)

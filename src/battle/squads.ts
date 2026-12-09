@@ -6,6 +6,8 @@ import { enemyPowerAt } from '../systems/turf';
 import { gachaUnitMods } from '../systems/gacha';
 import { gearUnitMods } from '../systems/gearItems';
 import { paletteIdFor } from '../systems/palettes';
+import { placeSquad, slotInRow, slotRow } from '../systems/formation';
+import { applySynergies, roleWeight } from '../systems/synergies';
 import type { BattleUnit, Row } from './sim';
 
 /** Front roles take the 3 front slots, back roles the back slots (2 for allies, 3 for up to 6 enemies), the rest fill what is free. */
@@ -39,12 +41,26 @@ export function unitFromBrother(b: BrotherState, data: GameData): Omit<BattleUni
     ...(gm.firstStrikeGauge ? { firstStrikeGauge: Math.min(1, (gacha.firstStrikeGauge ?? 0) + gm.firstStrikeGauge) } : {}),
     ...(gm.energyGain ? { energyGain: gm.energyGain } : {}),
     ...(palette !== 'base' ? { palette } : {}),
+    ...(roleWeight(b, data) > 1 ? { roleWeight: roleWeight(b, data) } : {}),
   };
 }
 
-/** Allies from the squad (at most squadMax), placed by preferred row. */
-export function buildAllies(squad: BrotherState[], data: GameData): BattleUnit[] {
-  return placeRows(squad.slice(0, data.battle.squadMax).map((b) => unitFromBrother(b, data)), data);
+/**
+ * Allies from the squad (at most squadMax). `slots` is the saved formation (state.formation); without it the default is
+ * used: front roles centre-first in the front, back roles behind. Role synergies are applied. Units come out front row first, each row in squad order.
+ */
+export function buildAllies(squad: BrotherState[], data: GameData, slots?: readonly (string | null)[]): BattleUnit[] {
+  const members = squad.slice(0, data.battle.squadMax);
+  const seats = placeSquad(members, slots, data.roles);
+  const units: BattleUnit[] = [];
+  members.forEach((b) => {
+    const i = seats.indexOf(b.id);
+    if (i >= 0) units.push({ ...unitFromBrother(b, data), row: slotRow(i), slot: slotInRow(i) });
+  });
+  // front row first; inside a row, fixed-row roles before flexible ones, then squad order: the acting order of the old auto-placement
+  const flex = (u: BattleUnit) => ((data.roles.roles.find((r) => r.id === u.role)?.preferredRow ?? 'any') === 'any' ? 1 : 0);
+  const order = (row: Row) => units.filter((u) => u.row === row).sort((a, b) => flex(a) - flex(b));
+  return applySynergies([...order('front'), ...order('back')], data);
 }
 
 /** Stats of one enemy so that its power equals `power` at `level` (stat weights from data/enemies.json). */
@@ -85,6 +101,7 @@ export function buildEnemySquad(node: TurfNodeDef, data: GameData): BattleUnit[]
   const units = specs.map((sp, i) => ({
     id: `e${i}`, name: sp.type.name, side: 'enemy' as const, role: sp.type.roleKit, level,
     stats: statsForPower(sp.type.statWeights, level, sp.power, data), boss: sp.boss,
+    ...(!sp.boss && sp.type.traits?.length ? { traits: sp.type.traits } : {}), // an era boss fights without traits; its adds keep theirs
   }));
   return placeRows(units, data, data.battle.enemiesMax);
 }
@@ -92,4 +109,11 @@ export function buildEnemySquad(node: TurfNodeDef, data: GameData): BattleUnit[]
 /** Total power of an enemy squad (equals the node's formula power up to rounding in stats). */
 export function squadUnitPower(units: BattleUnit[], data: GameData): number {
   return units.reduce((s, u) => s + unitPower(u.stats, u.level, data), 0);
+}
+
+/** Traits of the enemies at a node with how many carry each (for the node panel), most common first. */
+export function enemyTraitsOf(node: TurfNodeDef, data: GameData): { id: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const u of buildEnemySquad(node, data)) for (const id of u.traits ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count);
 }

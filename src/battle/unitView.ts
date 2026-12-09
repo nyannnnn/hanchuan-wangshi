@@ -76,6 +76,13 @@ export class UnitView {
   private readonly hpTrail: Sprite;
   private readonly enBar: Sprite | null = null;
   private readonly bars = new Container();
+  private readonly labels = new Container();
+  private nameW = 0;
+  /** wanted opacity of the name/role labels (the view lowers it where they would stack) and the shown one */
+  labelWant = 1;
+  private labelNow = 1;
+  /** game time until which this unit counts as the focus of the fight (it just hit or was hit) */
+  focusUntil = 0;
   private readonly pips: Sprite[] = [];
   private readonly baseTint: number;
   private flashFrames = 0;
@@ -185,16 +192,19 @@ export class UnitView {
       this.enBar.position.set(-BAR_W / 2, BAR_H + 1.5);
       this.bars.addChild(ebg, this.enBar);
     }
+    // name and role badge live in their own container so the view can fade them where they would stack (S18)
     const badge = rect(ROLE_COLOR[v.role] ?? 0x888888, 12, 12);
     badge.position.set(-BAR_W / 2 - 15, -4);
     const bt = label(roleName.slice(0, 1), 9, 0xffffff);
     bt.position.set(-BAR_W / 2 - 9, 2);
-    this.bars.addChild(badge, bt);
+    this.labels.addChild(badge, bt);
     if (this.side === 'enemy') {
       const nm = label(v.name, 10, 0xe8e2d0);
       nm.position.set(0, -11);
-      this.bars.addChild(nm);
+      this.labels.addChild(nm);
+      this.nameW = Math.ceil(nm.width);
     }
+    this.bars.addChild(this.labels);
     for (let i = 0; i < 4; i++) {
       const p = rect(0xffffff, 4, 4);
       p.position.set(BAR_W / 2 + 4 + i * 5, 0);
@@ -204,6 +214,19 @@ export class UnitView {
     }
     this.root.addChild(this.bars);
     this.layout();
+  }
+
+  /** Stage-space rectangle of the name and role labels, for the overlap check. */
+  labelRect(): { x0: number; y0: number; x1: number; y1: number } {
+    const bx = this.root.x + this.bars.x;
+    const by = this.root.y + this.bars.y;
+    const half = Math.max(this.nameW / 2, BAR_W / 2 + 15);
+    return { x0: bx - half, y0: by - (this.nameW ? 18 : 5), x1: bx + Math.max(this.nameW / 2, BAR_W / 2), y1: by + 8 };
+  }
+
+  /** Stage-space rectangle of the body (feet to head, 40 px wide). */
+  bodyRect(): { x0: number; y0: number; x1: number; y1: number } {
+    return { x0: this.root.x - 20, y0: this.root.y - this.heightPx, x1: this.root.x + 20, y1: this.root.y };
   }
 
   /** Chest height point in stage coordinates (hit sparks, numbers). */
@@ -301,6 +324,8 @@ export class UnitView {
     for (let i = n; i < this.pips.length; i++) this.pips[i].visible = false;
     this.sprite.tint = tint;
     this.sprite.alpha = this.fade;
+    this.labelNow += (this.labelWant - this.labelNow) * Math.min(1, dt * 12);
+    this.labels.alpha = this.alive ? this.labelNow : 0;
     // 1 px idle bob, pixel-snapped (placeholder sheets only: the rig has real idle frames)
     const bob = !this.sheet.anims && this.alive && this.poseFrame === 0 && this.hop === 0 ? ((time * 2.2 + this.phase) % 2 < 1 ? 0 : -1) : 0;
     this.body.y = bob + this.hop;

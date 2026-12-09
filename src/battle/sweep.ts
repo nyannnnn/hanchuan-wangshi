@@ -42,7 +42,7 @@ export function sweepNode(state: GameState, nodeId: string, data: GameData): Swe
   state.rngState = rng.state;
   const squad = squadMembers(state);
   const result = runBattle(
-    { seed, allies: buildAllies(squad, data), enemies: buildEnemySquad(node, data), autoUltimate: true }, data,
+    { seed, allies: buildAllies(squad, data, state.formation), enemies: buildEnemySquad(node, data), autoUltimate: true }, data,
   );
   const won = result.winner === 'ally';
   const before = { money: state.money, fame: state.fame };

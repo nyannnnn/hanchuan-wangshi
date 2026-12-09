@@ -132,6 +132,8 @@ export interface GameState {
   pendingDefense: string[];
   /** Random events: ids waiting for a choice, and when the next one may appear (play seconds). */
   events: { active: string[]; nextAtPlaySec: number };
+  /** Squad formation (S18): 5 slots, 0-2 front, 3-4 back, 兄弟 ids or null. Read it through systems/formation.ts. */
+  formation: (string | null)[];
   /** Hub active play (task S14): tap bank, combo, rush, street walkers, daily brawls, night market. */
   hustle: HustleState;
 }

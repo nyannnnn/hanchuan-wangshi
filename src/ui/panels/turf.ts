@@ -1,5 +1,5 @@
 // Turf node sheet (enemy power vs squad power, fight or sweep) and the battle result modal.
-import { canSweep } from '../../battle';
+import { canSweep, enemyTraitsOf } from '../../battle';
 import {
   canAttack, enemyPowerAt, findNode, guardsOf, nodeIncomePerSec, nodeRewardFame, nodeRewardMoney, squadMembers,
   squadPower, sweepReward, districtEra, currentEraNumber,
@@ -12,6 +12,7 @@ import type { Ui } from '../context';
 import { btn, h, toast } from '../dom';
 import { t } from '../i18n';
 import { brotherName, formatRate, nodeName } from '../names';
+import { iconImg } from '../portraits';
 import { sheetHeader } from '../shell';
 import { playSfx } from '../sound';
 
@@ -48,6 +49,14 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
     mineFill.style.width = `${(mine / total) * 100}%`;
     bar.append(mineFill, h('div', 'pb-enemy'));
 
+    const traits = enemyTraitsOf(node, data);
+    const traitBox = h('div', 'traits');
+    for (const tr of traits) {
+      const def = data.enemies.traits.find((x) => x.id === tr.id);
+      if (!def) continue;
+      traitBox.append(h('div', 'trait', iconImg(def.icon, 'icon-img'), h('div', 'trait-main', h('div', 'trait-line', h('span', 'trait-name', `${def.name}${tr.count > 1 ? ` ${t('turf.traitCount', { n: tr.count })}` : ''}`), h('span', 'trait-text', def.text)), h('div', 'trait-hint', def.hint))));
+    }
+
     const body = h('div', 'sheet-body',
       sheetHeader(`${node.name}${node.eraBoss ? ` · ${t('turf.boss')}` : ''}`, () => {
         shell.closeSheet();
@@ -58,6 +67,8 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
       kv(t('turf.squadPower'), formatCnNumber(Math.round(mine))),
       bar,
       squad.length === 0 ? h('div', 'note danger', t('turf.emptySquad')) : null,
+      traits.length ? h('div', 'block-title', t('turf.traits')) : null,
+      traits.length ? traitBox : null,
       kv(owned ? t('turf.sweepReward') : t('turf.reward'),
         `${formatMoney(owned ? sweepReward(node, data).money : nodeRewardMoney(node, data))} · ${t('turf.gainFame', { amount: formatCnNumber(Math.round(owned ? sweepReward(node, data).fame : nodeRewardFame(node, data))) })}`),
       owned ? kv(t('turf.income'), t('hub.incomeShort', { amount: formatRate(nodeIncomePerSec(node, data)) })) : null,

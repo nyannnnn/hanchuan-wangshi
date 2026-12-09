@@ -163,7 +163,7 @@ describe('systems data', () => {
     expect(economy.brotherLevelUpBaseCost).toBe(100);
     expect(economy.nodePowerGrowth).toBe(1.08); // rewards and passive income
     expect(economy.enemyGrowthByEra).toEqual([1.167, 1.05, 1.01]);
-    expect(economy.bossPowerFactor).toBe(1.3);
+    expect(economy.bossPowerFactor).toBe(1.2);
     expect(economy.offlineCapHours).toBe(8);
     expect(economy.managerBonus).toEqual({ large: 0.5, small: 0.15 });
   });

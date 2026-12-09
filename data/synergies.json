@@ -1,0 +1,11 @@
+{
+  "_note": "S18 role synergies. A condition counts members of the squad formation; gacha recruits at minRarity or above count as 2 for their role (countDoubleRarity). Effects are applied to BattleUnits before the fight (src/systems/synergies.ts). kinds: critBonus (flat crit chance), statPct (+% of one stat or 'all'), startShield (share of max HP, lasts `seconds`), startEnergy (energy at the opening bell). target: 'all' or a role id.",
+  "doubleRarityFrom": "rare",
+  "synergies": [
+    {"id": "twin_blades", "name": "双刀会", "icon": "icon_gear_knife", "text": "2 个快刀：快刀暴击率 +10%", "cond": {"kind": "roleCount", "role": "shenShou", "min": 2}, "effect": {"kind": "critBonus", "target": "shenShou", "value": 0.1}},
+    {"id": "iron_wall", "name": "铁壁护谋", "icon": "icon_role_dingMen", "text": "胖子站前排 + 参谋站后排：参谋开场带 25% 血的护盾（10 秒）", "cond": {"kind": "pair", "a": {"role": "dingMen", "row": "front"}, "b": {"role": "junShi", "row": "back"}}, "effect": {"kind": "startShield", "target": "junShi", "value": 0.25, "seconds": 10}},
+    {"id": "fists_up", "name": "拳头硬", "icon": "icon_gear_knuckles", "text": "2 个打手站前排：打手武力 +6%", "cond": {"kind": "roleCount", "role": "daShou", "min": 2, "row": "front"}, "effect": {"kind": "statPct", "target": "daShou", "stat": "attack", "value": 0.06}},
+    {"id": "ledger_brain", "name": "账上有谱", "icon": "icon_gear_abacus", "text": "参谋 + 会计都站后排：全队开场自带 30 点气", "cond": {"kind": "pair", "a": {"role": "junShi", "row": "back"}, "b": {"role": "zhangFang", "row": "back"}}, "effect": {"kind": "startEnergy", "target": "all", "value": 30}},
+    {"id": "all_sorts", "name": "三教九流", "icon": "icon_goal_recruit", "text": "3 种以上不同的人：全队全属性 +2%", "cond": {"kind": "distinct", "min": 3}, "effect": {"kind": "statPct", "target": "all", "stat": "all", "value": 0.02}}
+  ]
+}

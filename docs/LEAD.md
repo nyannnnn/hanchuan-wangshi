@@ -112,3 +112,9 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 ## Review 11 — S17 character view + gear drops merged
 - Full-screen character view (portrait, sprite stage with tap/long-press skill preview, barks, swipe), portrait roster cards, recruit 外号 + palette variants, affix gear drops with sets and a bag; save v6. 289 tests, precache 8.6 MB.
 - S14b/S15b follow-ups never started: those sessions wait for user authorisation and won't act on lead messages. Their items move into new sessions' initial prompts (S15b → S18, S14b → S19).
+
+## Review 12 — S18 formation merged
+- Formation screen (3 front / 2 back, save v7), 5 data-driven synergies with HUD badges, enemy traits (迂回 / 横扫 / 盯人, 胖子 taunt overrides), 14 CC0 PVFX clips, per-ally HUD portraits, label/combo overlap fix. 309 tests.
+- S18 reported seed 4 stalling at the era-1 boss (squad without 胖子 loses ~94%). Root cause: era bosses sit at ~1.0× a maxed squad, so traits turn them into coin-flips. Fix: era-1 打手 lost 横扫 (era 1 = tutorial, only 迂回), bossPowerFactor 1.3 → 1.2, story bosses rescaled (562 / 916 / 1012).
+- Casual seeds 1/2/4 finish at 14.4 / 7.6 / 13.0 days, no stalls. Seed variance stays high; revisit after Max's playtest.
+- Known leftover: 绝技 cut-in still shows the stand-in portrait for everyone (→ S19).

@@ -28,6 +28,9 @@ export interface AssetEntry {
   status: AssetStatus;
   /** Key into the prompt table (story-character prompts live in the story bible, not here). */
   promptKey: string;
+  /** Licence and origin of third-party art (CC0 imports). */
+  license?: string;
+  source?: string;
 }
 
 export interface AssetManifest {

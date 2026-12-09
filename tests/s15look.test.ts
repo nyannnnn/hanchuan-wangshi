@@ -12,28 +12,25 @@ const ally = (id: string, row: 'front' | 'back', slot: number): FormationUnit =>
 const foe = (id: string, row: 'front' | 'back', slot: number): FormationUnit => ({ id, side: 'enemy', row, slot });
 
 describe('formation (view only)', () => {
-  const squads: [string, FormationUnit[]][] = [
-    ['hero in front', [ally('a', 'front', 0), ally(PLAYER_UNIT_ID, 'front', 1), ally('b', 'front', 2), ally('c', 'back', 0), ally('d', 'back', 1)]],
-    ['hero in back', [ally('a', 'front', 0), ally('b', 'front', 1), ally('c', 'front', 2), ally(PLAYER_UNIT_ID, 'back', 0), ally('d', 'back', 1)]],
-    ['hero alone', [ally(PLAYER_UNIT_ID, 'front', 0)]],
-  ];
-  for (const [name, units] of squads) {
-    it(`protagonist is front-centre and nobody overlaps: ${name}`, () => {
-      const f = formation([...units, foe('e0', 'front', 0)]);
-      const hero = f.get(PLAYER_UNIT_ID);
-      expect(hero).toMatchObject({ y: 366, row: 'front' });
-      const allies = units.map((u) => f.get(u.id)!);
-      expect(Math.max(...allies.map((s) => s.x))).toBe(hero!.x); // closest to the enemy
-      expect(new Set(allies.map((s) => `${s.x},${s.y}`)).size).toBe(units.length);
-    });
-  }
+  it('allies stand where their slot says; the front-centre unit leads and nobody overlaps', () => {
+    const units = [ally('a', 'front', 0), ally(PLAYER_UNIT_ID, 'front', 1), ally('b', 'front', 2), ally('c', 'back', 0), ally('d', 'back', 1)];
+    const f = formation([...units, foe('e0', 'front', 0)]);
+    expect(f.get(PLAYER_UNIT_ID)).toMatchObject({ y: 366, row: 'front' });
+    const spots = units.map((u) => f.get(u.id)!);
+    expect(Math.max(...spots.map((s) => s.x))).toBe(f.get(PLAYER_UNIT_ID)!.x); // closest to the enemy
+    expect(new Set(spots.map((s) => `${s.x},${s.y}`)).size).toBe(units.length);
+  });
 
-  it('without the protagonist the classic staggered layout is kept', () => {
-    const f = formation([ally('a', 'front', 0), ally('b', 'front', 1), ally('c', 'front', 2), ally('d', 'back', 0), foe('e', 'back', 2)]);
-    expect(f.get('a')).toMatchObject({ x: 150, y: 322 });
-    expect(f.get('b')).toMatchObject({ x: 130, y: 366 });
-    expect(f.get('c')).toMatchObject({ x: 110, y: 410 });
-    expect(f.get('d')).toMatchObject({ x: 76, y: 344 });
+  it('the protagonist follows a saved formation into the back row and the flanks', () => {
+    const back = formation([ally('a', 'front', 0), ally('b', 'front', 1), ally('c', 'front', 2), ally(PLAYER_UNIT_ID, 'back', 0)]);
+    expect(back.get(PLAYER_UNIT_ID)).toMatchObject({ row: 'back', x: 76 });
+    expect(back.get('b')).toMatchObject({ row: 'front', y: 366 }); // someone else leads
+    const flank = formation([ally(PLAYER_UNIT_ID, 'front', 2)]);
+    expect(flank.get(PLAYER_UNIT_ID)).toMatchObject({ y: 410, row: 'front' });
+  });
+
+  it('enemies keep their rows', () => {
+    const f = formation([ally('a', 'front', 0), foe('e', 'back', 2)]);
     expect(f.get('e')).toMatchObject({ x: 324, y: 410 });
   });
 

@@ -1,17 +1,211 @@
 {
-  "_note": "Battle system > Enemies. Generic types per era reuse a role kit with a palette swap. statWeights are relative; the sim scales them so enemy power at node k matches economy.json.",
+  "_note": "Battle system > Enemies. Generic types per era reuse a role kit with a palette swap. statWeights are relative; the sim scales them so enemy power at node k matches economy.json. S18: traits (data/enemies.json > traits) punish formations: flanker hits the back row first, bruiser splashes the rest of the front row, sniper hits the lowest-HP ally. A taunt overrides them.",
+  "traits": [
+    {
+      "id": "flanker",
+      "name": "迂回",
+      "icon": "icon_gear_knife",
+      "text": "普攻优先打后排",
+      "hint": "后排要有人扛，或让胖子嘲讽"
+    },
+    {
+      "id": "bruiser",
+      "name": "横扫",
+      "icon": "icon_gear_club",
+      "text": "普攻波及前排其他人，各吃四成伤害",
+      "hint": "前排别站太满，或多带血厚的"
+    },
+    {
+      "id": "sniper",
+      "name": "盯人",
+      "icon": "icon_gear_crowbar",
+      "text": "专挑血量最少的人打",
+      "hint": "别让残血的站出来，胖子嘲讽能拦住"
+    }
+  ],
+  "traitParams": {
+    "bruiserSplit": 0.4
+  },
   "enemyTypes": [
-    { "id": "e1_hunhun", "era": 1, "name": "小混混", "roleKit": "shenShou", "paletteSwap": "era1", "statWeights": { "attack": 1, "vitality": 0.8, "agility": 1.5, "wisdom": 0.3 } },
-    { "id": "e1_dashou", "era": 1, "name": "打手", "roleKit": "daShou", "paletteSwap": "era1", "statWeights": { "attack": 1.5, "vitality": 1.2, "agility": 0.8, "wisdom": 0.2 } },
-    { "id": "e1_dingmen", "era": 1, "name": "胖子", "roleKit": "dingMen", "paletteSwap": "era1", "statWeights": { "attack": 0.8, "vitality": 2, "agility": 0.5, "wisdom": 0.3 } },
-    { "id": "e1_toumu", "era": 1, "name": "大哥", "roleKit": "junShi", "paletteSwap": "era1", "statWeights": { "attack": 1, "vitality": 1, "agility": 0.8, "wisdom": 1.5 } },
-    { "id": "e2_hunhun", "era": 2, "name": "混子", "roleKit": "shenShou", "paletteSwap": "era2", "statWeights": { "attack": 1, "vitality": 0.8, "agility": 1.5, "wisdom": 0.3 } },
-    { "id": "e2_dashou", "era": 2, "name": "炮子", "roleKit": "daShou", "paletteSwap": "era2", "statWeights": { "attack": 1.5, "vitality": 1.2, "agility": 0.8, "wisdom": 0.2 } },
-    { "id": "e2_dingmen", "era": 2, "name": "胖子", "roleKit": "dingMen", "paletteSwap": "era2", "statWeights": { "attack": 0.8, "vitality": 2, "agility": 0.5, "wisdom": 0.3 } },
-    { "id": "e2_toumu", "era": 2, "name": "大哥", "roleKit": "junShi", "paletteSwap": "era2", "statWeights": { "attack": 1, "vitality": 1, "agility": 0.8, "wisdom": 1.5 } },
-    { "id": "e3_hunhun", "era": 3, "name": "保安", "roleKit": "shenShou", "paletteSwap": "era3", "statWeights": { "attack": 1, "vitality": 0.8, "agility": 1.5, "wisdom": 0.3 } },
-    { "id": "e3_dashou", "era": 3, "name": "打手", "roleKit": "daShou", "paletteSwap": "era3", "statWeights": { "attack": 1.5, "vitality": 1.2, "agility": 0.8, "wisdom": 0.2 } },
-    { "id": "e3_dingmen", "era": 3, "name": "保安队长", "roleKit": "dingMen", "paletteSwap": "era3", "statWeights": { "attack": 0.8, "vitality": 2, "agility": 0.5, "wisdom": 0.3 } },
-    { "id": "e3_toumu", "era": 3, "name": "老板", "roleKit": "junShi", "paletteSwap": "era3", "statWeights": { "attack": 1, "vitality": 1, "agility": 0.8, "wisdom": 1.5 } }
+    {
+      "id": "e1_hunhun",
+      "era": 1,
+      "name": "小混混",
+      "roleKit": "shenShou",
+      "paletteSwap": "era1",
+      "statWeights": {
+        "attack": 1,
+        "vitality": 0.8,
+        "agility": 1.5,
+        "wisdom": 0.3
+      },
+      "traits": [
+        "flanker"
+      ]
+    },
+    {
+      "id": "e1_dashou",
+      "era": 1,
+      "name": "打手",
+      "roleKit": "daShou",
+      "paletteSwap": "era1",
+      "statWeights": {
+        "attack": 1.5,
+        "vitality": 1.2,
+        "agility": 0.8,
+        "wisdom": 0.2
+      }
+    },
+    {
+      "id": "e1_dingmen",
+      "era": 1,
+      "name": "胖子",
+      "roleKit": "dingMen",
+      "paletteSwap": "era1",
+      "statWeights": {
+        "attack": 0.8,
+        "vitality": 2,
+        "agility": 0.5,
+        "wisdom": 0.3
+      }
+    },
+    {
+      "id": "e1_toumu",
+      "era": 1,
+      "name": "大哥",
+      "roleKit": "junShi",
+      "paletteSwap": "era1",
+      "statWeights": {
+        "attack": 1,
+        "vitality": 1,
+        "agility": 0.8,
+        "wisdom": 1.5
+      }
+    },
+    {
+      "id": "e2_hunhun",
+      "era": 2,
+      "name": "混子",
+      "roleKit": "shenShou",
+      "paletteSwap": "era2",
+      "statWeights": {
+        "attack": 1,
+        "vitality": 0.8,
+        "agility": 1.5,
+        "wisdom": 0.3
+      },
+      "traits": [
+        "sniper"
+      ]
+    },
+    {
+      "id": "e2_dashou",
+      "era": 2,
+      "name": "炮子",
+      "roleKit": "daShou",
+      "paletteSwap": "era2",
+      "statWeights": {
+        "attack": 1.5,
+        "vitality": 1.2,
+        "agility": 0.8,
+        "wisdom": 0.2
+      },
+      "traits": [
+        "bruiser"
+      ]
+    },
+    {
+      "id": "e2_dingmen",
+      "era": 2,
+      "name": "胖子",
+      "roleKit": "dingMen",
+      "paletteSwap": "era2",
+      "statWeights": {
+        "attack": 0.8,
+        "vitality": 2,
+        "agility": 0.5,
+        "wisdom": 0.3
+      },
+      "traits": [
+        "bruiser"
+      ]
+    },
+    {
+      "id": "e2_toumu",
+      "era": 2,
+      "name": "大哥",
+      "roleKit": "junShi",
+      "paletteSwap": "era2",
+      "statWeights": {
+        "attack": 1,
+        "vitality": 1,
+        "agility": 0.8,
+        "wisdom": 1.5
+      },
+      "traits": [
+        "flanker"
+      ]
+    },
+    {
+      "id": "e3_hunhun",
+      "era": 3,
+      "name": "保安",
+      "roleKit": "shenShou",
+      "paletteSwap": "era3",
+      "statWeights": {
+        "attack": 1,
+        "vitality": 0.8,
+        "agility": 1.5,
+        "wisdom": 0.3
+      },
+      "traits": [
+        "flanker"
+      ]
+    },
+    {
+      "id": "e3_dashou",
+      "era": 3,
+      "name": "打手",
+      "roleKit": "daShou",
+      "paletteSwap": "era3",
+      "statWeights": {
+        "attack": 1.5,
+        "vitality": 1.2,
+        "agility": 0.8,
+        "wisdom": 0.2
+      },
+      "traits": [
+        "bruiser"
+      ]
+    },
+    {
+      "id": "e3_dingmen",
+      "era": 3,
+      "name": "保安队长",
+      "roleKit": "dingMen",
+      "paletteSwap": "era3",
+      "statWeights": {
+        "attack": 0.8,
+        "vitality": 2,
+        "agility": 0.5,
+        "wisdom": 0.3
+      }
+    },
+    {
+      "id": "e3_toumu",
+      "era": 3,
+      "name": "老板",
+      "roleKit": "junShi",
+      "paletteSwap": "era3",
+      "statWeights": {
+        "attack": 1,
+        "vitality": 1,
+        "agility": 0.8,
+        "wisdom": 1.5
+      },
+      "traits": [
+        "sniper"
+      ]
+    }
   ]
 }

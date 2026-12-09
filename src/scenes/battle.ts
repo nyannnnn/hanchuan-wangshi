@@ -14,7 +14,17 @@ import { VIRTUAL_H, VIRTUAL_W, fitStage } from '../core/stage';
 import { squadMembers } from '../systems/brothers';
 import type { GameData } from '../systems/data';
 import { districtEra, findNode } from '../systems/turf';
+import { activeSynergies } from '../systems/synergies';
+import { brotherPortraitId } from '../ui/portraits';
+import { assetUrl } from './common';
 import type { BattleSceneResult, BattleSpeed, GameState, WeatherKind } from '../types';
+
+/** Portrait of an ally for the HUD: the brother's own (protagonist look, story, gacha art, or the role portrait the character view uses). */
+function allyPortraitUrl(state: GameState, data: GameData, unitId: string, role: string): string | null {
+  const b = state.brothers.find((x) => x.id === unitId);
+  const id = b ? brotherPortraitId(state, data, b) : `portrait_role_${role}_a`;
+  return assetUrl(id) ?? assetUrl(`portrait_role_${role}_a`);
+}
 
 /** Debug handles (used by `?debug=battle` and the screenshot scripts); empty in normal play. */
 export const battleDebug: {
@@ -48,7 +58,7 @@ export async function startBattleScene(
   const era = districtEra(data, district);
   const cfg: BattleConfig = {
     seed,
-    allies: squads?.allies ?? buildAllies(squad, data),
+    allies: squads?.allies ?? buildAllies(squad, data, state.formation),
     enemies: squads?.enemies ?? buildEnemySquad(node!, data),
     autoUltimate: state.settings.autoUltimate,
   };
@@ -92,7 +102,10 @@ export async function startBattleScene(
   hud = new BattleHud({
     strings,
     portraitUrl: assets.portraitUrl,
-    allies: start.units.filter((u) => u.side === 'ally').map((u) => ({ id: u.id, roleName: u.id === PLAYER_ID ? zh.brothers.protagonist : roleNameFor(u.role) })),
+    allies: start.units.filter((u) => u.side === 'ally').map((u) => ({
+      id: u.id, roleName: u.id === PLAYER_ID ? zh.brothers.protagonist : roleNameFor(u.role), portraitUrl: allyPortraitUrl(state, data, u.id, u.role) ?? undefined,
+    })),
+    synergies: activeSynergies(cfg.allies, data).flatMap((s) => { const url = assetUrl(s.icon); return url ? [{ id: s.id, name: s.name, text: s.text, iconUrl: url }] : []; }),
     canSkip: cleared,
     autoDefault: !!cfg.autoUltimate,
     onTap: (id) => view.requestUltimate(id),
