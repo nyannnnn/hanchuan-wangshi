@@ -1,7 +1,7 @@
 import type { GameState, Settings } from '../types';
 
 /** Current save schema version. Bump it and add a migration in save.ts when GameState changes. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.7,
@@ -28,7 +28,11 @@ export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0)
     settings: { ...DEFAULT_SETTINGS },
     rngState: seed >>> 0,
     clock: { lastSeenAt: now, playSeconds: 0 },
-    stats: { totalMoneyEarned: 0, battlesWon: 0 },
+    stats: { totalMoneyEarned: 0, battlesWon: 0, recruited: 0 },
+    items: {},
+    heatState: { crackdown: false, crackdownClosed: [], raidClosedUntil: {} },
+    pendingDefense: [],
+    events: { active: [], nextAtPlaySec: 0 },
   };
 }
 
@@ -56,6 +60,10 @@ export function isGameState(x: unknown): x is GameState {
     obj(clock) &&
     num(clock?.lastSeenAt) &&
     num(clock?.playSeconds) &&
-    obj(s.stats)
+    obj(s.stats) &&
+    obj(s.items) &&
+    obj(s.heatState) &&
+    Array.isArray(s.pendingDefense) &&
+    obj(s.events)
   );
 }
