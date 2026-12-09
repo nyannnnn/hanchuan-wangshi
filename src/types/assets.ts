@@ -33,4 +33,6 @@ export interface AssetEntry {
 export interface AssetManifest {
   version: number;
   assets: AssetEntry[];
+  /** Sounds and music (task H5). See AudioEntry in ./audio. */
+  audio?: import('./audio').AudioEntry[];
 }

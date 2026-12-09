@@ -2,10 +2,11 @@
 import { Application, Texture } from 'pixi.js';
 import { createInitialState, createLoop, loadGame, startAutosave, type StorageLike } from '../core';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
+import { applyVolumes, installAudio, playSfx as playAudioSfx, setHomeMusic } from '../audio';
 import { createHub, type HubScene } from '../scenes/hub';
 import { createMap, type MapScene } from '../scenes/map';
-import type { GameState, OfflineSummary, TabId, UiHooks } from '../types';
-import { applyOfflineProgress, defaultData, recruit, type GameData } from '../systems';
+import type { GameState, MusicId, OfflineSummary, TabId, UiHooks } from '../types';
+import { applyOfflineProgress, currentEraNumber, defaultData, recruit, type GameData } from '../systems';
 import type { Ui } from './context';
 import { btn, clear, h, installPress, isInteracting, toast } from './dom';
 import { createGame, stepGame, type Game } from './game';
@@ -18,9 +19,14 @@ import { showOfflineSummary } from './panels/offline';
 import { renderSettings } from './panels/settings';
 import { openNodeSheet } from './panels/turf';
 import { createShell } from './shell';
-import { playSfx } from './sound';
+import { onSettingsChanged, playSfx, setSfxHandler } from './sound';
 
 const MIN_OFFLINE_MODAL_SEC = 60;
+
+/** The hub track for an era number (1-3). Later eras reuse the last track. */
+function hubMusicFor(era: number): MusicId {
+  return `hub_era${Math.min(3, Math.max(1, era))}` as MusicId;
+}
 
 export interface BootOptions {
   hooks?: UiHooks;
@@ -76,6 +82,9 @@ export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promi
   }
   const state = loaded ?? createInitialState(now);
   const game = createGame(state, store, opts.hooks ?? {}, data);
+  installAudio(() => game.state.settings);
+  setSfxHandler((name) => playAudioSfx(name));
+  onSettingsChanged(applyVolumes);
   if (!loaded && opts.devKit) applyDevKit(game);
   let pendingSummary: OfflineSummary | null = null;
   if (state.events.active.length === 0 && state.events.nextAtPlaySec <= state.clock.playSeconds) {
@@ -157,6 +166,7 @@ export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promi
   const panel = h('div', 'panel');
   shell.panelLayer.append(panel);
   function render(keepScroll: boolean): void {
+    setHomeMusic(hubMusicFor(currentEraNumber(game.state, data)));
     const useStage = tab === 'hub' || tab === 'turf';
     stage.style.visibility = useStage ? 'visible' : 'hidden';
     shell.panelLayer.style.display = useStage ? 'none' : 'block';

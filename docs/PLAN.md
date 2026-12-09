@@ -253,7 +253,7 @@ Summary only; the full art bible is `docs/STYLE.md`.
 - **Animation sets per unit:** idle 4, walk 6, attack 4, hit 2, KO 4, skill 4–6. Generic enemies reuse bodies with palette swaps.
 - **Formation depth:** 3 front and 2 back units staggered diagonally in 2.5D, so 11 units fit in 360 px.
 - **Lighting:** dark scenes, additive light sprites, one color grade per backdrop (teal shadows, amber lights; colder for snow; red for bosses), light bloom, vignette, snow/rain particles. Era 1 grimy and cold, era 2 neon nightlife, era 3 construction dust and money.
-- **Fonts (OFL, subset):** 站酷高端黑 (titles, cut-ins), 缝合像素字体 Fusion Pixel at 2× (UI labels, numbers), 霞鹜文楷 LXGW WenKai (dialogue).
+- **Fonts (OFL, subset):** Noto Sans SC Black (titles, cut-ins; `HC Title`), 缝合像素字体 Fusion Pixel at 2× (UI labels, numbers; `HC Pixel`), 霞鹜文楷 LXGW WenKai (dialogue; `HC Text`). 站酷高端黑 was dropped (not OFL).
 - **Music (~9 tracks):** title, hub ×3 eras, battle, boss, tension, sadness, victory sting. Gritty synth and drums with erhu/suona accents, cassette texture, clean loops.
 - **SFX (~60):** punches, pipe and brick hits, body falls, crowd, snow footsteps, rain, wind, cash register, UI clicks, typewriter blips, cut-in whoosh, bass hit, victory jingle. Sources: Kenney (CC0), Sonniss GDC bundles, Higgsfield sound library. MP3/M4A, loudness-normalized, Howler.js, separate music/SFX volumes.
 
