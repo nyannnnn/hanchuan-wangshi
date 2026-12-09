@@ -80,7 +80,9 @@ export function installPress(): void {
 
 /** Where the last finger went down (page coordinates), so a purchase burst can appear under the tap. */
 let lastTap = { x: 195, y: 560 };
-document.addEventListener('pointerdown', (e) => (lastTap = { x: e.clientX, y: e.clientY }), { capture: true, passive: true });
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => (lastTap = { x: e.clientX, y: e.clientY }), { capture: true, passive: true });
+}
 
 const BURST_COLORS = ['#e0a030', '#ffd23f', '#fff4cf', '#ffffff'];
 
