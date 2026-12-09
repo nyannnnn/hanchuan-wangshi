@@ -59,6 +59,12 @@ export class UnitView {
   private readonly pips: Sprite[] = [];
   private readonly baseTint: number;
   private flashFrames = 0;
+  // rigged sheets (tools/rig): the named animation being played, and when it started (game time)
+  private anim = 'idle';
+  private animT0 = -Math.random() * 4; // units do not breathe in sync
+  private now = 0;
+  private lastOx = 0;
+  private walkUntil = 0;
   private phase = Math.random() * 4;
   private poseFrame = 0;
   /** home position (formation slot) and animated offsets */
@@ -104,7 +110,8 @@ export class UnitView {
 
     this.sprite = new Sprite(sheet.frames[0]);
     this.sprite.anchor.set(0.5, 1);
-    this.baseTint = this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
+    // real art carries its own colours; only placeholder sheets get the role tint
+    this.baseTint = sheet.anims ? 0xffffff : this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
     this.sprite.tint = this.baseTint;
     this.body.addChild(this.sprite);
     if (this.side === 'enemy') this.body.scale.x = -1; // sheets face right; enemies are mirrored
@@ -153,10 +160,37 @@ export class UnitView {
   get cy(): number { return this.root.y - this.sheet.height * 0.55; }
   get headY(): number { return this.root.y - this.sheet.height - 16; }
 
+  /** Pose ids from the battle view: 0 idle, 2 attack, 3 hit (or KO once dead). Rigged sheets play the matching animation. */
   setPose(frame: number): void {
+    if (this.sheet.anims) {
+      // an attack restarts on every blow, so combos replay the swing
+      if (frame === this.poseFrame && frame !== 2) return;
+      this.poseFrame = frame;
+      if (frame === 2) this.play('attack', 1); // start on the smear frame: the blow lands one frame later
+      else if (frame === 3) this.play(this.alive ? 'hit' : 'ko');
+      else this.play('idle');
+      return;
+    }
     if (frame === this.poseFrame) return;
     this.poseFrame = frame;
     this.sprite.texture = this.sheet.frames[Math.min(frame, this.sheet.frames.length - 1)];
+  }
+
+  /** Start a rigged animation by name (idle, walk, attack, hit, ko, skill), optionally skipping its first frames. */
+  play(name: string, fromFrame = 0): void {
+    const a = this.sheet.anims?.[name];
+    if (!a) return;
+    this.anim = name;
+    this.animT0 = this.now - fromFrame / a.fps;
+    this.showAnimFrame();
+  }
+
+  private showAnimFrame(): void {
+    const a = this.sheet.anims?.[this.anim];
+    if (!a) return;
+    const f = Math.max(0, Math.floor((this.now - this.animT0) * a.fps));
+    const i = a.loop ? f % a.count : Math.min(f, a.count - 1);
+    this.sprite.texture = this.sheet.frames[a.start + i];
   }
 
   flash(): void {
@@ -182,6 +216,8 @@ export class UnitView {
   }
 
   update(dt: number, time: number): void {
+    this.now = time;
+    if (this.sheet.anims) this.stepRig(dt);
     this.trailHp += (this.hp - this.trailHp) * Math.min(1, dt * 3);
     if (this.trailHp - this.hp < 0.5) this.trailHp = this.hp;
     this.hpTrail.width = Math.round((BAR_W * this.trailHp) / this.maxHp);
@@ -205,10 +241,21 @@ export class UnitView {
     for (let i = n; i < this.pips.length; i++) this.pips[i].visible = false;
     this.sprite.tint = tint;
     this.sprite.alpha = this.fade;
-    // 1 px idle bob, pixel-snapped
-    const bob = this.alive && this.poseFrame === 0 && this.hop === 0 ? ((time * 2.2 + this.phase) % 2 < 1 ? 0 : -1) : 0;
+    // 1 px idle bob, pixel-snapped (placeholder sheets only: the rig has real idle frames)
+    const bob = !this.sheet.anims && this.alive && this.poseFrame === 0 && this.hop === 0 ? ((time * 2.2 + this.phase) % 2 < 1 ? 0 : -1) : 0;
     this.body.y = bob + this.hop;
     this.layout();
+  }
+
+  /** Rigged sheets: idle <-> walk follows the unit's own horizontal movement; then show the current frame. */
+  private stepRig(dt: number): void {
+    const moving = dt > 0 && Math.abs(this.ox - this.lastOx) / dt > 25;
+    this.lastOx = this.ox;
+    if (moving) this.walkUntil = this.now + 0.1;
+    const walking = this.alive && this.now < this.walkUntil;
+    if (walking && this.anim === 'idle') this.play('walk');
+    else if (!walking && this.anim === 'walk') this.play('idle');
+    this.showAnimFrame();
   }
 
   layout(): void {

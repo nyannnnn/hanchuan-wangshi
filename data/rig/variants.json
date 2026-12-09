@@ -1,0 +1,12 @@
+{
+  "_doc": "Palette swaps (remap = exact colour swap, tint = blend toward a colour then snap to the palette; 'parts' limits it to some parts) and part swaps (image pasted into a part at 'at' in the rest pose; replace=true clears the part first). 'suffix' is the manifest id suffix: unit_daShou_a -> unit_daShou_<suffix>. Every result is snapped to Resurrect 64.",
+  "variants": {
+    "ally_e1": { "suffix": "a", "palette": {} },
+    "enemy_e1": { "suffix": "e1", "palette": { "tint": [{ "color": "#ae2334", "k": 0.3 }] } },
+    "enemy_e2": { "suffix": "e2", "palette": { "tint": [{ "color": "#6b3e75", "k": 0.35 }] } },
+    "enemy_e3": { "suffix": "e3", "palette": { "tint": [{ "color": "#4d9be6", "k": 0.3 }] } },
+    "coat_green": { "suffix": "g", "palette": { "parts": ["torso", "arm_front_upper", "arm_front_lower", "arm_back_upper", "arm_back_lower"], "tint": [{ "color": "#547e64", "k": 0.45 }] } },
+    "bat": { "suffix": "bat", "swap": [{ "part": "weapon", "image": "data/rig/parts/bat.png", "at": [3, 22], "replace": true }] },
+    "ushanka": { "suffix": "ush", "swap": [{ "part": "hat", "image": "data/rig/parts/ushanka.png", "at": [21, 0], "replace": true }] }
+  }
+}

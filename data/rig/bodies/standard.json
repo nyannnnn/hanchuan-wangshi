@@ -1,0 +1,17 @@
+{
+  "_doc": "Body template, facing right, 48x64 frame. parts[] is draw order, back to front; pixel ownership goes front-most first. poly = polygon in frame pixels, pivot = joint the part rotates about, parent = part it follows. 'front' = near the camera (drawn over the torso), 'back' = far side. ref.bbox/neck_y are the silhouette the polygons were drawn for; tools/rig/fit.py rescales them onto another still.",
+  "size": [48, 64],
+  "ref": { "bbox": [0, 0, 47, 63], "neck_y": 17 },
+  "parts": [
+    { "id": "arm_back_upper",  "parent": "torso", "pivot": [33, 19], "poly": [[31,16],[40,17],[41,28],[31,30]] },
+    { "id": "arm_back_lower",  "parent": "arm_back_upper", "pivot": [40, 22], "poly": [[40,17],[47,17],[47,28],[40,28]] },
+    { "id": "leg_back",        "parent": null, "pivot": [32, 38], "poly": [[24,37],[40,37],[47,48],[47,64],[33,64],[33,56],[31,50],[26,46],[23,43]] },
+    { "id": "leg_front",       "parent": null, "pivot": [14, 38], "poly": [[7,37],[24,37],[23,43],[17,47],[15,50],[10,56],[9,64],[0,64],[0,56],[2,50],[5,44]] },
+    { "id": "torso",           "parent": null, "pivot": [22, 38], "poly": [[6,12],[22,8],[25,16],[38,16],[41,22],[39,32],[40,38],[22,38],[8,38],[7,28]] },
+    { "id": "head",            "parent": "torso", "pivot": [30, 17], "poly": [[22,0],[36,0],[38,6],[38,16],[31,17],[23,16],[21,10]] },
+    { "id": "hat",             "parent": "head", "pivot": [30, 17], "poly": [[0,0],[0,0],[0,0]] },
+    { "id": "arm_front_upper", "parent": "torso", "pivot": [16, 16], "poly": [[2,13],[18,9],[22,20],[17,27],[6,27],[2,22]] },
+    { "id": "arm_front_lower", "parent": "arm_front_upper", "pivot": [14, 26], "poly": [[4,27],[20,24],[22,32],[14,36],[5,36]] },
+    { "id": "weapon",          "parent": "arm_front_lower", "pivot": [13, 31], "poly": [[3,34],[5,38],[37,23],[35,18]] }
+  ]
+}
