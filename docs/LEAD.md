@@ -36,7 +36,8 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
   - Fonts ⚠️ subsets predate new strings (fallback glyphs) → moving subsetting into the build.
   - Lead: resolved app/battleLauncher conflicts (audio + S8 boot), wired the story scene's music/sfx hooks to the audio manager.
   - 🔴 Balance: casual beats all 3 bosses in ~0.6 days (targets 3/8/11), active in hours. Far beyond ±30%, so H6 is expanded into a structural rebalance (Sonnet).
-- ▶️ Assigned (lead-run, started 05:17 UTC): S9 `session_01RNZ1PFsKZJke6o74cfcSsW` (SPOILERS: Max must not open it) · rebalance `session_01RNZ1PHmcKGXwTGaTFwTnJ5` · fonts pipeline + sounds `session_01RNZ1PHZRLp1UMma91a77XB` · H4 art batch 1 (≤25 credits) `session_01RNZ1PK6JVnAHy4XfYsWmCM` · S12 rig `session_01RNZ1PJq4ii3X9Wj9m3hHiP` (05:33).
+- ▶️ Assigned (lead-run, started 05:17 UTC): S9 `session_01RNZ1PFsKZJke6o74cfcSsW` (SPOILERS: Max must not open it) · rebalance `session_01RNZ1PHmcKGXwTGaTFwTnJ5` · fonts pipeline + sounds `session_01RNZ1PHZRLp1UMma91a77XB` · H4 art batch 1 (≤25 credits) `session_01RNZ1PK6JVnAHy4XfYsWmCM` · S12 rig `session_01RNZ1PJq4ii3X9Wj9m3hHiP` (05:33) · S13 VFX upgrade `session_01RNZ1PFu8D881d39KYsT3FS` (05:34; Max wants battles to look cool).
+- Child sessions have NO Higgsfield tools: the lead generates all art in this session and hands stills/images to tools (H4 batch-1 session told to stop and commit only pipeline fixes).
 - Art next: after batch 1, check the Higgsfield house-style (Soul) training cost against the ~720 credits; train only if a small share, else stay on strict refs.
 - Next: O4 story review (lead) after S9, art batches 2+ after batch-1 review, S11 polish.
 - Lead process: after starting sessions, schedule a check-in (send_later) so finished work is reviewed without waiting for Max.
