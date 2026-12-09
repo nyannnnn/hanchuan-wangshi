@@ -35,6 +35,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 
 ## Decisions made with Max
 - Title 《寒川往事》, Chinese UI, portrait iPhone PWA, fully offline, no monetization.
+- Max is a native Chinese reader: write story and copy at full novel level, northeast flavour welcome, no simplification.
 - v1 = part one (eras 1–3, 15 chapters, cliffhanger ending). Part two later. No New Game+ yet.
 - Pacing: casual player finishes v1 in 1–2 weeks.
 - Battles: side-view pixel auto-battles with tap-to-fire 绝技 (Max wants it to feel alive: VFX matter).
