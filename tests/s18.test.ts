@@ -231,3 +231,57 @@ describe('determinism', () => {
     expect(a.events.some((e) => e.kind === 'hit')).toBe(true);
   });
 });
+
+describe('battle HUD labels and CC0 effect assets', () => {
+  const r = (x: number, y: number, w = 30, h = 12) => ({ x0: x, y0: y, x1: x + w, y1: y + h });
+  const body = (x: number, y: number) => ({ x0: x - 20, y0: y - 64, x1: x + 20, y1: y });
+
+  it('two labels that would stack never both show: the boss, then the one fighting, wins', async () => {
+    const { visibleLabels } = await import('../src/battle/labels');
+    const a = { id: 'a', boss: false, focus: false, y: 320, label: r(200, 250), body: body(210, 320) };
+    const b = { id: 'b', boss: false, focus: false, y: 330, label: r(205, 252), body: body(400, 330) };
+    expect([...visibleLabels([a, b])]).toHaveLength(1);
+    expect([...visibleLabels([a, { ...b, focus: true }])]).toEqual(['b']);
+    expect([...visibleLabels([{ ...a, boss: true }, { ...b, focus: true }])]).toEqual(['a']);
+  });
+
+  it('a label sitting on another unit\'s body fades, unless that unit is in the middle of the fight', async () => {
+    const { visibleLabels } = await import('../src/battle/labels');
+    const front = { id: 'f', boss: false, focus: false, y: 322, label: r(100, 240), body: body(130, 322) };
+    const behind = { id: 'g', boss: false, focus: false, y: 366, label: r(115, 292), body: body(130, 366) };
+    expect(visibleLabels([front, behind]).has('g')).toBe(false); // its label is over f's torso
+    expect(visibleLabels([front, behind]).has('f')).toBe(true);
+    expect(visibleLabels([front, { ...behind, focus: true }]).has('g')).toBe(true);
+  });
+
+  it('every imported PVFX clip is in the manifest as CC0 with a source, its file and size agree, and none is a magic family', async () => {
+    const { default: manifest } = await import('../assets/manifest.json');
+    const { default: info } = await import('../assets/vfx/pvfx.json');
+    const { readFileSync, existsSync } = await import('node:fs');
+    const entries = (manifest as { assets: { id: string; path: string; width: number; height: number; frames: number; license?: string; source?: string }[] }).assets;
+    for (const [name, c] of Object.entries(info as Record<string, { id: string; frames: number; w: number; h: number; ms: number }>)) {
+      const e = entries.find((x) => x.id === c.id)!;
+      expect(e, name).toBeDefined();
+      expect(e.license).toMatch(/CC0/);
+      expect(e.source).toMatch(/CC0 Pixel VFX Studio/);
+      expect([e.width, e.height, e.frames]).toEqual([c.w, c.h, c.frames]);
+      const file = new URL(`../assets/${e.path}`, import.meta.url);
+      expect(existsSync(file)).toBe(true);
+      const png = readFileSync(file);
+      expect(png.readUInt32BE(16)).toBe(c.w * c.frames); // PNG IHDR width
+      expect(png.readUInt32BE(20)).toBe(c.h);
+      expect(c.ms).toBeGreaterThan(0);
+    }
+    expect(Object.keys(info).sort()).toEqual([
+      'axe_smear', 'berserk', 'crit_hit', 'dust_puff', 'ground_slam', 'knockback_trail', 'landing_dust', 'power_up_aura',
+      'punch_hit', 'quickdraw_slash', 'shockwave_ring', 'skid_dust', 'speed_lines', 'uppercut',
+    ]);
+  });
+
+  it('the HUD badge icons and trait icons used by the new data exist in the manifest', async () => {
+    const { default: manifest } = await import('../assets/manifest.json');
+    const ids = new Set((manifest as { assets: { id: string }[] }).assets.map((a) => a.id));
+    for (const s of D.synergies.synergies) expect(ids.has(s.icon), s.id).toBe(true);
+    for (const t of D.enemies.traits) expect(ids.has(t.icon), t.id).toBe(true);
+  });
+});

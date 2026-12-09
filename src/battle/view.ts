@@ -9,6 +9,7 @@ import type { GameData } from '../systems/data';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import type { Battle, BattleEvent, BattleUnitView } from './sim';
 import type { BattleAssets } from './assets';
+import { visibleLabels } from './labels';
 import { CutIn } from './cutin';
 import { music } from '../audio';
 import { playSfx } from './sfx';
@@ -354,25 +355,11 @@ export class BattleView {
   // --- main loop ----------------------------------------------------------------------------------------
 
   /** `rdt` = real seconds since the last frame. */
-  /**
-   * Name and role labels must never stack: a label that would sit on another unit's body or under a more important
-   * label fades out. Bosses and whoever just fought win; front lanes beat the lanes behind them. (S18)
-   */
+  /** Name and role labels never stack: see labels.ts for the rule. (S18) */
   private deconflictLabels(t: number): void {
     const list = [...this.units.values()].filter((u) => u.alive);
-    const score = (u: UnitView) => (u.boss ? 100 : 0) + (t < u.focusUntil ? 50 : 0) - u.root.y * 0.01;
-    list.sort((a, b) => score(b) - score(a));
-    const shown: { x0: number; y0: number; x1: number; y1: number }[] = [];
-    const hit = (a: { x0: number; y0: number; x1: number; y1: number }, b: { x0: number; y0: number; x1: number; y1: number }) =>
-      a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
-    for (const u of list) {
-      const r = u.labelRect();
-      const onBody = list.some((o) => o !== u && hit(r, o.bodyRect()));
-      const stacked = shown.some((o) => hit(r, o));
-      const important = u.boss || t < u.focusUntil;
-      u.labelWant = (important || (!onBody && !stacked)) && !stacked ? 1 : 0;
-      if (u.labelWant) shown.push(r);
-    }
+    const show = visibleLabels(list.map((u) => ({ id: u.id, boss: u.boss, focus: t < u.focusUntil, y: u.root.y, label: u.labelRect(), body: u.bodyRect() })));
+    for (const u of list) u.labelWant = show.has(u.id) ? 1 : 0;
   }
 
   tick(rdt: number): void {

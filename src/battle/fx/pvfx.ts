@@ -38,6 +38,9 @@ export async function loadPvfx(): Promise<PvfxSet> {
   return out;
 }
 
+/** Above this many live FX sprites new clips are skipped (the pool holds 64, 30 on the low tier). */
+const PVFX_BUSY = 40;
+
 export interface PlayOpts {
   /** mirror around the pivot (enemies hit towards the left) */
   flip?: boolean;
@@ -56,7 +59,8 @@ export interface PlayOpts {
 
 /** Plays a clip with its pivot at (x, y). Returns false if the clip is missing or the pool is full. */
 export function playPvfx(layer: FxLayer, clip: PvfxClip | undefined, x: number, y: number, o: PlayOpts = {}): boolean {
-  if (!clip) return false;
+  if (!clip || layer.count > PVFX_BUSY) return false; // a crowded layer drops the extras first, never the frame rate
+
   const life = o.life ?? clip.seconds / (o.speed ?? 1);
   const s = layer.spawn({
     tex: clip.frames, x, y, life, scale: o.scale ?? 1, flipX: o.flip, ground: o.ground, additive: o.additive, alpha: o.alpha,

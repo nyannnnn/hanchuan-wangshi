@@ -397,7 +397,7 @@
 .fm-chip.on { opacity: 1; color: var(--paper-ink); background: #f4d878; border-color: var(--amber-dark); box-shadow: 0 0 0 2px var(--amber), 0 0 8px rgba(224, 160, 48, 0.7); }
 .fm-chip.tip { outline: 2px solid var(--teal); }
 .fm-chip-name { font-size: 15px; font-weight: 700; }
-.fm-tip { min-height: 62px; padding: 8px 10px; font-family: var(--font-text); font-size: 15px; background: #f4ecd0; border: 2px dashed var(--paper-edge); color: var(--paper-mute); }
+.fm-tip { min-height: 52px; padding: 8px 10px; font-family: var(--font-text); font-size: 15px; background: #f4ecd0; border: 2px dashed var(--paper-edge); color: var(--paper-mute); }
 .fm-tip.show { color: var(--paper-ink); border-style: solid; border-color: var(--teal); }
 .fm-bench { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .fm-bcard { appearance: none; font: inherit; flex: none; width: 76px; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #c8b888; border: 2px solid var(--ink); color: var(--paper-ink); cursor: pointer; }
@@ -405,11 +405,14 @@
 .fm-bportrait { width: 48px; height: 48px; }
 .fm-btn-row { display: flex; gap: 8px; }
 /* enemy traits on the node panel */
-.traits { display: flex; flex-direction: column; gap: 6px; }
-.trait { display: flex; align-items: center; gap: 8px; padding: 4px 6px; background: #e4d6a8; border: 2px solid var(--paper-edge); }
+.traits { display: flex; flex-direction: column; gap: 4px; }
+.trait { display: flex; align-items: center; gap: 8px; padding: 2px 6px; background: #e4d6a8; border: 2px solid var(--paper-edge); }
 .trait .icon-img { flex: none; }
 .trait-main { display: flex; flex-direction: column; min-width: 0; }
-.trait-name { font-size: 16px; font-weight: 700; color: #8a2a1a; }
+.trait-line { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.trait-name { font-size: 16px; font-weight: 700; color: #8a2a1a; white-space: nowrap; }
 .trait-text { font-family: var(--font-text); font-size: 15px; color: var(--paper-ink); }
 .trait-hint { font-family: var(--font-text); font-size: 14px; color: var(--paper-mute); }
-.trait-n { margin-left: auto; font-size: 15px; color: #8a2a1a; flex: none; }
+
+.sheet:has(.fm) { max-height: 94%; }
+.sheet:has(.traits) { max-height: 94%; }

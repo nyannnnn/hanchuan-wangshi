@@ -54,7 +54,7 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
     for (const tr of traits) {
       const def = data.enemies.traits.find((x) => x.id === tr.id);
       if (!def) continue;
-      traitBox.append(h('div', 'trait', iconImg(def.icon, 'icon-img'), h('div', 'trait-main', h('div', 'trait-name', def.name), h('div', 'trait-text', def.text), h('div', 'trait-hint', def.hint)), h('span', 'trait-n', t('turf.traitCount', { n: tr.count }))));
+      traitBox.append(h('div', 'trait', iconImg(def.icon, 'icon-img'), h('div', 'trait-main', h('div', 'trait-line', h('span', 'trait-name', `${def.name}${tr.count > 1 ? ` ${t('turf.traitCount', { n: tr.count })}` : ''}`), h('span', 'trait-text', def.text)), h('div', 'trait-hint', def.hint))));
     }
 
     const body = h('div', 'sheet-body',
