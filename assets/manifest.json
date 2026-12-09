@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "_schema": {
+    "id": "unique string, equals the file name without extension: <type>_<subject>_<variant>",
+    "type": "unit | boss | portrait_card | portrait_story | bg_story | bg_battle | building | icon | vfx | ui_frame",
+    "path": "PNG path relative to assets/ (subfolders by category)",
+    "width": "width of ONE frame in px (see docs/STYLE.md section 3)",
+    "height": "height of ONE frame in px",
+    "frames": "number of frames laid out left to right in the PNG; 1 for a single image. Full PNG size = width*frames x height",
+    "status": "placeholder (auto box) | generated (raw AI output) | cleaned (pixelized, palette-locked) | final (packed, reviewed in ?debug=assets)",
+    "promptKey": "key of the generation prompt; story-character prompts live in the story bible, referenced as story_bible:<id>"
+  },
+  "assets": [
+    {
+      "id": "unit_dingMen_a",
+      "type": "unit",
+      "path": "units/unit_dingMen_a.png",
+      "width": 48,
+      "height": 64,
+      "frames": 4,
+      "status": "placeholder",
+      "promptKey": "unit_generic_dingMen"
+    },
+    {
+      "id": "boss_generic_a",
+      "type": "boss",
+      "path": "bosses/boss_generic_a.png",
+      "width": 64,
+      "height": 80,
+      "frames": 4,
+      "status": "placeholder",
+      "promptKey": "boss_generic"
+    },
+    {
+      "id": "portrait_card_generic_a",
+      "type": "portrait_card",
+      "path": "portraits/portrait_card_generic_a.png",
+      "width": 96,
+      "height": 96,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "portrait_card_generic"
+    },
+    {
+      "id": "portrait_story_char00_neutral",
+      "type": "portrait_story",
+      "path": "portraits/portrait_story_char00_neutral.png",
+      "width": 160,
+      "height": 200,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "story_bible:char00"
+    },
+    {
+      "id": "bg_story_s00",
+      "type": "bg_story",
+      "path": "backgrounds/bg_story_s00.png",
+      "width": 360,
+      "height": 640,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "story_bible:bg_s00"
+    },
+    {
+      "id": "bg_battle_laochang_far",
+      "type": "bg_battle",
+      "path": "backgrounds/bg_battle_laochang_far.png",
+      "width": 720,
+      "height": 330,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "bg_battle_laochang"
+    },
+    {
+      "id": "bg_battle_laochang_mid",
+      "type": "bg_battle",
+      "path": "backgrounds/bg_battle_laochang_mid.png",
+      "width": 720,
+      "height": 330,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "bg_battle_laochang"
+    },
+    {
+      "id": "bg_battle_laochang_near",
+      "type": "bg_battle",
+      "path": "backgrounds/bg_battle_laochang_near.png",
+      "width": 720,
+      "height": 330,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "bg_battle_laochang"
+    },
+    {
+      "id": "building_bbq_stage1",
+      "type": "building",
+      "path": "buildings/building_bbq_stage1.png",
+      "width": 96,
+      "height": 112,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "building_bbq"
+    },
+    {
+      "id": "icon_weapon_t1_pipe",
+      "type": "icon",
+      "path": "icons/icon_weapon_t1_pipe.png",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "icon_weapon_pipe"
+    },
+    {
+      "id": "icon_role_dingMen",
+      "type": "icon",
+      "path": "icons/icon_role_dingMen.png",
+      "width": 16,
+      "height": 16,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "icon_role"
+    },
+    {
+      "id": "vfx_spark_a",
+      "type": "vfx",
+      "path": "vfx/vfx_spark_a.png",
+      "width": 16,
+      "height": 16,
+      "frames": 4,
+      "status": "placeholder",
+      "promptKey": "vfx_spark"
+    },
+    {
+      "id": "ui_frame_panel_a",
+      "type": "ui_frame",
+      "path": "ui/ui_frame_panel_a.png",
+      "width": 48,
+      "height": 48,
+      "frames": 1,
+      "status": "placeholder",
+      "promptKey": "ui_frame_panel"
+    }
+  ]
+}

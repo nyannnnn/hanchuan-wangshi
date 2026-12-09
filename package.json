@@ -1,0 +1,30 @@
+{
+  "name": "hanchuan-wangshi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "寒川往事 offline idle RPG (PWA)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "placeholders": "node tools/placeholders.mjs",
+    "icons": "node tools/make-icons.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "howler": "^2.2.4",
+    "pixi-filters": "^6.1.5",
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/howler": "^2.2.13",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
