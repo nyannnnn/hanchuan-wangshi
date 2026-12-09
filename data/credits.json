@@ -564,6 +564,29 @@
         "icon_cigarette"
       ],
       "changes": "recoloured, downscaled to pixel art, outlined, palette-snapped"
+    },
+    {
+      "name": "PVFX Foundry emotes (12 sprite sheets)",
+      "author": "Pixel VFX Studio (PVFX Foundry thirteen sprite sheets)",
+      "license": "CC0 1.0",
+      "source": "third_party/pvfx-foundry-thirteen-spritesheets",
+      "use": "Speech-bubble emotes in the character view",
+      "assets": [
+        "vfx_emote_alert_exclaim",
+        "vfx_emote_anger_vein",
+        "vfx_emote_gloom_cloud",
+        "vfx_emote_happy_sparkles",
+        "vfx_emote_heart_break",
+        "vfx_emote_heart_pop",
+        "vfx_emote_lightbulb_idea",
+        "vfx_emote_music_notes",
+        "vfx_emote_question_mark",
+        "vfx_emote_shock_lines",
+        "vfx_emote_sweat_drop",
+        "vfx_emote_thinking_dots"
+      ],
+      "changes": "Cut into a one-row strip and snapped to the Resurrect 64 palette (tools/import_emotes.py).",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
     }
   ]
 }

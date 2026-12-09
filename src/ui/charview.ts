@@ -176,6 +176,8 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
 
     // stage
     const stageBox = h('div', 'cv-stage');
+    const bgUrl = assetUrl(`bg_battle_${district}_mid`);
+    if (bgUrl) stageBox.style.setProperty('--stage-bg', `url(${bgUrl})`);
     const stageHost = h('div', 'cv-stage-host');
     stageBox.append(stageHost, h('div', 'cv-stage-hint', t('char.stageHint')));
 
@@ -216,12 +218,12 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
         h('div', 'cv-name', brotherName(state, c, data)),
         h('div', 'cv-sub',
           h('span', 'cv-chip', brotherTitle(data, c, state)),
-          h('span', 'cv-chip dim', kind),
+          c.id === PLAYER_ID ? null : h('span', 'cv-chip dim', kind),
           h('span', 'cv-chip dim', t('hub.level', { n: c.level })),
           gc ? h('span', 'cv-rar', iconImg(gc.rarity.badge), starsEl(gc.stars, data.gacha.maxStars)) : null),
         h('div', 'cv-power', t('char.power', { n: Math.round(brotherPower(c, data)) })),
       );
-      if (gc) rarityStyle(plate, gc.rarity);
+      if (gc) rarityStyle(hero, gc.rarity);
     }
 
     function drawBody(c: BrotherState): void {
@@ -242,7 +244,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
         const txt = t(`char.effect.${KNOWN_EFFECTS.includes(e.kind) ? e.kind : 'other'}`, {
           d: e.duration, v: Math.round(e.value * 100), h: skill.hits, m: Math.round(skill.mSkill * 100),
         });
-        const play = btn(t('char.ultimate'), () => stage?.ultimate(), { kind: 'primary' });
+        const play = btn(t('char.demo'), () => stage?.ultimate(), { kind: 'primary' });
         body.append(h('div', 'cv-card ult',
           h('div', 'cv-card-head', h('span', 'cv-tag', t('char.ultSkill')), h('span', 'cv-ult-name', skill.name)),
           h('div', 'cv-ult-text', txt),
@@ -372,7 +374,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
     };
     const sheetId = b.id === PLAYER_ID ? `unit_player_${'abcd'[Math.min(3, Math.max(0, state.player.look))]}` : `unit_${b.role}_a`;
     const ult = unitFromBrother(b, data).ultimateId ?? data.roles.roles.find((r) => r.id === b.role)?.ultimate;
-    void CharStage.create(stageHost, { data, sheetId, fallbackSheetId: `unit_${b.role}_a`, view, ultimateId: ult, scale: b.id === PLAYER_ID ? 1.35 : 1.25 }).then((s) => {
+    void CharStage.create(stageHost, { data, sheetId, fallbackSheetId: `unit_${b.role}_a`, view, ultimateId: ult, scale: b.id === PLAYER_ID ? 1.6 : 1.5 }).then((s) => {
       if (destroyed) s.destroy();
       else stage = s;
     }).catch(() => undefined);

@@ -24,7 +24,7 @@ export function itemTitle(data: GameData, item: GearItem): string {
 
 /** Lines under an item: slot multiplier, affixes, set name. */
 export function itemLines(data: GameData, item: GearItem): HTMLElement[] {
-  const lines = [h('div', 'gi-line main', t('char.mult', { n: String(Math.round(item.mult * 100) / 100) }))];
+  const lines = [h('div', 'gi-line base', t('char.mult', { n: String(Math.round(item.mult * 100) / 100) }))];
   for (const a of item.affixes) lines.push(h('div', 'gi-line affix', effectText(data, a)));
   const set = itemSet(data, item);
   if (set) lines.push(h('div', 'gi-line set', set.name));

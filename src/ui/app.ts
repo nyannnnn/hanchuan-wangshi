@@ -1,6 +1,6 @@
 // App boot: loads or creates the save, applies offline progress, builds the shell, Pixi stage and the 5 tabs.
 import { Application, Texture } from 'pixi.js';
-import { createInitialState, createLoop, loadGame, saveGame, startAutosave, type StorageLike } from '../core';
+import { Rng, createInitialState, createLoop, loadGame, saveGame, startAutosave, type StorageLike } from '../core';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import { applyVolumes, installAudio, music as storyMusic, playSfx as playAudioSfx, setHomeMusic } from '../audio';
 import { createHub, type HubScene } from '../scenes/hub';
@@ -9,7 +9,7 @@ import { showCreate } from '../scenes/create';
 import { playStory } from '../scenes/story';
 import { showTitle } from '../scenes/title';
 import type { GameState, MusicId, OfflineSummary, TabId, UiHooks } from '../types';
-import { StoryRunner, applyOfflineProgress, refreshDaily, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, resetTransient, startNightMarket, type GameData } from '../systems';
+import { StoryRunner, applyOfflineProgress, refreshDaily, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, pull, addToBag, rollItem, equipItem, resetTransient, startNightMarket, type GameData } from '../systems';
 import { chapters, findChapter } from '../systems/storyData';
 import type { Ui } from './context';
 import { btn, clear, h, installPress, isInteracting, toast } from './dom';
@@ -52,6 +52,18 @@ function applyDevKit(game: Game): void {
   game.withRng((rng) => {
     for (const role of ['dingMen', 'daShou', 'shenShou', 'junShi', 'zhangFang']) recruit(state, role, rng, data);
   });
+  // S17: protagonist, a few 递烟 recruits and some dropped gear, so the character view and bag have content
+  const p = data.start.player;
+  state.player = { name: 'Ayuan', look: 1 };
+  state.brothers.unshift({
+    id: p.id, kind: 'story', role: p.role, baseStats: { ...p.baseStats }, breakthroughs: [], level: p.level, loyalty: p.loyalty,
+    assignment: { kind: 'squad' }, gear: {},
+  });
+  state.smokes = 1000;
+  game.withRng((rng) => pull(state, 10, rng, data));
+  const gr = new Rng(77);
+  for (let i = 0; i < 12; i++) addToBag(state, rollItem(gr, 1 + (i % 4), data));
+  for (const b of state.brothers.slice(0, 3)) for (const slot of data.gear.slots) { const it = state.gear.bag.find((x) => x.slot === slot && x.tier >= 3); if (it) equipItem(state, b.id, it.uid, data); }
   state.money = 250_000;
   state.brothers.slice(0, 3).forEach((b) => (b.assignment = { kind: 'squad' }));
   state.businesses.bbq_stall = { level: 6 };
@@ -231,6 +243,7 @@ async function mountGame(
   }
   shell.onTab(setTab);
   shell.onGoals(() => openGoals(ui));
+  if (opts.devKit) (window as unknown as { __ui?: Ui }).__ui = ui; // screenshots and manual testing (?dev=rich)
   game.onChange(() => render(true));
 
   // --- loop ---
