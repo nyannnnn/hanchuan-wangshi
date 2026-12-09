@@ -1,0 +1,50 @@
+{
+  "_note": "S14 active play on the hub. All numbers are starting values. Times are seconds of play (never accrued offline) except the daily brawl reset, which uses the real calendar day.",
+  "tap": {
+    "paySeconds": 3,
+    "bankCapSeconds": 45,
+    "refillPerSec": 0.18,
+    "comboPerTap": 0.07,
+    "comboGraceSec": 0.8,
+    "comboDecayPerSec": 0.6,
+    "rushSeconds": 20,
+    "rushMultiplier": 2,
+    "rushCooldownSec": 120,
+    "nightMarketComboFactor": 2
+  },
+  "walkers": {
+    "intervalSec": [60, 120],
+    "crossSec": 11,
+    "kinds": [
+      { "id": "customer", "weight": 5, "outcomes": { "tip": 70, "fame": 30 } },
+      { "id": "oddjob", "weight": 3, "outcomes": { "tip": 50, "fame": 20, "heatDown": 30 } },
+      { "id": "punk", "weight": 2, "outcomes": { "tip": 40, "fame": 25, "heatUp": 35 } }
+    ],
+    "tipIncomeSeconds": [15, 40],
+    "tipMinMoney": 4,
+    "fameFractionOfNextRank": 0.004,
+    "fameMin": 0.5,
+    "heatDown": 4,
+    "heatUp": 3
+  },
+  "brawl": {
+    "perDay": 3,
+    "intervalSec": [240, 420],
+    "offerSec": 30,
+    "durationSec": 7,
+    "enemyHpByEra": [22, 26, 30],
+    "damagePerTap": 1,
+    "critChance": 0.12,
+    "critFactor": 2,
+    "rewardIncomeSeconds": 240,
+    "rewardMinMoney": 20,
+    "rewardFameFractionOfNextRank": 0.01,
+    "rewardFameMin": 2,
+    "heatOnWin": 1
+  },
+  "nightMarket": {
+    "everyPlaySec": 14400,
+    "durationSec": 60,
+    "incomeMultiplier": 1.75
+  }
+}

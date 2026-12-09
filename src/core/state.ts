@@ -1,7 +1,7 @@
-import type { GameState, Settings } from '../types';
+import type { GameState, HustleState, Settings } from '../types';
 
 /** Current save schema version. Bump it and add a migration in save.ts when GameState changes. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.7,
@@ -11,6 +11,14 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const STARTING_MONEY = 0;
+
+/** Fresh hub active-play state (also what the v3 -> v4 save migration adds). Timers start a full interval away. */
+export function createHustleState(): HustleState {
+  return {
+    tapDebt: 0, combo: 0, sinceTap: 99, rushBusiness: null, rushLeft: 0, rushCooldown: 0,
+    walkerIn: 75, brawlIn: 300, brawlOffer: 0, brawlDay: '', brawlsToday: 0, nightAcc: 0, nightLeft: 0,
+  };
+}
 
 export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0): GameState {
   return {
@@ -34,6 +42,7 @@ export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0)
     heatState: { crackdown: false, crackdownClosed: [], raidClosedUntil: {} },
     pendingDefense: [],
     events: { active: [], nextAtPlaySec: 0 },
+    hustle: createHustleState(),
   };
 }
 
@@ -65,6 +74,7 @@ export function isGameState(x: unknown): x is GameState {
     obj(s.items) &&
     obj(s.heatState) &&
     Array.isArray(s.pendingDefense) &&
-    obj(s.events)
+    obj(s.events) &&
+    obj(s.hustle)
   );
 }

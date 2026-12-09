@@ -8,7 +8,7 @@ import {
   currentEra, defaultData, discounted, enemyPowerAt, findBusiness, freeSlots, gearItemId, gearPrice, levelUp,
   levelUpCost, loyaltyStatMultiplier, managerBonus, payBrother, rankIndex, recruit,
   recruitCost, recruitableRoles, reputationRank, resolveEvent, squadMembers, squadPower, unitPower, upgradeBusiness,
-  upgradeCost, applyOfflineProgress, buyGear, equipGear, type GameData,
+  upgradeCost, applyOfflineProgress, buyGear, equipGear, claimWalker, brawlTap, brawlTick, finishBrawl, incomeOf, startBrawl, tapBusiness, type GameData,
 } from '../../src/systems';
 import { buildAllies, buildEnemySquad, canSweep, finishNodeBattle, runBattle, sweepNode } from '../../src/battle';
 import { createGame, incomeAt, stepGame, type Game } from '../../src/ui/game';
@@ -66,8 +66,21 @@ export const POLICY = {
   eventValue: { fame: 15, heat: -40, loyalty: 12 },
 };
 
+/** How much hub hustle (S14) a profile plays. Only taps the real hustle functions; no hustle = the feature is off for that run. */
+export interface HustleHabits {
+  /** Minutes per day spent on the hub tapping the best business (inside the profile's sessions). */
+  tapMinutesPerDay: number;
+  tapsPerSec: number;
+  /** Chance of tapping a street walker before it leaves. */
+  walkerCatchRate: number;
+  /** Brawl offers are fought (and won if the mini-fight is winnable at this tap speed). */
+  brawlTapsPerSec: number;
+}
+
 export interface Profile {
   id: 'casual' | 'active';
+  /** Hub hustle habits; undefined = never taps (and the hustle systems are switched off in the run, so results stay as before S14). */
+  hustle?: HustleHabits;
   /** Length of one session. */
   sessionSec: number;
   /** Session start offsets inside one 24 h cycle (first one is the new game). */
@@ -78,7 +91,11 @@ export const PROFILES: Record<Profile['id'], Profile> = {
   // PLAN: four 8-minute sessions a day, offline the rest (offline is capped at 8 h by the game).
   casual: { id: 'casual', sessionSec: 8 * 60, startsSec: [0, 4, 10, 14].map((h) => h * 3600) },
   // Very active: 20 minutes on, 10 off, for 16 waking hours, then 8 h asleep.
-  active: { id: 'active', sessionSec: 20 * 60, startsSec: Array.from({ length: 32 }, (_, i) => i * 30 * 60) },
+  active: {
+    id: 'active', sessionSec: 20 * 60, startsSec: Array.from({ length: 32 }, (_, i) => i * 30 * 60),
+    // 10 minutes of tapping a day on the hub, at 4 taps/s, catching 3 of 4 walkers; brawl offers fought at 5 taps/s
+    hustle: { tapMinutesPerDay: 10, tapsPerSec: 4, walkerCatchRate: 0.75, brawlTapsPerSec: 5 },
+  },
 };
 
 /** PLAN pacing targets. `kind: max` = must be reached within; `min` = must NOT be reached sooner; `window` = in [lo, hi]. */
@@ -169,6 +186,7 @@ export function runProfile(opts: RunOptions): RunResult {
   const profile = PROFILES[opts.profile];
   clock.ms = 0;
   const game = newGame(seed, data);
+  game.hustleEnabled = !!profile.hustle;
   const { state } = game;
   const P = POLICY;
 
@@ -438,6 +456,43 @@ export function runProfile(opts: RunOptions): RunResult {
     }
   }
 
+  /** Hub hustle for `sec` of play: taps the best open business, claims walkers, fights brawl offers. Returns nothing; the clock advances. */
+  let tapSecToday = 0;
+  let tapDay = -1;
+  function hustleAdvance(sec: number): number {
+    const hab = profile.hustle;
+    const day = Math.floor(clock.ms / (DAY * 1000));
+    if (day !== tapDay) { tapDay = day; tapSecToday = 0; }
+    if (!hab || tapSecToday >= hab.tapMinutesPerDay * 60) return 0;
+    const used = Math.min(sec, hab.tapMinutesPerDay * 60 - tapSecToday);
+    const step = 0.25;
+    game.hubOpen = true;
+    let tapAcc = 0;
+    for (let t = 0; t < used - 1e-9; t += step) {
+      clock.ms += step * 1000;
+      const notes = stepGame(game, step);
+      const now = T0 + clock.ms;
+      if (notes.hustle.walker && rng((r) => r.chance(hab.walkerCatchRate))) rng((r) => claimWalker(state, notes.hustle.walker!, now, r, data));
+      if (notes.hustle.brawlOffer) {
+        const b = rng((r) => startBrawl(state, now, r, data));
+        while (b && b.result === 'active') {
+          rng((r) => brawlTap(b, r, data));
+          brawlTick(b, 1 / hab.brawlTapsPerSec);
+        }
+        if (b) finishBrawl(state, b, now, data);
+      }
+      tapAcc += hab.tapsPerSec * step;
+      while (tapAcc >= 1) {
+        tapAcc -= 1;
+        const best = Object.keys(state.businesses).sort((a, b) => incomeOf(state, b, now, data) - incomeOf(state, a, now, data))[0];
+        if (best) tapBusiness(state, best, now, data);
+      }
+    }
+    game.hubOpen = false;
+    tapSecToday += used;
+    return used;
+  }
+
   function session(startSec: number): void {
     clock.ms = startSec * 1000;
     applyOfflineProgress(state, T0 + clock.ms, data); // collect what the businesses earned while away
@@ -447,7 +502,7 @@ export function runProfile(opts: RunOptions): RunResult {
     while (used < profile.sessionSec && !done) {
       const spent = pass(P.idleStepSec);
       const dt = Math.max(P.idleStepSec, spent);
-      advance(dt);
+      advance(dt - hustleAdvance(dt));
       used += dt;
     }
     state.clock.lastSeenAt = T0 + clock.ms;

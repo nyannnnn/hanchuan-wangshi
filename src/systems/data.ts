@@ -7,6 +7,7 @@ import eras from '../../data/eras.json';
 import events from '../../data/events.json';
 import gear from '../../data/gear.json';
 import heat from '../../data/heat.json';
+import hustle from '../../data/hustle.json';
 import loyalty from '../../data/loyalty.json';
 import patronsMeta from '../../data/patrons.json';
 import resources from '../../data/resources.json';
@@ -20,7 +21,7 @@ import storySkills from '../../data/story/skills.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
-  BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GearFile, HeatFile, LoyaltyFile,
+  BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GearFile, HeatFile, HustleFile, LoyaltyFile,
   PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SystemsFile, TurfFile,
 } from '../types';
 
@@ -33,6 +34,8 @@ export interface GameData {
   events: EventsFile;
   gear: GearFile;
   heat: HeatFile;
+  /** Hub active play: tap, walkers, brawls, night market (data/hustle.json). */
+  hustle: HustleFile;
   loyalty: LoyaltyFile;
   patronsMeta: PatronsFile;
   /** Patron entries (data/story/patrons.json). */
@@ -51,7 +54,7 @@ export interface GameData {
 }
 
 export const defaultData: GameData = {
-  battle, businesses, economy, enemies, eras, events: events as EventsFile, gear, heat, loyalty, patronsMeta,
+  battle, businesses, economy, enemies, eras, events: events as EventsFile, gear, heat, hustle: hustle as unknown as HustleFile, loyalty, patronsMeta,
   patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
   skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },

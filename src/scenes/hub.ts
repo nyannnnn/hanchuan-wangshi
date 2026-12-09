@@ -4,8 +4,10 @@ import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import { isOpen, ownedSlots, visualStage, type GameData } from '../systems';
 import type { Game } from '../ui/game';
 import { t } from '../ui/i18n';
+import { toast } from '../ui/dom';
 import { playSfx } from '../ui/sound';
 import { COLORS, border, createBursts, createSnow, hasAsset, label, loadAsset, rect } from './common';
+import { createHustleView, type HustleView } from './hustleView';
 
 const SLOT_W = 112;
 const MARGIN = 36;
@@ -25,6 +27,8 @@ export interface HubScene {
   /** Called after an upgrade/build for the flash + particle burst. */
   celebrate(businessId: string): void;
   setVisible(v: boolean): void;
+  /** Active-play layer (task S14): tap coins, combo, walkers, brawls, night market. */
+  hustle: HustleView;
 }
 
 const TINTS = [0xffffff, 0xffd9a0, 0xa0d8ff, 0xc9ffb0, 0xffb0c0, 0xe0b0ff, 0xfff0a0, 0xb0fff0];
@@ -71,7 +75,9 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
   const bursts = createBursts();
   const slotsLayer = new Container();
   const hit = new Container();
-  root.addChild(sky, far, world, lights, snow.layer, bursts.layer, hit);
+  const squashes = new Map<Sprite, { t: number; bx: number; by: number }>();
+  const hustle = createHustleView(game, { viewH, groundY: GROUND_Y, sprite: (id) => sprites.get(id), worldX: () => world.x });
+  root.addChild(sky, far, world, lights, hustle.back, snow.layer, bursts.layer, hit, hustle.front);
   world.addChild(slotsLayer);
 
   // --- static backdrop (screen space) ---
@@ -159,10 +165,19 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
     const idx = Math.floor((x - MARGIN) / SLOT_W);
     if (y < GROUND_Y - 150 || y > GROUND_Y + 60 || idx < 0 || idx >= slotKinds.length) return;
     const slot = slotKinds[idx];
-    playSfx('click');
     if (slot.kind === 'built') {
-      // press feedback: the building dips 2 px and flashes white for ~2 frames
       const sp = sprites.get(slot.id);
+      if (y < GROUND_Y + 2) {
+        // building body: hustle tap (coins, squash). The upgrade sheet opens from the signboard below it.
+        if (sp) {
+          const q = squashes.get(sp);
+          squashes.set(sp, { t: 0.14, bx: q?.bx ?? sp.scale.x, by: q?.by ?? sp.scale.y });
+        }
+        hustle.tapBusiness(slot.id, e.global.x, e.global.y);
+        return;
+      }
+      playSfx('click');
+      // press feedback: the signboard's building dips 2 px and flashes white for ~2 frames
       if (sp) {
         const y0 = sp.y;
         sp.y = y0 + 2;
@@ -173,7 +188,13 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
         }, 70);
       }
       handlers.onBuilding(slot.id);
-    } else if (slot.kind === 'free') handlers.onEmptySlot();
+    } else if (slot.kind === 'free') {
+      playSfx('click');
+      handlers.onEmptySlot();
+    } else {
+      playSfx('click');
+      toast(t('hub.lockedSlotHint'));
+    }
   });
 
   // --- slots ---
@@ -213,6 +234,11 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
         container.addChild(s);
         newSprites.set(slot.id, s);
         const def = data.businesses.businesses.find((b) => b.id === slot.id);
+        const plate = new Graphics();
+        rect(plate, cx - 50, GROUND_Y + 4, 100, 48, 0x14101c, 0.62);
+        border(plate, cx - 50, GROUND_Y + 4, 100, 48, COLORS.amberDark, 2);
+        rect(plate, cx - 50, GROUND_Y + 50, 100, 2, COLORS.amber);
+        container.addChild(plate);
         const name = label(def?.name ?? slot.id, 15);
         name.anchor.set(0.5, 0);
         name.x = cx;
@@ -314,7 +340,19 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
       // open shops breathe slightly (light flicker)
       barrels.forEach((b, i) => (b.alpha = 0.82 + Math.sin(time * 9 + i * 2) * 0.12 + Math.sin(time * 23 + i) * 0.06));
       for (const s of sprites.values()) if (s.alpha > 0.9) s.alpha = 0.94 + Math.sin(time * 3 + s.x) * 0.06;
+      for (const [sp, q] of squashes) {
+        q.t -= dt;
+        if (q.t <= 0 || sp.destroyed) {
+          if (!sp.destroyed) sp.scale.set(q.bx, q.by);
+          squashes.delete(sp);
+          continue;
+        }
+        const k = Math.sin((q.t / 0.14) * Math.PI); // press squash: wide and short, then spring back
+        sp.scale.set(q.bx * (1 + 0.07 * k), q.by * (1 - 0.1 * k));
+      }
+      hustle.update(dt);
     },
+    hustle,
     refresh() {
       if (signature(game, game.data) !== sig) void rebuild();
     },

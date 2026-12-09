@@ -9,7 +9,7 @@ import { showCreate } from '../scenes/create';
 import { playStory } from '../scenes/story';
 import { showTitle } from '../scenes/title';
 import type { GameState, MusicId, OfflineSummary, TabId, UiHooks } from '../types';
-import { StoryRunner, applyOfflineProgress, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, type GameData } from '../systems';
+import { StoryRunner, applyOfflineProgress, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, resetTransient, startNightMarket, type GameData } from '../systems';
 import { chapters, findChapter } from '../systems/storyData';
 import type { Ui } from './context';
 import { btn, clear, h, installPress, isInteracting, toast } from './dom';
@@ -125,6 +125,7 @@ async function mountGame(
     state.events.nextAtPlaySec = state.clock.playSeconds + data.systems.events.minIntervalSec; // no street event the instant the game opens
   }
   if (loaded) pendingSummary = applyOfflineProgress(game.state, now, data);
+  resetTransient(state); // a rush, night market or brawl offer from the last run does not carry over
 
   // --- shell and stage ---
   const shell = createShell(game);
@@ -206,6 +207,7 @@ async function mountGame(
     shell.panelLayer.style.display = useStage ? 'none' : 'block';
     hub.setVisible(tab === 'hub');
     map.setVisible(tab === 'turf');
+    game.hubOpen = tab === 'hub' && !playing;
     hub.refresh();
     map.refresh();
     drawHubOverlay();
@@ -233,6 +235,9 @@ async function mountGame(
     step: (dt) => {
       const n = stepGame(game, dt);
       if (n.newEvent) toast(t('toast.newEvent'));
+      if (n.hustle.walker) hub.hustle.spawnWalker(n.hustle.walker);
+      if (n.hustle.nightStarted) toast(t('hustle.toastNight'));
+      if (n.hustle.nightEnded) toast(t('hustle.toastNightEnd'));
       for (const c of n.counterattacks) {
         const [kind, node] = c.split(':');
         toast(t(kind === 'repelled' ? 'toast.counterRepelled' : 'toast.counterPending', { node: nodeName(data, node ?? '') }));
@@ -282,6 +287,7 @@ async function mountGame(
     const chapter = findChapter(id);
     if (!chapter || playing) return;
     playing = true;
+    game.hubOpen = false;
     try {
       await playStory({
         host: root, game, runner: new StoryRunner(game.state, data, chapter),
@@ -290,6 +296,7 @@ async function mountGame(
       });
     } finally {
       playing = false;
+      game.hubOpen = tab === 'hub';
       game.changed();
     }
   }
@@ -300,6 +307,13 @@ async function mountGame(
   if (pendingSummary && pendingSummary.creditedSeconds >= MIN_OFFLINE_MODAL_SEC) showOfflineSummary(ui, pendingSummary);
   game.saveNow();
   (window as unknown as { __game?: Game }).__game = game; // handy for debugging and screenshot scripts
+  // screenshot/debug hooks for the hub active-play features
+  (window as unknown as { __hustle?: unknown }).__hustle = {
+    walker: (kind = 'customer') => hub.hustle.spawnWalker(kind),
+    brawlOffer: () => { game.state.hustle.brawlOffer = data.hustle.brawl.offerSec; },
+    night: () => startNightMarket(game.state, data),
+    walkerXs: () => hub.hustle.walkerXs(),
+  };
   if (isNewGame && findChapter('ch01')) void playChapter('ch01');
   return ui;
 }

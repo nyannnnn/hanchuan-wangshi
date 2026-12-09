@@ -42,7 +42,7 @@ const fmtN = (n: number) => (n >= 1e4 ? `${(n / 1e4).toFixed(1)}万` : n.toFixed
 
 function report(r: RunResult): boolean {
   const p = PROFILES[r.profile];
-  console.log(`\n=== ${r.profile.toUpperCase()} (${p.startsSec.length} sessions/day × ${p.sessionSec / 60} min, seed ${r.seed}, ${r.daysSimulated} days simulated) ===`);
+  console.log(`\n=== ${r.profile.toUpperCase()} (${p.startsSec.length} sessions/day × ${p.sessionSec / 60} min, seed ${r.seed}, ${r.daysSimulated} days simulated${p.hustle ? `, hub hustle ${p.hustle.tapMinutesPerDay} min/day` : ''}) ===`);
   console.log(`${pad('Milestone', 24)}${pad('Simulated', 14)}${pad('Target', 14)}Result`);
   let ok = true;
   for (const { key, label } of ROWS) {
