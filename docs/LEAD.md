@@ -37,6 +37,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - Art: cinematic pixel art (Max's pick). Units 48×64, bosses 64×80, virtual res 360×640, Resurrect 64 palette.
 - Repo is PUBLIC (nyannnnn/hanchuan-wangshi); GitHub Pages via Actions (Max must set Settings → Pages → Source: GitHub Actions).
 - Max must not see the story: he avoids `docs/story/` and `data/story/`.
+- Workflow change (agreed 2026-12-09), starting after the current S3/S5 + H3 chats finish: the lead creates and prompts agent sessions itself (create_session/send_message), a fresh session per batch; add a second Sonnet for S7 in parallel with S5→S6; split `src/types.ts` per domain first to avoid merge conflicts.
 
 ## Open items for Max
 1. Pick the protagonist portrait: A (job 77ba742e…) or B (job 2ffa187a…) — see `docs/style-lock/README.md`.
