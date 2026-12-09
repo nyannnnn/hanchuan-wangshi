@@ -276,7 +276,7 @@ def main(argv=None) -> int:
             ap.error("entry has several frames: pixelize each frame, then run tools/pack_sprites.py")
         size = size or (entry["width"], entry["height"])
         out = out or str(ROOT / "assets" / entry["path"])
-        if entry["type"] in ("bg_story", "bg_battle"):
+        if entry["type"] == "bg_story":  # bg_battle parallax layers keep transparency
             a.no_bg_removal, a.fit = True, "cover"
         if entry["type"] in ("portrait_card", "portrait_story", "icon", "ui_frame", "vfx"):
             a.anchor = "center"
