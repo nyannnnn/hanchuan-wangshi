@@ -1,0 +1,143 @@
+{
+ "id": "jifeng_lianji",
+ "timing": {
+  "walk": 0.12,
+  "recover": 0.07
+ },
+ "cast": [
+  {
+   "op": "afterimage",
+   "at": "caster",
+   "count": 4,
+   "gap": 12,
+   "life": 0.5,
+   "color": "ice"
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "ice",
+   "ground": true,
+   "life": 0.4
+  },
+  {
+   "op": "speedlines",
+   "at": "caster",
+   "count": 14,
+   "color": "ice",
+   "life": 0.45
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 14,
+   "colors": [
+    "ice",
+    "white",
+    "cyan"
+   ],
+   "speed": [
+    120,
+    260
+   ],
+   "angle": [
+    -35,
+    35
+   ],
+   "mirror": true,
+   "life": [
+    0.2,
+    0.4
+   ],
+   "additive": true,
+   "drag": 2
+  },
+  {
+   "op": "flash",
+   "color": "ice",
+   "alpha": 0.25,
+   "dur": 0.15
+  }
+ ],
+ "attack": [
+  {
+   "op": "trail",
+   "at": "caster",
+   "dur": 0.12,
+   "every": 0.03,
+   "color": "ice"
+  },
+  {
+   "op": "speedlines",
+   "at": "between",
+   "count": 5,
+   "color": "white",
+   "life": 0.22
+  },
+  {
+   "op": "puff",
+   "at": "casterFoot",
+   "count": 1,
+   "spread": 6
+  }
+ ],
+ "hit": [
+  {
+   "op": "slash",
+   "at": "target",
+   "angle": 38,
+   "zigzag": true,
+   "tone": "ice",
+   "big": true,
+   "scale": 1,
+   "scaleEnd": 2,
+   "life": 0.13,
+   "jitter": 10
+  },
+  {
+   "op": "slash",
+   "at": "target",
+   "angle": -38,
+   "zigzag": true,
+   "tone": "white",
+   "scale": 1,
+   "scaleEnd": 2,
+   "life": 0.12,
+   "dx": 4
+  },
+  {
+   "op": "pop",
+   "at": "target",
+   "color": "ice"
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 6,
+   "colors": [
+    "ice",
+    "white"
+   ],
+   "speed": [
+    80,
+    200
+   ],
+   "life": [
+    0.15,
+    0.3
+   ],
+   "additive": true,
+   "gravity": 300,
+   "mirror": true,
+   "angle": [
+    -60,
+    60
+   ]
+  },
+  {
+   "op": "shake",
+   "amp": 2.5,
+   "dur": 0.12
+  }
+ ]
+}

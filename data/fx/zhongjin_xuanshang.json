@@ -1,0 +1,52 @@
+{
+ "id": "zhongjin_xuanshang",
+ "cast": [
+  {
+   "op": "rain",
+   "kind": "mix",
+   "dur": 2.0,
+   "rate": 15
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "gold",
+   "ground": true,
+   "scale": 2,
+   "life": 0.5
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 16,
+   "colors": [
+    "gold",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    60,
+    170
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": 260,
+   "life": [
+    0.4,
+    0.8
+   ],
+   "additive": true
+  },
+  {
+   "op": "aura",
+   "t": 0.3,
+   "at": "eachAlly",
+   "kind": "crit",
+   "color": "gold",
+   "dur": "skill",
+   "stagger": 0.1
+  }
+ ]
+}

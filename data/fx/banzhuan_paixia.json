@@ -1,0 +1,107 @@
+{
+ "id": "banzhuan_paixia",
+ "timing": {
+  "walk": 0.2,
+  "windup": 0.34,
+  "recover": 0.45
+ },
+ "attack": [
+  {
+   "op": "puff",
+   "t": 0.02,
+   "at": "casterFoot",
+   "count": 2,
+   "spread": 8
+  },
+  {
+   "op": "glint",
+   "t": 0.2,
+   "at": "caster",
+   "tone": "white",
+   "dx": 10,
+   "dy": -24,
+   "scale": 2
+  },
+  {
+   "op": "burst",
+   "t": 0.22,
+   "at": "caster",
+   "count": 10,
+   "colors": [
+    "white",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    40,
+    100
+   ],
+   "life": [
+    0.2,
+    0.35
+   ],
+   "additive": true,
+   "drag": 3
+  },
+  {
+   "op": "swing",
+   "t": 0.3,
+   "dur": 0.24
+  }
+ ],
+ "hit": [
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "gold",
+   "scale": 3,
+   "life": 0.26
+  },
+  {
+   "op": "slash",
+   "at": "target",
+   "angle": 55,
+   "big": true,
+   "scale": 2,
+   "life": 0.14,
+   "dx": -6
+  },
+  {
+   "op": "shockwave",
+   "at": "target",
+   "strength": 0.8
+  },
+  {
+   "op": "ring",
+   "at": "targetFoot",
+   "color": "white",
+   "scale": 2,
+   "ground": true,
+   "life": 0.45
+  },
+  {
+   "op": "crack",
+   "at": "targetFoot"
+  },
+  {
+   "op": "debris",
+   "at": "target",
+   "count": 16
+  },
+  {
+   "op": "puff",
+   "at": "targetFoot",
+   "count": 5,
+   "spread": 22
+  },
+  {
+   "op": "shake",
+   "amp": 9,
+   "dur": 0.4
+  },
+  {
+   "op": "stars",
+   "at": "target"
+  }
+ ]
+}

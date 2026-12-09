@@ -37,6 +37,7 @@ export async function runBattleDemo(root: HTMLElement, params: URLSearchParams):
   if (params.get('cleared')) state.turf[nodeId] = { owned: true, cleared: true };
   const w = params.get('weather');
   if (w === 'rain' || w === 'snow') battleDebug.weather = w;
+  if (params.get('fx') === 'low' || params.get('fx') === 'high') battleDebug.fxQuality = params.get('fx') as 'low' | 'high';
   const speed = Number(params.get('speed') ?? 1);
   battleDebug.onReady = (h) => {
     if (speed === 2) h.view.setSpeed(2);

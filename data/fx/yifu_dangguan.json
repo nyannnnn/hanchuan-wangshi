@@ -1,0 +1,60 @@
+{
+ "id": "yifu_dangguan",
+ "cast": [
+  {
+   "op": "wall",
+   "t": 0.05,
+   "dur": "skill"
+  },
+  {
+   "op": "speedlines",
+   "t": 0.05,
+   "at": "wall",
+   "count": 8,
+   "color": "ice",
+   "reverse": true,
+   "life": 0.3
+  },
+  {
+   "op": "burst",
+   "t": 0.2,
+   "at": "eachAlly",
+   "count": 6,
+   "colors": [
+    "ice",
+    "white"
+   ],
+   "speed": [
+    30,
+    90
+   ],
+   "angle": [
+    200,
+    340
+   ],
+   "life": [
+    0.3,
+    0.6
+   ],
+   "additive": true,
+   "stagger": 0.05
+  },
+  {
+   "op": "ring",
+   "t": 0.2,
+   "at": "eachAlly",
+   "color": "ice",
+   "stagger": 0.05,
+   "ground": true,
+   "life": 0.4
+  },
+  {
+   "op": "glint",
+   "t": 0.3,
+   "at": "wall",
+   "tone": "ice",
+   "scale": 2,
+   "spread": 8
+  }
+ ]
+}

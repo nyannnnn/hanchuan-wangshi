@@ -72,6 +72,8 @@ export interface Settings {
   sfxVolume: number; // 0-1
   textSpeed: number; // 1 = normal
   autoUltimate: boolean;
+  /** 特效 quality (S13). Missing in older saves = 'high'. */
+  fxQuality?: 'high' | 'low';
 }
 
 export interface GameState {

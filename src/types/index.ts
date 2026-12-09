@@ -4,6 +4,7 @@ export * from './assets';
 export * from './audio';
 export * from './battle';
 export * from './content';
+export * from './fx';
 export * from './state';
 export * from './story';
 export * from './systems';
