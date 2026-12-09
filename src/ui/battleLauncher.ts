@@ -1,22 +1,24 @@
-// The single place that launches a battle. Thin adapter: S6 plugs its battle scene in at `playBattle`.
+// The single place that launches a battle: fights play in the S6 battle scene, sweeps resolve instantly.
 import { Rng } from '../core';
 import { buildAllies, buildEnemySquad, finishNodeBattle, runBattle, sweepNode } from '../battle';
 import { findNode, squadMembers } from '../systems';
 import type { BattleOutcome, BattleReport } from '../types';
 import type { Game } from './game';
+import { startBattleScene } from '../scenes/battle';
 
 export interface BattleRequest {
   nodeId: string;
   mode: 'fight' | 'sweep';
 }
 
-/**
- * Lead wires S6 here: replace the body with
- *   return startBattleScene(host, { nodeId, state: game.state, data: game.data, seed });
- * It must resolve with { won, events } once the player has watched the fight. Nothing else in the UI changes.
- */
-async function playBattle(_host: HTMLElement, game: Game, nodeId: string, seed: number): Promise<BattleOutcome> {
+/** Plays the fight in S6's battle scene; falls back to an instant sim if the scene can't start. */
+async function playBattle(host: HTMLElement, game: Game, nodeId: string, seed: number): Promise<BattleOutcome> {
   const { state, data } = game;
+  try {
+    return await startBattleScene(host, { nodeId, state, data, seed });
+  } catch (err) {
+    console.warn('battle scene failed, resolving instantly', err);
+  }
   const node = findNode(data, nodeId);
   if (!node) return { won: false, events: [] };
   const result = runBattle(
