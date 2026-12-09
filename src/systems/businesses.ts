@@ -41,12 +41,22 @@ export function isOpen(state: GameState, businessId: string, now: number): boole
   return (h.raidClosedUntil[businessId] ?? 0) <= now;
 }
 
-/** Income of one business right now (0 if closed). */
+/** Product of the story income modifiers that apply to a business now (1 when none). */
+export function storyIncomeMultiplier(state: GameState, businessId: string, data: GameData): number {
+  const mods = data.storyEffects?.incomeModifiers ?? [];
+  if (mods.length === 0) return 1;
+  const era = currentEraNumber(state, data);
+  let m = 1;
+  for (const x of mods) if (x.businessId === businessId && era <= x.untilEra && state.flags[x.flag]) m *= x.mult;
+  return m;
+}
+
+/** Income of one business right now (0 if closed), including story income modifiers. */
 export function incomeOf(state: GameState, businessId: string, now: number, data: GameData): number {
   const def = findBusiness(data, businessId);
   const bs = state.businesses[businessId];
   if (!def || !bs || !isOpen(state, businessId, now)) return 0;
-  return businessIncome(def, bs.level, managerBonus(state, businessId, data), data);
+  return businessIncome(def, bs.level, managerBonus(state, businessId, data), data) * storyIncomeMultiplier(state, businessId, data);
 }
 
 export function upgradeCost(state: GameState, businessId: string, data: GameData): number | null {
