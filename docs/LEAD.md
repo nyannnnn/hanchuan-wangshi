@@ -102,3 +102,9 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - S14: tap-to-hustle with combo/rush, street walkers, daily brawls, night market, locked-plot hint; save v4 migration; 233 tests pass.
 - S15: hero scale/front placement, auras, anticipation/afterimage/smears, stronger 绝技 and KO presentation (render-only; sim unchanged).
 - Precache 8.15 MB. Follow-ups queued: battle HUD shows the same portrait for every ally (use role/recruit portraits, S17); unit name labels overlap in crowded fights (S19); S14/S15 still use code-drawn FX + old SFX where the CC0 packs would be better (follow-up commits).
+
+## Review 10 — S16 gacha merged
+- 好烟 currency, 递烟招人 gacha with pity, daily goals, achievements, credits screen, game-icons.net icon pipeline (48 icons, CC BY 3.0 credited).
+- S14 and S16 both claimed save v4; main had already shipped S14's v4, so S16's fields moved to a v4→v5 migration (SAVE_VERSION 5).
+- Applied S16's battle wiring: lifesteal and first-strike passives in sim.ts, gachaUnitMods in squads.ts (tint stays view-only for S17).
+- Balance test timeout raised to 90 s (heavier sim). 264 tests, precache 8.3 MB.

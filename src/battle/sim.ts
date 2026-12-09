@@ -28,6 +28,12 @@ export interface BattleUnit {
   boss?: boolean;
   /** Overrides the role's 绝技 (story 兄弟 have their own). */
   ultimateId?: string;
+  /** Gacha passive: heals this share of damage dealt. */
+  lifesteal?: number;
+  /** Gacha passive: starting gauge (0..1), so the unit acts sooner. */
+  firstStrikeGauge?: number;
+  /** View-only sprite tint for gacha recruits (0xffffff = none). */
+  tint?: number;
 }
 
 export type BattleEvent =
@@ -37,6 +43,8 @@ export type BattleEvent =
   | {
       t: number; kind: 'hit'; actor: string; target: string; skillId?: string; damage: number; crit: boolean;
       blocked: boolean; absorbed: number; hp: number; actorEnergy: number; targetEnergy: number;
+      /** Attacker's hp after lifesteal, when it healed. */
+      actorHp?: number;
     }
   | { t: number; kind: 'effect'; actor: string; effect: string; targets: string[]; duration: number; value: number }
   | { t: number; kind: 'skipped'; unit: string }
@@ -109,7 +117,7 @@ export class Battle {
     ].map((def) => {
       const maxHp = data.battle.hp.perVitality * def.stats.vitality + data.battle.hp.perLevel * def.level;
       return {
-        def, hp: maxHp, maxHp, attack: def.stats.attack, agility: def.stats.agility, gauge: 0, energy: 0,
+        def, hp: maxHp, maxHp, attack: def.stats.attack, agility: def.stats.agility, gauge: def.firstStrikeGauge ?? 0, energy: 0,
         cooldown: 0, alive: true, phase2: false, shield: 0, shieldUntil: 0, tauntUntil: 0, stunUntil: 0, slowUntil: 0,
         slowValue: 0, skipNext: false, atkBuffUntil: 0, atkBuffValue: 0, critBuffUntil: 0, critBuffValue: 0, ready: false,
       };
@@ -334,11 +342,16 @@ export class Battle {
       damage -= absorbed;
     }
     target.hp = Math.max(0, target.hp - damage);
+    let actorHp: number | undefined;
+    if (actor.def.lifesteal && damage > 0 && actor.alive) {
+      actor.hp = Math.min(actor.maxHp, actor.hp + Math.round(damage * actor.def.lifesteal));
+      actorHp = actor.hp;
+    }
     this.gainEnergy(actor, b.energyGain.dealt);
     this.gainEnergy(target, b.energyGain.received);
     this.emit({
       t: this.time, kind: 'hit', actor: actor.def.id, target: target.def.id, skillId, damage, crit, blocked, absorbed,
-      hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy,
+      hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy, ...(actorHp !== undefined ? { actorHp } : {}),
     });
     if (target.hp <= 0) {
       target.alive = false;

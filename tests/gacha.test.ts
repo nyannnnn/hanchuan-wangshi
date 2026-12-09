@@ -280,7 +280,7 @@ describe('duplicates and recruits as brothers', () => {
         id: 'v', kind: 'gacha' as const, role: 'daShou', baseStats: { attack: 20, vitality: 20, agility: 10, wisdom: 5 }, breakthroughs: [], level: 5, loyalty: 50,
         assignment: { kind: 'squad' as const }, gear: {}, gacha: { recruitId: 'guandonghu', rarity: 'legend', stars: 1 },
       };
-      const allies = buildAllies([b], D).map((u) => (variant ? { ...u, ...{ ultimateId: S.gachaUnitMods(b, D).ultimateId } } : u));
+      const allies = buildAllies([b], D).map((u) => (variant ? { ...u, ultimateId: S.gachaUnitMods(b, D).ultimateId } : { ...u, ultimateId: undefined }));
       return runBattle({ seed: 4, allies, enemies: buildEnemySquad(node, D), autoUltimate: true }, D);
     };
     const dmg = (r: ReturnType<typeof mkAlly>) => Math.max(0, ...r.events.filter((e) => e.kind === 'hit' && e.actor === 'v' && /banzhuan/.test(e.skillId ?? '')).map((e) => (e.kind === 'hit' ? e.damage : 0)));

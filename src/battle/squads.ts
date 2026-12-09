@@ -3,6 +3,7 @@ import type { BrotherState, Stats, TurfNodeDef } from '../types';
 import type { GameData } from '../systems/data';
 import { brotherStats, unitPower } from '../systems/brothers';
 import { enemyPowerAt } from '../systems/turf';
+import { gachaUnitMods } from '../systems/gacha';
 import type { BattleUnit, Row } from './sim';
 
 /** Front roles take the 3 front slots, back roles the back slots (2 for allies, 3 for up to 6 enemies), the rest fill what is free. */
@@ -26,7 +27,7 @@ export function placeRows<T extends { role: string }>(units: T[], data: GameData
 }
 
 export function unitFromBrother(b: BrotherState, data: GameData): Omit<BattleUnit, 'row' | 'slot'> {
-  return { id: b.id, name: b.id, side: 'ally', role: b.role, level: b.level, stats: brotherStats(b, data) };
+  return { id: b.id, name: b.id, side: 'ally', role: b.role, level: b.level, stats: brotherStats(b, data), ...gachaUnitMods(b, data) };
 }
 
 /** Allies from the squad (at most squadMax), placed by preferred row. */
