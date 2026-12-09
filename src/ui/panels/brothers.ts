@@ -39,7 +39,7 @@ function loyaltyBar(ui: Ui, b: BrotherState): HTMLElement {
 
 function portrait(ui: Ui, b: BrotherState): HTMLElement {
   // placeholder card portrait: role-coloured box with the role's first character
-  const role = roleName(ui.game.data, b.role);
+  const role = roleName(ui.game.data, b.role, ui.game.state);
   const idx = ui.game.data.roles.roles.findIndex((r) => r.id === b.role);
   const el = h('div', `portrait role-${idx}`, h('span', 'portrait-glyph', role.slice(0, 1)));
   return el;
@@ -69,7 +69,7 @@ function renderRoster(ui: Ui): HTMLElement {
     const card = h('button', 'bcard paper tap',
       portrait(ui, b),
       h('div', 'bcard-name', brotherName(state, b, data)),
-      h('div', 'bcard-meta', `${roleName(data, b.role)} · ${t('hub.level', { n: b.level })}`),
+      h('div', 'bcard-meta', `${roleName(data, b.role, state)} · ${t('hub.level', { n: b.level })}`),
       h('div', 'bcard-loy', h('span', 'k', t('resource.loyalty')), loyaltyBar(ui, b)),
       h('div', `bcard-tag tag-${b.assignment.kind}`, assignmentText(ui, b)),
     );
@@ -160,7 +160,7 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
     h('div', 'paper block hero',
       portrait(ui, b),
       h('div', 'hero-info',
-        h('div', 'hero-line', `${roleName(data, b.role)} · ${t('hub.level', { n: b.level })}`),
+        h('div', 'hero-line', `${roleName(data, b.role, state)} · ${t('hub.level', { n: b.level })}`),
         h('div', 'hero-line', `${t('brothers.power')} ${Math.round(brotherPower(b, data))}`),
         h('div', 'hero-line sub', assignmentText(ui, b)))),
   );

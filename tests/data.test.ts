@@ -3,6 +3,7 @@ import resourcesJson from '../data/resources.json';
 import erasJson from '../data/eras.json';
 import businessesJson from '../data/businesses.json';
 import rolesJson from '../data/roles.json';
+import { roleTitle } from '../src/systems/roles';
 import skillsJson from '../data/skills.json';
 import gearJson from '../data/gear.json';
 import turfJson from '../data/turf.json';
@@ -63,7 +64,7 @@ describe('systems data', () => {
   });
 
   it('has 5 roles, each pointing at real skills', () => {
-    expect(roles.roles.map((r) => r.name)).toEqual(['顶门', '打手', '身手', '军师', '账房']);
+    expect(roles.roles.map((r) => r.name)).toEqual(['胖子', '打手', '快刀', '参谋', '会计']);
     const skillIds = new Set(ids(skills.skills));
     for (const r of roles.roles) {
       expect(skillIds.has(r.activeSkill)).toBe(true);
@@ -196,5 +197,14 @@ describe('systems data', () => {
         for (const fx of c.effects) expect(Math.abs(fx.amount), `${e.id} ${fx.kind}`).toBeLessThanOrEqual(limit[fx.kind]);
       }
     }
+  });
+});
+
+describe('role era titles', () => {
+  it('roles switch to company titles in era 3 and keep street names before', () => {
+    const fat = roles.roles.find((r) => r.id === 'dingMen')!;
+    expect(roleTitle(fat, 1)).toBe('胖子');
+    expect(roleTitle(fat, 2)).toBe('胖子');
+    expect(roleTitle(fat, 3)).toBe('保安部长');
   });
 });

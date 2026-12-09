@@ -8,8 +8,8 @@ Approved style-lock references (job IDs and notes in `docs/style-lock/README.md`
 | Era | Mood | Key light | Signature details |
 | --- | --- | --- | --- |
 | 1 街头 | Grimy, cold, poor | Sodium amber lamps, fire barrels | Snow slush, frozen laundry, closed factory gates, steam from grills |
-| 2 社团 | Neon nightlife, money starting to flow | Magenta/red neon, KTV signs | Wet streets reflecting signs, cigarette smoke, gold chains |
-| 3 商会 | Construction dust and power | Cold floodlights, warm hotel interiors | Cranes, rebar, suits, black sedans, rain |
+| 2 江湖 | Neon nightlife, money starting to flow | Magenta/red neon, KTV signs | Wet streets reflecting signs, cigarette smoke, gold chains |
+| 3 公司 | Construction dust and power | Cold floodlights, warm hotel interiors | Cranes, rebar, suits, black sedans, rain |
 
 ## 2. Pixel rules (non-negotiable)
 - Virtual resolution 360×640. Integer scaling only, nearest-neighbor, no sub-pixel movement (round positions).
@@ -36,7 +36,7 @@ S4 (`tools/pixelize.py`) tests units at both 48×64 and 32×48 on the style-lock
 - Proportions: realistic-ish, about 6 heads tall; no chibi.
 - Clothing is period-correct for northeast China 1998–2001: army-green padded coats, puffer jackets, knit beanies, ushanka hats, track pants with stripes, leather jackets, later cheap-then-expensive suits.
 - Faces readable at 96×96: strong brows and eyes, 1–2 px highlights.
-- Silhouettes must be distinguishable by role at a glance: 顶门 broad and heavy, 打手 compact and aggressive, 身手 lean with a forward lean, 军师 slight with glasses or a cigarette, 账房 neat with a bag or abacus.
+- Silhouettes must be distinguishable by role at a glance: 胖子 broad and heavy, 打手 compact and aggressive, 快刀 lean with a forward lean, 参谋 slight with glasses or a cigarette, 会计 neat with a bag or abacus.
 - Weapons: fists, steel pipes, wooden bats, bricks, the occasional knife. No guns in v1.
 
 ## 5. Animation
