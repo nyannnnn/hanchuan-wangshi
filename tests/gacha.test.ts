@@ -411,8 +411,8 @@ describe('save migration v4 -> v5 (S16 fields)', () => {
     void smokes; void gacha; void daily; void achievements;
     const v3 = { ...rest, version: 3, money: 777, stats: { totalMoneyEarned: 9, battlesWon: 4, recruited: 2 } };
     const out = migrate(v3);
-    expect(SAVE_VERSION).toBe(5);
-    expect(out.version).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
+    expect(out.version).toBe(6);
     expect(out.money).toBe(777);
     expect(out.smokes).toBe(0);
     expect(out.gacha).toEqual({ pulls: 0, pityLegend: 0, legends: 0, earned: {}, spent: 0 });

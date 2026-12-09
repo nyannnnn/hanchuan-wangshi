@@ -2,6 +2,7 @@
 // Flags: --seed N (default 1), --days N (default 30), --profile casual|active|both, --no-sweep, --trace (a row per session).
 import { defaultData } from '../src/systems';
 import { gachaLines } from './balance/gacha';
+import { gearLines } from './balance/gear';
 import { POLICY, PROFILES, TARGETS, runProfile, type MilestoneKey, type RunResult, type Target, type TraceRow } from './balance/sim';
 
 const arg = (name: string, def: string) => {
@@ -64,8 +65,10 @@ function report(r: RunResult): boolean {
   const biggestGap = early.reduce((m, t, i) => Math.max(m, t - (early[i - 1] ?? 0)), 0);
   console.log(`  first 10 play min: ${early.length} purchases, longest gap ${biggestGap.toFixed(0)} s`);
   console.log(`  longest wall: ${fmtDay(r.longestWall.seconds)} stuck before ${r.longestWall.beforeNode || '—'}`);
+  console.log(`  gear drops: ${r.gear.salvaged} extra items salvaged for ¥${fmtN(r.gear.salvageMoney)}; worn at end: ${r.finalState.squad.map((q) => q.split(' ')[3]).join(' ')}`);
   console.log(`  battles ${r.battles} (lost ${r.losses}), sweeps ${r.sweeps} (¥${fmtN(r.sweepMoney)} earned), nodes cleared ${r.nodesCleared}/30`);
   for (const line of gachaLines(defaultData, r.gacha)) console.log(line);
+  for (const line of gearLines(defaultData)) console.log(line);
   console.log(`  at end: ¥${fmtN(r.finalState.money)} in hand, ¥${fmtN(r.finalState.incomePerSec)}/s, squad power ${fmtN(r.finalState.squadPower)}, 名声 ${fmtN(r.finalState.fame)}`);
   return ok;
 }

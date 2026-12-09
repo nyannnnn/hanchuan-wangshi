@@ -5,6 +5,7 @@ export * from './audio';
 export * from './battle';
 export * from './content';
 export * from './fx';
+export * from './gear';
 export * from './hustle';
 export * from './gacha';
 export * from './state';

@@ -1,7 +1,7 @@
 import type { GameState, HustleState, Settings } from '../types';
 
 /** Current save schema version. Bump it and add a migration in save.ts when GameState changes. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.7,
@@ -43,6 +43,7 @@ export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0)
     daily: { dayKey: '', goals: [] },
     achievements: { claimed: [] },
     items: {},
+    gear: { bag: [], seq: 0, rolls: 0, lastDrops: [] },
     heatState: { crackdown: false, crackdownClosed: [], raidClosedUntil: {} },
     pendingDefense: [],
     events: { active: [], nextAtPlaySec: 0 },

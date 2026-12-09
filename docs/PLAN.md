@@ -393,6 +393,7 @@ Opus does the work that needs taste and holds the story; Sonnet builds the syste
 | 6 | S16 | Sonnet | 好烟 currency, 递烟招人 gacha (pity, 10-pull guarantee, 星级), daily goals + achievements, free-asset icon pipeline (`tools/fetch_icons.py`), credits | S7, S10 | Tests for rates, pity, 10-pull, duplicates, daily reset, achievements once-only, migration; screenshots of pull, results, goals, credits; casual boss days within ±15% (`docs/S16-balance-*.txt`) |
 | 7 | S11 | Sonnet | Polish pass: juice checklist on every screen, audio mix, performance on iPhone, final deploy | All | Testing checklist passes |
 | 7 | S14 | Sonnet | Hub active play, all tuned in `data/hustle.json` (pure logic `src/systems/hustle.ts`, save v4): tap a building to earn a few seconds of its income (diminishing returns via a tap bank, so tapping adds ≤ ~18% of idle income) with a combo meter that triggers a timed 2× rush; street walkers to tap for a tip, 名声 or a small heat change; up to 3 tap-fast street brawls per real day; a 60 s night market every ~4 h of play with boosted income. Upgrade sheet moves to the signboard under each building. Balance sim's active profile models 10 min/day of tapping | S7, S6 | Build + tests pass; each feature screenshotted at 390×844; caps and before/after boss days reported; casual sim unchanged |
+| 7 | S17 | Sonnet | Alive character view (full-screen: portrait over a district backdrop, idle battle sprite with tap/long-press 绝技 and FX, barks with CC0 emotes, swipe between brothers), portrait roster cards, per-brother palette variants and generated 外号 (save v6), gear drops replacing bought gear (tiers + 0–3 affixes + sets, bag with sort/filter/compare/equip/salvage; migration of tier gear), balance model for drops | S16, S15 | Build + tests pass (migration, drop rates, affix/set math, equip, palette determinism); 390×844 screenshots of the grid, character view (protagonist, recruit, gacha recruit), mid-swipe, bag and a drop; casual boss days within ±15% (`docs/S17-balance-*.txt`) |
 | 8 | — | Max | Play it | S11 | — |
 
 ### S16 design: 好烟 and 递烟招人
@@ -403,6 +404,13 @@ Opus does the work that needs taste and holds the story; Sonnet builds the syste
 - **Goals:** 3 daily goals from `data/goals.json`, new set at 04:00 local (unclaimed ones are lost); progress is a counter delta, so nothing else has to report events. Achievements: `data/achievements.json`, paid once.
 - **Balance:** `qualityScale` is a cliff: free level-1 recruits at 0.8+ skip the money wall (casual era 1/2/3 boss days 2.0/3.4/8.0 fall to 0.4/1.0/1.6). At 0.7 casual stays at 2.0/3.4/9.0 days (seed 1).
 - **Assets:** third-party icons come from game-icons.net (CC BY 3.0) via `tools/fetch_icons.py`; every one is listed in `data/credits.json` and shown in Settings > 制作与鸣谢.
+
+### S17 design: character view and gear drops
+
+- **Gear is dropped, not bought.** First clears drop 1 item (era boss: 2, the best at least 稀有); a won sweep drops one with 8 %. Tier weights by era are in `data/gear.json > drops`. An item = tier (普通/精良/稀有/珍藏, ×1/1.25/1.6/2 on its slot stat, ±6 % roll), a base (name, icon, optional set) and 0–3 affixes (武力/体魄/身法/智谋 %, 暴击, 吸血, 先手, 绝技充能) scaled by tier. Three named sets give bonuses at 2 and 3 pieces. Items live whole in `state.gear.bag` or on the 兄弟; a seeded drop RNG derived from the save keeps rolls reproducible. Salvaging pays ¥ and 好烟 by tier.
+- **Migration v5 → v6:** each bought `<slot>_t<tier>` becomes an affix-less item with the old multiplier; plain recruits get a deterministic 外号 (pool: `data/nicknames.json`).
+- **Character view** (`src/ui/charview.ts`, `charStage.ts`): portrait source per brother kind, a Pixi mini-stage reusing UnitView and the battle FxDirector, barks from `data/barks.json`, emotes from the CC0 PVFX pack (`tools/import_emotes.py`).
+- **Palette variants** (`data/palettes.json`, `src/battle/palette.ts`): hat/coat/trousers colour swaps by pixel band, snapped to Resurrect 64, picked per brother id; gacha recruits add their rarity tint.
 
 ### Handoff prompt
 

@@ -1,10 +1,516 @@
 {
-  "_note": "Systems > 兄弟 gear slots (武器, 衣服, 饰品) in 4 tiers, common to rare. statMultiplier is a starting value.",
-  "slots": ["weapon", "clothes", "accessory"],
-  "tiers": [
-    { "tier": 1, "name": "普通", "statMultiplier": 1 },
-    { "tier": 2, "name": "精良", "statMultiplier": 1.25 },
-    { "tier": 3, "name": "稀有", "statMultiplier": 1.6 },
-    { "tier": 4, "name": "珍藏", "statMultiplier": 2 }
-  ]
+ "_note": "S17: gear is dropped, not bought. Items have a tier (普通/精良/稀有/珍藏, statMultiplier on the slot stat), a base (name, icon, optional set), 0–3 affixes and an optional set. Affix values = uniform(min,max) × tier affixScale. Drop weights, salvage and set bonuses are starting values for the balance sim.",
+ "slots": [
+  "weapon",
+  "clothes",
+  "accessory"
+ ],
+ "tiers": [
+  {
+   "tier": 1,
+   "id": "common",
+   "name": "普通",
+   "statMultiplier": 1,
+   "color": "#9babb2",
+   "affixCount": [
+    0,
+    1
+   ],
+   "affixScale": 0.7,
+   "salvage": {
+    "money": 1,
+    "smokes": 0
+   }
+  },
+  {
+   "tier": 2,
+   "id": "fine",
+   "name": "精良",
+   "statMultiplier": 1.25,
+   "color": "#4fa4b8",
+   "affixCount": [
+    0,
+    2
+   ],
+   "affixScale": 1,
+   "salvage": {
+    "money": 2.5,
+    "smokes": 0
+   }
+  },
+  {
+   "tier": 3,
+   "id": "rare",
+   "name": "稀有",
+   "statMultiplier": 1.6,
+   "color": "#b57fe0",
+   "affixCount": [
+    1,
+    3
+   ],
+   "affixScale": 1.5,
+   "salvage": {
+    "money": 6,
+    "smokes": 1
+   }
+  },
+  {
+   "tier": 4,
+   "id": "treasure",
+   "name": "珍藏",
+   "statMultiplier": 2,
+   "color": "#f2b63d",
+   "affixCount": [
+    2,
+    3
+   ],
+   "affixScale": 2.2,
+   "salvage": {
+    "money": 15,
+    "smokes": 3
+   }
+  }
+ ],
+ "affixes": [
+  {
+   "id": "attackPct",
+   "name": "力道",
+   "kind": "attackPct",
+   "min": 3,
+   "max": 6,
+   "weight": 10,
+   "fmt": "武力 +{v}%"
+  },
+  {
+   "id": "vitalityPct",
+   "name": "硬朗",
+   "kind": "vitalityPct",
+   "min": 3,
+   "max": 6,
+   "weight": 10,
+   "fmt": "体魄 +{v}%"
+  },
+  {
+   "id": "agilityPct",
+   "name": "利索",
+   "kind": "agilityPct",
+   "min": 3,
+   "max": 6,
+   "weight": 8,
+   "fmt": "身法 +{v}%"
+  },
+  {
+   "id": "wisdomPct",
+   "name": "精明",
+   "kind": "wisdomPct",
+   "min": 3,
+   "max": 6,
+   "weight": 8,
+   "fmt": "智谋 +{v}%"
+  },
+  {
+   "id": "crit",
+   "name": "狠劲",
+   "kind": "crit",
+   "min": 2,
+   "max": 4,
+   "weight": 7,
+   "fmt": "暴击 +{v}%"
+  },
+  {
+   "id": "lifesteal",
+   "name": "吸血",
+   "kind": "lifesteal",
+   "min": 1.5,
+   "max": 3,
+   "weight": 5,
+   "fmt": "吸血 {v}%"
+  },
+  {
+   "id": "firstStrike",
+   "name": "先手",
+   "kind": "firstStrike",
+   "min": 6,
+   "max": 12,
+   "weight": 5,
+   "fmt": "先手 {v}%"
+  },
+  {
+   "id": "energyGain",
+   "name": "来气",
+   "kind": "energyGain",
+   "min": 5,
+   "max": 10,
+   "weight": 5,
+   "fmt": "绝技充能 +{v}%"
+  }
+ ],
+ "bases": [
+  {
+   "id": "pipe",
+   "slot": "weapon",
+   "name": "铁管",
+   "icon": "icon_gear_pipe",
+   "set": "laochang"
+  },
+  {
+   "id": "cleaver",
+   "slot": "weapon",
+   "name": "砍刀",
+   "icon": "icon_gear_cleaver",
+   "set": "yechang"
+  },
+  {
+   "id": "brick",
+   "slot": "weapon",
+   "name": "板砖",
+   "icon": "icon_gear_brick"
+  },
+  {
+   "id": "bat",
+   "slot": "weapon",
+   "name": "棒球棍",
+   "icon": "icon_gear_bat",
+   "set": "jiekou"
+  },
+  {
+   "id": "bottle",
+   "slot": "weapon",
+   "name": "啤酒瓶",
+   "icon": "icon_gear_bottle"
+  },
+  {
+   "id": "chain",
+   "slot": "weapon",
+   "name": "铁链",
+   "icon": "icon_gear_chain"
+  },
+  {
+   "id": "knife",
+   "slot": "weapon",
+   "name": "匕首",
+   "icon": "icon_gear_knife"
+  },
+  {
+   "id": "crowbar",
+   "slot": "weapon",
+   "name": "撬棍",
+   "icon": "icon_gear_crowbar"
+  },
+  {
+   "id": "knuckles",
+   "slot": "weapon",
+   "name": "指虎",
+   "icon": "icon_gear_knuckles"
+  },
+  {
+   "id": "wrench",
+   "slot": "weapon",
+   "name": "管钳",
+   "icon": "icon_gear_wrench"
+  },
+  {
+   "id": "hammer",
+   "slot": "weapon",
+   "name": "羊角锤",
+   "icon": "icon_gear_hammer"
+  },
+  {
+   "id": "club",
+   "slot": "weapon",
+   "name": "木棒",
+   "icon": "icon_gear_club"
+  },
+  {
+   "id": "baton",
+   "slot": "weapon",
+   "name": "橡胶棍",
+   "icon": "icon_gear_baton"
+  },
+  {
+   "id": "armycoat",
+   "slot": "clothes",
+   "name": "军大衣",
+   "icon": "icon_gear_armycoat",
+   "set": "laochang"
+  },
+  {
+   "id": "leatherjacket",
+   "slot": "clothes",
+   "name": "皮夹克",
+   "icon": "icon_gear_leatherjacket",
+   "set": "yechang"
+  },
+  {
+   "id": "tracksuit",
+   "slot": "clothes",
+   "name": "运动服",
+   "icon": "icon_gear_tracksuit",
+   "set": "jiekou"
+  },
+  {
+   "id": "puffer",
+   "slot": "clothes",
+   "name": "羽绒服",
+   "icon": "icon_gear_puffer"
+  },
+  {
+   "id": "trackpants",
+   "slot": "clothes",
+   "name": "运动裤",
+   "icon": "icon_gear_trackpants"
+  },
+  {
+   "id": "polo",
+   "slot": "clothes",
+   "name": "翻领T恤",
+   "icon": "icon_gear_polo"
+  },
+  {
+   "id": "tshirt",
+   "slot": "clothes",
+   "name": "背心T恤",
+   "icon": "icon_gear_tshirt"
+  },
+  {
+   "id": "vest",
+   "slot": "clothes",
+   "name": "马甲",
+   "icon": "icon_gear_vest"
+  },
+  {
+   "id": "boots",
+   "slot": "clothes",
+   "name": "棉靴",
+   "icon": "icon_gear_boots"
+  },
+  {
+   "id": "ushanka",
+   "slot": "accessory",
+   "name": "狗皮帽",
+   "icon": "icon_gear_ushanka",
+   "set": "laochang"
+  },
+  {
+   "id": "goldchain",
+   "slot": "accessory",
+   "name": "金链子",
+   "icon": "icon_gear_goldchain",
+   "set": "yechang"
+  },
+  {
+   "id": "sunglasses",
+   "slot": "accessory",
+   "name": "蛤蟆镜",
+   "icon": "icon_gear_sunglasses",
+   "set": "jiekou"
+  },
+  {
+   "id": "wallet",
+   "slot": "accessory",
+   "name": "钱夹",
+   "icon": "icon_gear_wallet"
+  },
+  {
+   "id": "watch",
+   "slot": "accessory",
+   "name": "电子表",
+   "icon": "icon_gear_watch"
+  },
+  {
+   "id": "ring",
+   "slot": "accessory",
+   "name": "金戒指",
+   "icon": "icon_gear_ring"
+  },
+  {
+   "id": "beeper",
+   "slot": "accessory",
+   "name": "BP机",
+   "icon": "icon_gear_beeper"
+  },
+  {
+   "id": "bigphone",
+   "slot": "accessory",
+   "name": "大哥大",
+   "icon": "icon_gear_bigphone"
+  },
+  {
+   "id": "lighter",
+   "slot": "accessory",
+   "name": "打火机",
+   "icon": "icon_gear_lighter"
+  },
+  {
+   "id": "abacus",
+   "slot": "accessory",
+   "name": "算盘",
+   "icon": "icon_gear_abacus"
+  },
+  {
+   "id": "gloves",
+   "slot": "accessory",
+   "name": "皮手套",
+   "icon": "icon_gear_gloves"
+  }
+ ],
+ "sets": [
+  {
+   "id": "laochang",
+   "name": "老厂三件",
+   "pieces": [
+    "pipe",
+    "armycoat",
+    "ushanka"
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "effects": [
+      {
+       "kind": "vitalityPct",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "pieces": 3,
+     "effects": [
+      {
+       "kind": "attackPct",
+       "value": 6
+      },
+      {
+       "kind": "lifesteal",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yechang",
+   "name": "夜场行头",
+   "pieces": [
+    "cleaver",
+    "leatherjacket",
+    "goldchain"
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "effects": [
+      {
+       "kind": "crit",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "pieces": 3,
+     "effects": [
+      {
+       "kind": "attackPct",
+       "value": 8
+      },
+      {
+       "kind": "energyGain",
+       "value": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jiekou",
+   "name": "街口派头",
+   "pieces": [
+    "bat",
+    "tracksuit",
+    "sunglasses"
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "effects": [
+      {
+       "kind": "agilityPct",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "pieces": 3,
+     "effects": [
+      {
+       "kind": "firstStrike",
+       "value": 15
+      },
+      {
+       "kind": "wisdomPct",
+       "value": 6
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "drops": {
+  "rollSpread": 0.06,
+  "eraTierWeights": [
+   [
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    60,
+    35,
+    5,
+    0
+   ],
+   [
+    40,
+    40,
+    17,
+    3
+   ]
+  ],
+  "firstClear": {
+   "node": 1,
+   "boss": 2
+  },
+  "bossMinTier": 2,
+  "sweepChance": 0.06,
+  "setBias": 0.35,
+  "affixSlots": {
+   "weapon": [
+    "attackPct",
+    "crit",
+    "lifesteal",
+    "energyGain",
+    "firstStrike",
+    "agilityPct"
+   ],
+   "clothes": [
+    "vitalityPct",
+    "lifesteal",
+    "firstStrike",
+    "energyGain",
+    "attackPct",
+    "wisdomPct"
+   ],
+   "accessory": [
+    "agilityPct",
+    "wisdomPct",
+    "crit",
+    "energyGain",
+    "firstStrike",
+    "vitalityPct",
+    "attackPct"
+   ]
+  }
+ },
+ "bagMax": 120
 }

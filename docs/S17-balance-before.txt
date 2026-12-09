@@ -1,0 +1,52 @@
+npm warn exec The following package was not found and will be installed: tsx@4.23.15
+
+=== CASUAL (4 sessions/day × 8 min, seed 1, 11 days simulated) ===
+Milestone               Simulated     Target        Result
+First turf node taken   6.0 min       ≤ 5 min       FAIL
+Era 1 boss beaten       2.00 d        ≤ 3 d         PASS
+Era 2 boss beaten       3.42 d        ≤ 8 d         PASS
+Era 3 boss beaten       9.00 d        ≤ 11 d        PASS
+Final milestone         10.00 d       12 d–14 d     FAIL
+Diagnostics:
+  era 1 boss: day 2.00, ¥406.5/s, squad power 717.9 vs boss 609.0 (1.18×)
+  era 2 boss: day 3.42, ¥1897.7/s, squad power 1050.9 vs boss 992.1 (1.06×)
+  era 3 boss: day 9.00, ¥4462.8/s, squad power 1953.9 vs boss 1095.9 (1.78×)
+  time per node (h): 0.1 0.0 0.0 3.9 0.0 0.0 0.0 0.0 34.0 10.0 0.0 0.0 0.0 4.0 0.0 10.0 0.0 0.0 10.1 9.9 0.0 0.0 0.0 4.0 0.0 14.0 0.0 0.0 6.0 110.0
+  first 10 play min: 21 purchases, longest gap 360 s
+  longest wall: 4.58 d stuck before kaifaqu_venue2
+  battles 184 (lost 150), sweeps 160 (¥122.4 earned), nodes cleared 30/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 851 (turf 306, daily 148, achievement 341, refund 56), spent 800; 80 pulls, 20 daily goals + 18 achievements claimed
+  pulled 普通 43 (exp 55.1), 精良 23 (exp 17.3), 稀有 12 (exp 5.5), 传说 2 (exp 2.1)
+  roster: 14/16 recruits (model 13.9), avg 4.1★, 0 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  at end: ¥4207.2万 in hand, ¥4720.6/s, squad power 1911.1, 名声 1.9万
+
+=== ACTIVE (32 sessions/day × 20 min, seed 1, 6 days simulated, hub hustle 10 min/day) ===
+Milestone               Simulated     Target        Result
+First turf node taken   1.8 min       ≥ 3 min       FAIL
+Era 1 boss beaten       0.21 d        ≥ 1 d         FAIL
+Era 2 boss beaten       1.06 d        ≥ 3 d         FAIL
+Era 3 boss beaten       2.13 d        ≥ 4 d         FAIL
+Final milestone         5.63 d        ≥ 5 d         PASS
+Diagnostics:
+  era 1 boss: day 0.21, ¥91.4/s, squad power 617.5 vs boss 609.0 (1.01×)
+  era 2 boss: day 1.06, ¥396.6/s, squad power 1014.3 vs boss 992.1 (1.02×)
+  era 3 boss: day 2.13, ¥1458.9/s, squad power 1240.0 vs boss 1095.9 (1.13×)
+  time per node (h): 0.0 0.0 0.0 0.1 0.0 0.0 0.0 0.0 0.8 4.0 2.5 0.0 0.0 0.5 0.0 0.5 1.5 0.0 0.0 15.5 0.0 0.5 0.5 0.0 0.0 0.0 0.0 0.0 0.0 24.5
+  first 10 play min: 18 purchases, longest gap 175 s
+  longest wall: 1.02 d stuck before kaifaqu_venue2
+  battles 121 (lost 45), sweeps 3765 (¥3977.2 earned), nodes cleared 30/30
+  gacha model: rates 普通 68.9% / 精良 21.6% / 稀有 6.9% / 传说 2.6%, one 传说 per 39 pulls, 100 好烟 per 10-pull
+  好烟 earned 798 (turf 306, daily 116, achievement 341, refund 35), spent 700; 70 pulls, 16 daily goals + 18 achievements claimed
+  pulled 普通 35 (exp 48.2), 精良 22 (exp 15.2), 稀有 11 (exp 4.8), 传说 2 (exp 1.8)
+  roster: 14/16 recruits (model 13.5), avg 4.1★, 1 in the final squad
+  value: a pull is worth 1.09× the stats of an average hired 小弟 (before 星级 +12%/★ and passives)
+  at end: ¥601.3万 in hand, ¥4101.1/s, squad power 1240.0, 名声 1.8万
+
+Some pacing targets are not met (H6 tunes data/). (13.8 s)
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

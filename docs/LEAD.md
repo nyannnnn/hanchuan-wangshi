@@ -108,3 +108,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - S14 and S16 both claimed save v4; main had already shipped S14's v4, so S16's fields moved to a v4→v5 migration (SAVE_VERSION 5).
 - Applied S16's battle wiring: lifesteal and first-strike passives in sim.ts, gachaUnitMods in squads.ts (tint stays view-only for S17).
 - Balance test timeout raised to 90 s (heavier sim). 264 tests, precache 8.3 MB.
+
+## Review 11 — S17 character view + gear drops merged
+- Full-screen character view (portrait, sprite stage with tap/long-press skill preview, barks, swipe), portrait roster cards, recruit 外号 + palette variants, affix gear drops with sets and a bag; save v6. 289 tests, precache 8.6 MB.
+- S14b/S15b follow-ups never started: those sessions wait for user authorisation and won't act on lead messages. Their items move into new sessions' initial prompts (S15b → S18, S14b → S19).

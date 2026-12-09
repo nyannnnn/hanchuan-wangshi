@@ -6,6 +6,7 @@ import {
 } from '../../systems';
 import { formatCnNumber, formatMoney } from '../../systems/format';
 import type { BattleReport } from '../../types';
+import { dropsStrip } from '../gearui';
 import { launchBattle } from '../battleLauncher';
 import type { Ui } from '../context';
 import { btn, h, toast } from '../dom';
@@ -95,6 +96,7 @@ export function showBattleResult(ui: Ui, r: BattleReport, opts: { defense?: bool
         h('div', 'kv', h('span', 'k', t('resource.reputation')), h('span', 'v good', `+${formatCnNumber(Math.round(r.fame))}`)),
       ]
     : [h('div', 'note', t('turf.none'))];
+  if (r.won && r.drops?.length) gains.push(dropsStrip(game.data, r.drops));
   let close = () => {};
   const body = h('div', 'modal-body',
     h('h2', `modal-title ${r.won ? 'win' : 'lose'}`, title),

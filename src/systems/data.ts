@@ -8,6 +8,9 @@ import events from '../../data/events.json';
 import achievements from '../../data/achievements.json';
 import gacha from '../../data/gacha.json';
 import gear from '../../data/gear.json';
+import barks from '../../data/barks.json';
+import nicknames from '../../data/nicknames.json';
+import palettes from '../../data/palettes.json';
 import goals from '../../data/goals.json';
 import heat from '../../data/heat.json';
 import hustle from '../../data/hustle.json';
@@ -24,12 +27,14 @@ import storySkills from '../../data/story/skills.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
-  AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GachaFile, GearFile, GoalsFile, HeatFile, HustleFile, LoyaltyFile,
+  AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, BarksFile, GachaFile, GearFile, NicknamesFile, PalettesFile, GoalsFile, HeatFile, HustleFile, LoyaltyFile,
   PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SystemsFile, TurfFile,
 } from '../types';
 
 export interface GameData {
   achievements: AchievementsFile;
+  /** Generic per-role barks for the character view (data/barks.json). */
+  barks: BarksFile;
   battle: BattleFile;
   businesses: BusinessesFile;
   economy: EconomyFile;
@@ -43,6 +48,10 @@ export interface GameData {
   /** Hub active play: tap, walkers, brawls, night market (data/hustle.json). */
   hustle: HustleFile;
   loyalty: LoyaltyFile;
+  /** Generic 外号 for plain recruits (data/nicknames.json). */
+  nicknames: NicknamesFile;
+  /** Hair/coat colour variants of the unit sheets (data/palettes.json). */
+  palettes: PalettesFile;
   patronsMeta: PatronsFile;
   /** Patron entries (data/story/patrons.json). */
   patrons: PatronDef[];
@@ -60,8 +69,8 @@ export interface GameData {
 }
 
 export const defaultData: GameData = {
-  achievements: achievements as AchievementsFile, battle, businesses, economy, enemies, eras, events: events as EventsFile,
-  gacha: gacha as GachaFile, gear, goals: goals as GoalsFile, heat, hustle: hustle as unknown as HustleFile, loyalty, patronsMeta,
+  achievements: achievements as AchievementsFile, barks: barks as BarksFile, battle, businesses, economy, enemies, eras, events: events as EventsFile,
+  gacha: gacha as GachaFile, gear: gear as unknown as GearFile, goals: goals as GoalsFile, heat, hustle: hustle as unknown as HustleFile, loyalty, nicknames, palettes: palettes as PalettesFile, patronsMeta,
   patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
   skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },

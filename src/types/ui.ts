@@ -1,5 +1,7 @@
 // Types for the HTML/CSS UI shell and the Pixi hub/map scenes (task S7).
 
+import type { GearItem } from './gear';
+
 export type TabId = 'hub' | 'brothers' | 'turf' | 'jianghu' | 'settings';
 
 export const TAB_ORDER: TabId[] = ['hub', 'brothers', 'turf', 'jianghu', 'settings'];
@@ -18,6 +20,8 @@ export interface BattleReport {
   /** Money and 名声 gained by the fight (can be 0). */
   money: number;
   fame: number;
+  /** Gear dropped by this win (S17). */
+  drops?: GearItem[];
 }
 
 /** Optional hooks other tasks plug in (story runner, audio). All are safe to leave unset. */

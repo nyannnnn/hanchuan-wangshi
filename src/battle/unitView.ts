@@ -3,6 +3,7 @@ import { ColorMatrixFilter, Container, Sprite, Text, Texture } from 'pixi.js';
 import type { BattleUnitView } from './sim';
 import { silhouettes, type Sheet } from './assets';
 import { ringFrames } from './fx/textures';
+import { variantSheet } from './palette';
 import { quantScale } from './squash';
 
 export interface UnitOpts {
@@ -112,7 +113,8 @@ export class UnitView {
     this.side = v.side;
     this.role = v.role;
     this.boss = v.boss;
-    this.sheet = sheet;
+    this.sheet = v.palette ? variantSheet(sheet, v.palette) : sheet; // S17: per-brother colour variant
+    sheet = this.sheet;
     this.scale = opts.scale ?? 1;
     this.heightPx = Math.round(sheet.height * this.scale);
     this.dirSign = v.side === 'enemy' ? -1 : 1;
@@ -160,7 +162,7 @@ export class UnitView {
     this.sprite = new Sprite(sheet.frames[0]);
     this.sprite.anchor.set(0.5, 1);
     // real art carries its own colours; only placeholder sheets get the role tint
-    this.baseTint = sheet.anims ? 0xffffff : this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
+    this.baseTint = sheet.anims ? v.tint ?? 0xffffff : this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
     this.sprite.tint = this.baseTint;
     this.body.addChild(this.sprite);
     this.body.scale.set(this.dirSign * this.scale, this.scale); // sheets face right; enemies are mirrored

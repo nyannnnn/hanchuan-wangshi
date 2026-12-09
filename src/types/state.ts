@@ -2,6 +2,7 @@
 import type { HustleState } from './hustle';
 import type { StoryState } from './story';
 import type { DailyState, GachaBrotherInfo, GachaState } from './gacha';
+import type { GearItem, GearState } from './gear';
 
 // ---------------------------------------------------------------------------
 // Save state (task S2). Systems (S3+) read and write this object; add fields via a save migration.
@@ -40,8 +41,10 @@ export interface BrotherState {
   /** 义气, 0-100. */
   loyalty: number;
   assignment: BrotherAssignment;
-  /** Equipped gear item ids by slot. */
-  gear: { weapon?: string; clothes?: string; accessory?: string };
+  /** Worn gear by slot (S17: items are stored whole). */
+  gear: { weapon?: GearItem; clothes?: GearItem; accessory?: GearItem };
+  /** 外号 of a plain recruit (S17). Story 兄弟 and gacha recruits have their own names. */
+  nick?: string;
 }
 
 export interface BusinessState {
@@ -120,8 +123,10 @@ export interface GameState {
   daily: DailyState;
   /** Achievement ids already claimed. */
   achievements: { claimed: string[] };
-  /** Inventory: gear items "<slot>_t<tier>" and breakthrough items "breakthrough_<level>" -> count. */
+  /** Inventory of stackable items: breakthrough items "breakthrough_<level>" -> count. */
   items: Record<string, number>;
+  /** Dropped gear: the bag and the drop RNG counter (S17). */
+  gear: GearState;
   heatState: HeatState;
   /** Owned nodes whose counterattack is waiting for a defense battle. */
   pendingDefense: string[];

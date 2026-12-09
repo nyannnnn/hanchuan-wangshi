@@ -5,6 +5,8 @@ import { OK, fail, type GameData, type Result } from './data';
 import { brotherLevelUpCost, spend } from './economy';
 import { currentEra, currentEraNumber, rankIndex, reputationRank } from './era';
 import { gachaStatEffects } from './gacha';
+import { gearTotals } from './gearItems';
+import { pickNickname } from './nicknames';
 import { discounted } from './patrons';
 
 const STAT_KEYS: (keyof Stats)[] = ['attack', 'vitality', 'agility', 'wisdom'];
@@ -31,26 +33,16 @@ export function loyaltyOutput(b: BrotherState, data: GameData): number {
   return b.loyalty < data.loyalty.lowThreshold ? data.loyalty.lowOutputMultiplier : 1;
 }
 
-/** Gear tier of an item id "<slot>_t<tier>", or 0. */
-export function gearTier(itemId: string | undefined): number {
-  const m = itemId ? /_t(\d+)/.exec(itemId) : null;
-  return m ? Number(m[1]) : 0;
-}
-
-/** Current stats: base × level growth × gear (per slot stat) × loyalty bonus. */
+/** Current stats: base × level growth × gear (slot multiplier and affix/set %) × loyalty bonus. */
 export function brotherStats(b: BrotherState, data: GameData): Stats {
   const growth = 1 + data.systems.stats.growthPerLevel * (b.level - 1);
   const loy = loyaltyStatMultiplier(b, data);
   const out: Stats = { ...b.baseStats };
   const gc = b.kind === 'gacha' ? gachaStatEffects(b, data) : null; // 星级 and passive (S16)
+  const gear = gearTotals(b, data); // S17: dropped items
+  const flatAgility = (gc ? gc.flatAgility : 0) + gear.crit / 100 / data.battle.crit.perAgility;
   for (const k of STAT_KEYS) {
-    let gear = 1;
-    for (const [slot, stats] of Object.entries(data.systems.stats.gearSlotStats)) {
-      if (!stats.includes(k)) continue;
-      const tier = data.gear.tiers.find((t) => t.tier === gearTier(b.gear[slot as keyof BrotherState['gear']]));
-      if (tier) gear *= tier.statMultiplier;
-    }
-    out[k] = b.baseStats[k] * growth * gear * loy * (gc ? gc.mult[k] : 1) + (gc && k === 'agility' ? gc.flatAgility : 0);
+    out[k] = b.baseStats[k] * growth * gear.slotMult[k] * (1 + gear.pct[k] / 100) * loy * (gc ? gc.mult[k] : 1) + (k === 'agility' ? flatAgility : 0);
   }
   return out;
 }
@@ -162,43 +154,6 @@ export function assign(state: GameState, id: string, to: BrotherState['assignmen
   return OK;
 }
 
-// --- gear -------------------------------------------------------------------
-
-export function gearItemId(slot: string, tier: number): string {
-  return `${slot}_t${tier}`;
-}
-
-export function gearPrice(tier: number, data: GameData): number {
-  return data.systems.gear.baseCost * data.systems.gear.tierGrowth ** (tier - 1);
-}
-
-/** Buys one gear item into the inventory. Tier is limited by the era; price scales with the era multiplier. */
-export function buyGear(state: GameState, slot: string, tier: number, data: GameData): Result {
-  if (!data.gear.slots.includes(slot)) return fail('unknown slot');
-  if (!data.gear.tiers.some((t) => t.tier === tier)) return fail('unknown tier');
-  if (tier > currentEra(state, data).maxGearTier) return fail('tier not unlocked');
-  const cost = discounted(state, gearPrice(tier, data) * currentEra(state, data).costMultiplier, data);
-  if (!spend(state, cost)) return fail('not enough money');
-  const id = gearItemId(slot, tier);
-  state.items[id] = (state.items[id] ?? 0) + 1;
-  return OK;
-}
-
-/** Equips an inventory item; the previous item returns to the inventory. */
-export function equipGear(state: GameState, brotherId: string, itemId: string, data: GameData): Result {
-  const b = findBrother(state, brotherId);
-  if (!b) return fail('no such 兄弟');
-  const slot = data.gear.slots.find((s) => itemId.startsWith(`${s}_t`));
-  if (!slot || !gearTier(itemId)) return fail('not a gear item');
-  if ((state.items[itemId] ?? 0) < 1) return fail('not in inventory');
-  const key = slot as keyof BrotherState['gear'];
-  const prev = b.gear[key];
-  state.items[itemId] -= 1;
-  if (prev) state.items[prev] = (state.items[prev] ?? 0) + 1;
-  b.gear[key] = itemId;
-  return OK;
-}
-
 // --- recruiting -------------------------------------------------------------
 
 export function recruitCost(state: GameState, data: GameData): number {
@@ -231,7 +186,7 @@ export function recruit(state: GameState, role: string, rng: Rng, data: GameData
   const id = `xd_${state.stats.recruited}`;
   state.brothers.push({
     id, kind: 'recruit', role, baseStats, breakthroughs: [], level: 1, loyalty: data.loyalty.startValue,
-    assignment: { kind: 'idle' }, gear: {},
+    assignment: { kind: 'idle' }, gear: {}, nick: pickNickname(state, rng, data),
   });
   return { ok: true, id };
 }

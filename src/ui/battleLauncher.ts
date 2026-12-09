@@ -38,6 +38,7 @@ async function playBattle(host: HTMLElement, game: Game, nodeId: string, seed: n
 export async function launchBattle(host: HTMLElement, game: Game, req: BattleRequest): Promise<BattleReport> {
   const { state, data } = game;
   const before = { money: state.money, fame: state.fame };
+  state.gear.lastDrops = []; // S17: whatever this battle drops
   let won: boolean;
   if (req.mode === 'sweep') {
     const r = sweepNode(state, req.nodeId, data);
@@ -58,6 +59,7 @@ export async function launchBattle(host: HTMLElement, game: Game, req: BattleReq
     won,
     money: Math.max(0, state.money - before.money),
     fame: Math.max(0, state.fame - before.fame),
+    drops: won ? [...state.gear.lastDrops] : [],
   };
 }
 
