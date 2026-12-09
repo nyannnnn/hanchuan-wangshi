@@ -1,0 +1,45 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "movement/air-dash-burst",
+  "revision": "sha256:d8561c4bdd594890d59ac57453f89b71cf8b8b9a40f1bbe4e6a7ac2d0837b652",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "lit",
+  "seed": 2026120107,
+  "options": {
+    "palette": [
+      "#10452b",
+      "#228c4e",
+      "#5cd67a",
+      "#c4f7cf",
+      "#ffffff"
+    ],
+    "seed": 3764199097
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#10452b",
+        "#228c4e",
+        "#5cd67a",
+        "#c4f7cf",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

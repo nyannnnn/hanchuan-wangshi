@@ -1,0 +1,46 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "ui/loot-beam",
+  "revision": "sha256:b43b5bfcc8bdfbb92d6bcdc1c852869d576bf67fd2077cf2d352848dd789b930",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "lit",
+  "seed": 2026120101,
+  "options": {
+    "palette": [
+      "#260e4d",
+      "#551f9e",
+      "#943be6",
+      "#c678ff",
+      "#e6baff",
+      "#f4e0ff"
+    ],
+    "seed": 1343147474
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#260e4d",
+        "#551f9e",
+        "#943be6",
+        "#c678ff",
+        "#e6baff",
+        "#f4e0ff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-packed",
+    "sprite_sheet": {
+      "layout": "packed",
+      "trim": "per_frame",
+      "padding": 1,
+      "extrude": 1,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}
