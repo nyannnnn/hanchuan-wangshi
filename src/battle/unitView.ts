@@ -1,0 +1,229 @@
+// One fighter on screen: sprite, shadow, HP/energy bars, role badge, name, status pips. Render-only.
+import { ColorMatrixFilter, Container, Sprite, Text, Texture } from 'pixi.js';
+import type { BattleUnitView } from './sim';
+import type { Sheet } from './assets';
+
+export const BAR_W = 32;
+const BAR_H = 4;
+
+const ROLE_COLOR: Record<string, number> = {
+  dingMen: 0x6a7fb5, daShou: 0xc0603a, shenShou: 0x4aa86a, junShi: 0x8d62b8, zhangFang: 0xc8a43a,
+};
+export const STATUS_COLOR: Record<string, number> = {
+  stun: 0xffe14a, slow: 0x6aa0ff, shield: 0x66e0e0, taunt: 0xff6a5a, buff: 0xffc43a, block: 0x66e0e0,
+};
+
+let whiteFilter: ColorMatrixFilter | null = null;
+/** Turns every opaque pixel white; applied for two frames on a hit. */
+function flashFilter(): ColorMatrixFilter {
+  if (!whiteFilter) {
+    whiteFilter = new ColorMatrixFilter();
+    whiteFilter.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0];
+  }
+  return whiteFilter;
+}
+
+function rect(color: number, w: number, h: number): Sprite {
+  const s = new Sprite(Texture.WHITE);
+  s.tint = color;
+  s.width = w;
+  s.height = h;
+  return s;
+}
+
+function label(text: string, size: number, fill: number): Text {
+  const t = new Text({
+    text,
+    style: { fontFamily: '"PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif', fontSize: size, fontWeight: 'bold', fill, stroke: { color: 0x10101c, width: 3 } },
+    resolution: 1,
+  });
+  t.anchor.set(0.5);
+  return t;
+}
+
+export class UnitView {
+  readonly id: string;
+  readonly side: 'ally' | 'enemy';
+  readonly role: string;
+  readonly boss: boolean;
+  readonly ranged: boolean;
+  readonly root = new Container();
+  readonly maxHp: number;
+  readonly sheet: Sheet;
+  private readonly body = new Container();
+  private readonly sprite: Sprite;
+  private readonly hpFill: Sprite;
+  private readonly hpTrail: Sprite;
+  private readonly enBar: Sprite | null = null;
+  private readonly bars = new Container();
+  private readonly pips: Sprite[] = [];
+  private readonly baseTint: number;
+  private flashFrames = 0;
+  private phase = Math.random() * 4;
+  private poseFrame = 0;
+  /** home position (formation slot) and animated offsets */
+  hx = 0; hy = 0; ox = 0; oy = 0; kx = 0;
+  /** extra vertical offset for hops and falls */
+  hop = 0;
+  zBoost = 0;
+  /** sprite opacity (KO blink and fade) */
+  fade = 1;
+  /** game time at which a hit/attack pose ends (0 = none) */
+  poseUntil = 0;
+  hp: number;
+  trailHp: number;
+  energy = 0;
+  ready = false;
+  alive = true;
+  /** status name -> game time at which it ends */
+  readonly status = new Map<string, number>();
+
+  constructor(v: BattleUnitView, sheet: Sheet, roleName: string, x: number, y: number) {
+    this.id = v.id;
+    this.side = v.side;
+    this.role = v.role;
+    this.boss = v.boss;
+    this.sheet = sheet;
+    this.ranged = v.role === 'junShi' || v.role === 'zhangFang';
+    this.maxHp = v.maxHp;
+    this.hp = this.trailHp = v.maxHp;
+    this.hx = x;
+    this.hy = y;
+
+    const shadowW = v.boss ? 46 : 36;
+    const shadow = new Container();
+    const sh1 = rect(0x05050c, shadowW - 8, 2);
+    sh1.position.set(-(shadowW - 8) / 2, -5);
+    const sh2 = rect(0x05050c, shadowW - 8, 2);
+    sh2.position.set(-(shadowW - 8) / 2, 1);
+    const sh0 = rect(0x05050c, shadowW, 4);
+    sh0.position.set(-shadowW / 2, -2);
+    shadow.addChild(sh0, sh1, sh2);
+    shadow.alpha = 0.45;
+    this.root.addChild(shadow);
+
+    this.sprite = new Sprite(sheet.frames[0]);
+    this.sprite.anchor.set(0.5, 1);
+    this.baseTint = this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
+    this.sprite.tint = this.baseTint;
+    this.body.addChild(this.sprite);
+    if (this.side === 'enemy') this.body.scale.x = -1; // sheets face right; enemies are mirrored
+    this.root.addChild(this.body);
+
+    // bars sit above the head, never mirrored
+    const top = -sheet.height - 11;
+    this.bars.position.set(0, top);
+    const bg = rect(0x0b0a14, BAR_W + 2, BAR_H + 2);
+    bg.position.set(-BAR_W / 2 - 1, -1);
+    this.hpTrail = rect(0xffe9a0, BAR_W, BAR_H);
+    this.hpTrail.position.set(-BAR_W / 2, 0);
+    this.hpFill = rect(0x6ebe50, BAR_W, BAR_H);
+    this.hpFill.position.set(-BAR_W / 2, 0);
+    this.bars.addChild(bg, this.hpTrail, this.hpFill);
+    if (this.side === 'ally') {
+      const ebg = rect(0x0b0a14, BAR_W + 2, 3);
+      ebg.position.set(-BAR_W / 2 - 1, BAR_H + 1);
+      this.enBar = rect(0x58b8ff, 0, 2);
+      this.enBar.position.set(-BAR_W / 2, BAR_H + 1.5);
+      this.bars.addChild(ebg, this.enBar);
+    }
+    const badge = rect(ROLE_COLOR[v.role] ?? 0x888888, 12, 12);
+    badge.position.set(-BAR_W / 2 - 15, -4);
+    const bt = label(roleName.slice(0, 1), 9, 0xffffff);
+    bt.position.set(-BAR_W / 2 - 9, 2);
+    this.bars.addChild(badge, bt);
+    if (this.side === 'enemy') {
+      const nm = label(v.name, 10, 0xe8e2d0);
+      nm.position.set(0, -11);
+      this.bars.addChild(nm);
+    }
+    for (let i = 0; i < 4; i++) {
+      const p = rect(0xffffff, 4, 4);
+      p.position.set(BAR_W / 2 + 4 + i * 5, 0);
+      p.visible = false;
+      this.pips.push(p);
+      this.bars.addChild(p);
+    }
+    this.root.addChild(this.bars);
+    this.layout();
+  }
+
+  /** Chest height point in stage coordinates (hit sparks, numbers). */
+  get cx(): number { return this.root.x; }
+  get cy(): number { return this.root.y - this.sheet.height * 0.55; }
+  get headY(): number { return this.root.y - this.sheet.height - 16; }
+
+  setPose(frame: number): void {
+    if (frame === this.poseFrame) return;
+    this.poseFrame = frame;
+    this.sprite.texture = this.sheet.frames[Math.min(frame, this.sheet.frames.length - 1)];
+  }
+
+  flash(): void {
+    this.flashFrames = 2;
+    this.sprite.filters = [flashFilter()];
+  }
+
+  setHp(hp: number): void {
+    this.hp = Math.max(0, hp);
+    const r = this.hp / this.maxHp;
+    this.hpFill.width = Math.round(BAR_W * r);
+    this.hpFill.tint = r > 0.5 ? 0x6ebe50 : r > 0.25 ? 0xe8b23a : 0xd8453a;
+  }
+
+  setEnergy(e: number, max: number): void {
+    this.energy = e;
+    if (this.enBar) this.enBar.width = Math.round(BAR_W * Math.min(1, e / max));
+  }
+
+  /** Real-frame step (flash length is counted in rendered frames, even during hit-stop). */
+  frameTick(): void {
+    if (this.flashFrames > 0 && --this.flashFrames === 0) this.sprite.filters = null;
+  }
+
+  update(dt: number, time: number): void {
+    this.trailHp += (this.hp - this.trailHp) * Math.min(1, dt * 3);
+    if (this.trailHp - this.hp < 0.5) this.trailHp = this.hp;
+    this.hpTrail.width = Math.round((BAR_W * this.trailHp) / this.maxHp);
+    // statuses: pips + tint
+    let n = 0;
+    let tint = this.baseTint;
+    for (const [k, until] of this.status) {
+      if (time >= until) {
+        this.status.delete(k);
+        continue;
+      }
+      if (n < this.pips.length) {
+        this.pips[n].tint = STATUS_COLOR[k] ?? 0xffffff;
+        this.pips[n].visible = true;
+        n++;
+      }
+      if (k === 'slow') tint = mix(tint, 0x8ea8ff, 0.5);
+      if (k === 'buff') tint = mix(tint, 0xffe39a, 0.4);
+      if (k === 'stun') tint = mix(tint, 0xfff3a0, 0.35);
+    }
+    for (let i = n; i < this.pips.length; i++) this.pips[i].visible = false;
+    this.sprite.tint = tint;
+    this.sprite.alpha = this.fade;
+    // 1 px idle bob, pixel-snapped
+    const bob = this.alive && this.poseFrame === 0 && this.hop === 0 ? ((time * 2.2 + this.phase) % 2 < 1 ? 0 : -1) : 0;
+    this.body.y = bob + this.hop;
+    this.layout();
+  }
+
+  layout(): void {
+    this.root.x = Math.round(this.hx + this.ox + this.kx);
+    this.root.y = Math.round(this.hy + this.oy);
+    this.root.zIndex = this.root.y + this.zBoost;
+  }
+
+  setBarsVisible(v: boolean): void {
+    this.bars.visible = v;
+  }
+
+}
+
+function mix(a: number, b: number, k: number): number {
+  const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}

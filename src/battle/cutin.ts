@@ -1,0 +1,133 @@
+// 绝技 cut-in: a dark band slides across, a big portrait and the skill name slide in from opposite sides,
+// speed lines streak past. Runs on real time (the battle is frozen while it plays).
+import { Container, Sprite, Text, Texture } from 'pixi.js';
+import { VIRTUAL_W } from '../core/stage';
+import { Tweens, ease } from './tween';
+
+const BAND_Y = 232;
+const BAND_H = 124;
+const LINES = 22;
+
+interface Line { s: Sprite; v: number }
+
+export class CutIn {
+  readonly container = new Container();
+  active = false;
+  private readonly band = new Container();
+  private readonly portrait: Sprite;
+  private readonly name: Text;
+  private readonly lines: Line[] = [];
+  private dir = 1;
+
+  constructor(portrait: Texture, private readonly ui: Tweens) {
+    this.container.visible = false;
+    const bg = new Sprite(Texture.WHITE);
+    bg.tint = 0x120a1c;
+    bg.alpha = 0.9;
+    bg.width = VIRTUAL_W;
+    bg.height = BAND_H;
+    const edge = (y: number) => {
+      const e = new Sprite(Texture.WHITE);
+      e.tint = 0xffd23f;
+      e.width = VIRTUAL_W;
+      e.height = 2;
+      e.y = y;
+      return e;
+    };
+    this.band.addChild(bg, edge(0), edge(BAND_H - 2));
+    this.band.y = BAND_Y;
+    this.container.addChild(this.band);
+
+    this.portrait = new Sprite(portrait);
+    this.portrait.anchor.set(0.5, 0);
+    this.portrait.scale.set(2);
+    const mask = new Sprite(Texture.WHITE);
+    mask.width = VIRTUAL_W;
+    mask.height = BAND_H + 70;
+    mask.position.set(0, BAND_Y - 60);
+    this.container.addChild(mask);
+    this.portrait.mask = mask;
+    this.container.addChild(this.portrait);
+
+    for (let i = 0; i < LINES; i++) {
+      const s = new Sprite(Texture.WHITE);
+      s.height = Math.random() < 0.3 ? 2 : 1;
+      s.width = 40 + Math.random() * 140;
+      s.alpha = 0.35 + Math.random() * 0.5;
+      s.y = BAND_Y - 50 + Math.round(Math.random() * (BAND_H + 100));
+      s.x = Math.random() * VIRTUAL_W;
+      this.container.addChild(s);
+      this.lines.push({ s, v: 900 + Math.random() * 700 });
+    }
+
+    this.name = new Text({
+      text: '',
+      style: {
+        fontFamily: '"PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif', fontSize: 44, fontWeight: '900', fill: 0xfff4cf,
+        stroke: { color: 0xb02a10, width: 6 }, letterSpacing: 4,
+      },
+      resolution: 1,
+    });
+    this.name.anchor.set(0.5);
+    this.container.addChild(this.name);
+  }
+
+  /** Plays the whole cut-in (about 0.8 s of real time) and calls `done` at the end. */
+  play(side: 'ally' | 'enemy', skillName: string, done: () => void): void {
+    this.active = true;
+    this.dir = side === 'ally' ? 1 : -1;
+    this.container.visible = true;
+    this.name.text = skillName;
+    const nameY = BAND_Y + BAND_H / 2;
+    // portrait enters from its own side, name from the other
+    const pHome = side === 'ally' ? 92 : VIRTUAL_W - 92;
+    const nHome = side === 'ally' ? VIRTUAL_W - 126 : 126;
+    const pState = { x: side === 'ally' ? -200 : VIRTUAL_W + 200 };
+    const nState = { x: side === 'ally' ? VIRTUAL_W + 260 : -260 };
+    const bState = { x: -VIRTUAL_W * this.dir };
+    this.portrait.position.set(pState.x, BAND_Y - 40);
+    this.name.position.set(nState.x, nameY);
+    this.band.x = bState.x;
+    this.ui.to(bState, { x: 0 }, 0.1, ease.outCubic, { key: 'cutin-b' });
+    this.ui.to(pState, { x: pHome }, 0.18, ease.outCubic, { key: 'cutin-p' });
+    this.ui.to(nState, { x: nHome }, 0.2, ease.outCubic, { key: 'cutin-n', delay: 0.04 });
+    // slow drift while holding, then slide everything out
+    this.ui.to(pState, { x: pHome + 14 * this.dir }, 0.45, ease.linear, { delay: 0.18, key: 'cutin-pd' });
+    this.ui.to(nState, { x: nHome - 10 * this.dir }, 0.45, ease.linear, { delay: 0.22, key: 'cutin-nd' });
+    const sync = { t: 0 };
+    this.ui.to(sync, { t: 1 }, 0.78, ease.linear, {
+      key: 'cutin-sync',
+      onDone: () => {
+        this.container.visible = false;
+        this.active = false;
+        done();
+      },
+    });
+    // exit slide
+    this.ui.after(0.62, () => {
+      this.ui.to(pState, { x: side === 'ally' ? VIRTUAL_W + 220 : -220 }, 0.14, ease.inQuad, { key: 'cutin-pd' });
+      this.ui.to(nState, { x: side === 'ally' ? -260 : VIRTUAL_W + 260 }, 0.14, ease.inQuad, { key: 'cutin-nd' });
+      this.ui.to(bState, { x: VIRTUAL_W * this.dir }, 0.14, ease.inQuad, { key: 'cutin-b' });
+    });
+    // bind the animated plain objects to display objects every update
+    this.sync = () => {
+      this.portrait.x = Math.round(pState.x);
+      this.name.x = Math.round(nState.x);
+      this.band.x = Math.round(bState.x);
+    };
+  }
+
+  private sync: () => void = () => undefined;
+
+  /** Real-time step (also moves the speed lines). */
+  update(dt: number): void {
+    if (!this.container.visible) return;
+    this.sync();
+    for (const l of this.lines) {
+      l.s.x += l.v * dt * -this.dir;
+      if (this.dir > 0 && l.s.x < -l.s.width) l.s.x = VIRTUAL_W + Math.random() * 60;
+      if (this.dir < 0 && l.s.x > VIRTUAL_W) l.s.x = -l.s.width - Math.random() * 60;
+      l.s.x = Math.round(l.s.x);
+    }
+  }
+}
