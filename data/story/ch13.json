@@ -1,0 +1,615 @@
+{
+ "id": "ch13",
+ "gate": {
+  "node": "kaifaqu_street2"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "新区、开发区，一个点一个点，被{gang}拿了下来。"
+  },
+  {
+   "op": "say",
+   "text": "冯世昌的人，被一点一点，挤到了皇朝夜总会这一个角落里。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "今晚，是最好的时机。冯去了省城，开会，三天后才回来。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "秦副局长那边？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他答应了。我们进去，拿证据，他的人，外头接应。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "账本的事，我已经找到了线索。冯的会计，是我以前的同学。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "能信吗？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "不能。但他欠我一个人情。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，我带前队。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我断后。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我、我我呢？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你守车。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "啊？！"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "你伤刚好，别逞强。"
+  },
+  {
+   "op": "say",
+   "text": "小六扁着嘴，一副要哭的表情。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "听话。回来，我请你吃烤腰子。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "……好吧。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s16"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "say",
+   "text": "皇朝夜总会。"
+  },
+  {
+   "op": "say",
+   "text": "门口的霓虹灯，红得像血。里头震耳欲聋的舞曲，一下一下，敲着耳膜。"
+  },
+  {
+   "op": "say",
+   "text": "闪光灯，一明一灭。烟雾，把一切都染成了红色。"
+  },
+  {
+   "op": "show",
+   "who": "extra04",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra04",
+   "text": "站住！今天不营业！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "让开。"
+  },
+  {
+   "op": "say",
+   "text": "他一只手按在保安的肩上，轻轻一推。那人连着退了五六步，撞翻了一排酒瓶。"
+  },
+  {
+   "op": "say",
+   "text": "后门，吧台，包厢，一道一道走廊。他们一路向里，没有人敢拦。"
+  },
+  {
+   "op": "say",
+   "text": "走廊尽头，一扇金属门。"
+  },
+  {
+   "op": "say",
+   "text": "门开着。里头，站着一个人。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char10",
+   "side": "left",
+   "expr": "cold"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "我等你很久了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "阿彪。"
+  },
+  {
+   "op": "say",
+   "text": "他很高，光头，脖子上一条长长的疤，从耳根延伸到锁骨。黑西装，黑衬衫，手里转着一把蝴蝶刀，刀光在红光里，闪着冷冷的寒意。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "冯总说了，你要是敢来，就把你剁了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他不在。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "他不在，我在。"
+  },
+  {
+   "op": "say",
+   "text": "他笑了笑，露出一口白牙。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "我听说，你是当兵的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "是。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "当兵的，我最喜欢收拾。"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "shenShou",
+      "name": "阿彪",
+      "level": 30,
+      "power": 756,
+      "boss": true,
+      "ultimateId": "abiao_hudiedao"
+     },
+     {
+      "role": "dingMen",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 251
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 251
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 251
+     }
+    ],
+    "district": "kaifaqu"
+   },
+   "clear": "kaifaqu_venue2",
+   "win": "won13",
+   "lose": "lost13"
+  },
+  {
+   "op": "label",
+   "name": "lost13"
+  },
+  {
+   "op": "sfx",
+   "id": "lose"
+  },
+  {
+   "op": "say",
+   "text": "刀光一闪，他的衣袖被割开了一道口子，血，顺着手腕滴下来。"
+  },
+  {
+   "op": "say",
+   "text": "阿彪的刀，停在他的咽喉前三寸。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "你输了。"
+  },
+  {
+   "op": "say",
+   "text": "就在这时，门外传来了警笛。是秦副局长的人，提前动手了。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "……算你命大。"
+  },
+  {
+   "op": "say",
+   "text": "阿彪收刀，退进黑暗里，消失了。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr13"
+  },
+  {
+   "op": "label",
+   "name": "won13"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "蝴蝶刀，从半空中落下，叮的一声，掉在地上。"
+  },
+  {
+   "op": "say",
+   "text": "阿彪靠着墙，捂着肚子，慢慢滑下去。他的眼睛，还是冷的。"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "……你，赢了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯世昌的账本，在哪？"
+  },
+  {
+   "op": "say",
+   "who": "char10",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "text": "他没有回答，只是抬起手，指了指，墙上那幅画。"
+  },
+  {
+   "op": "label",
+   "name": "aftr13"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "画后头，是一个保险柜。"
+  },
+  {
+   "op": "say",
+   "text": "周姐的同学给了密码。柜门打开，里头，一本黑色的账簿，一叠照片，一包白色的粉末。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "找到了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "这就是冯世昌的账。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "每一笔，每一次，谁收了钱，谁放了风，一清二楚。"
+  },
+  {
+   "op": "say",
+   "text": "他翻开账本，里头，写着一个个名字，一笔笔数字。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "这不光是冯一个人的账。这是整个寒川，一半的人。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "带走。"
+  },
+  {
+   "op": "say",
+   "text": "警笛声越来越近。秦振国从后门走进来，身后跟着十几个民警。"
+  },
+  {
+   "op": "show",
+   "who": "char11",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "好样的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "秦局长。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "这批货，我来处理。你放心，没人会知道，你来过。"
+  },
+  {
+   "op": "say",
+   "text": "他看了一眼桌上的白粉，脸色阴沉。"
+  },
+  {
+   "op": "say",
+   "who": "char11",
+   "text": "这东西，早就该清理了。"
+  },
+  {
+   "op": "say",
+   "text": "他拍了拍{player}的肩膀。手很重，也很稳。"
+  },
+  {
+   "op": "give",
+   "item": "breakthrough_20",
+   "count": 2
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s12"
+  },
+  {
+   "op": "music",
+   "id": "hub_era3"
+  },
+  {
+   "op": "say",
+   "text": "第二天，整个寒川都在传一件事：皇朝夜总会，被端了。"
+  },
+  {
+   "op": "say",
+   "text": "报纸头版：《我市警方破获特大贩毒案》。"
+  },
+  {
+   "op": "say",
+   "text": "没有一个字，提到{player}的名字。可全寒川的人，都知道，是谁干的。"
+  },
+  {
+   "op": "say",
+   "text": "当晚，酒店的宴会厅，灯火辉煌。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "干杯！今天我敬大家！"
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "right",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大刘哥，你酒量不行，别逞强！"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "谁说我不行！"
+  },
+  {
+   "op": "say",
+   "text": "一桌人，吵吵嚷嚷，杯盏交错。周姐在笑，老猫在笑，黑子难得地举起了杯。韩冬靠在椅背上，端着酒，笑得很淡。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我敬各位。"
+  },
+  {
+   "op": "say",
+   "text": "他举起酒杯，一饮而尽。"
+  },
+  {
+   "op": "say",
+   "text": "那天晚上，是他一生中，最亮的一个夜晚。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "say",
+   "text": "第二天一早，老厂区的街口，面馆重新开了张。"
+  },
+  {
+   "op": "say",
+   "text": "推土机已经撤走了，墙上的“拆”字，被人用白灰盖住。一块新的牌匾挂上去：晓雨面馆。"
+  },
+  {
+   "op": "show",
+   "who": "char15",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你来啦。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "开张了。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "嗯。街坊们帮忙收拾的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "生意怎么样？"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "来了三桌，都不要钱，说是庆祝。"
+  },
+  {
+   "op": "say",
+   "text": "她笑着，两颗小虎牙，在阳光下，闪闪发亮。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我煮了面，酸菜牛肉。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "text": "他在小方桌边坐下。窗外，雪化后的街道，泛着湿润的光。"
+  },
+  {
+   "op": "say",
+   "text": "那是他回家以后，第一次觉得，日子，是可以往下过的。"
+  },
+  {
+   "op": "give",
+   "fame": 100000
+  },
+  {
+   "op": "give",
+   "business": "construction_crew"
+  },
+  {
+   "op": "give",
+   "money": 150000
+  },
+  {
+   "op": "flag",
+   "key": "ch13_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

@@ -1,0 +1,1481 @@
+{
+ "id": "ch15",
+ "gate": {
+  "chapter": "ch14"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "电话那头，沉默了两秒。然后，是那个熟悉的南方口音。"
+  },
+  {
+   "op": "show",
+   "who": "char13",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "{player}先生。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "林老板。"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "我长话短说。今晚十一点，北站货场，有一列南下的货车，到边境省，不停靠。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你怎么知道……"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "我知道的，不比你少。车上的货，是我的。你和你的人，可以搭这趟车。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "然后呢？"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "到了边境，会有一个人，带你们过河。过河之后，是另一片天。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为什么帮我？"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "我说过。我看好一个人。"
+  },
+  {
+   "op": "say",
+   "text": "电话咔的一声挂断了。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "周姐把听筒轻轻放下。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "今晚。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "通知所有人。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "say",
+   "text": "黄昏，摊子。"
+  },
+  {
+   "op": "say",
+   "text": "炉子还在烧，铁签子上穿着串，滋滋地冒油。"
+  },
+  {
+   "op": "show",
+   "who": "char14",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "要走了？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "嗯。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "去哪？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "南边。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "多久？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……不知道。"
+  },
+  {
+   "op": "say",
+   "text": "老人没有再问。他把一串刚烤好的羊肉串，放进纸袋，塞到{player}手里。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "路上吃。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "爸。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "你爹这辈子，没求过人。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "这回，我求你一句。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "活着回来。"
+  },
+  {
+   "op": "say",
+   "text": "老人转过身，背对着他。肩膀，像一堵老墙，轻轻地，颤了一下。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我会回来。"
+  },
+  {
+   "op": "say",
+   "text": "他没有说“等我”。有些话，说了，就轻了。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s19"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "say",
+   "text": "晚上九点，寒川火车站。"
+  },
+  {
+   "op": "say",
+   "text": "站台冷清，灯箱发着昏黄的光。雪，又下了起来。"
+  },
+  {
+   "op": "say",
+   "text": "人，陆陆续续到齐了。"
+  },
+  {
+   "op": "say",
+   "text": "老猫清点着人数，周姐记在本子上，一笔一划。"
+  },
+  {
+   "op": "say",
+   "text": "谁来，谁走，没有强求。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral",
+   "if": {
+    "flag": "loyalty.char03",
+    "min": 60
+   }
+  },
+  {
+   "op": "flag",
+   "key": "party_char03",
+   "set": true,
+   "if": {
+    "flag": "loyalty.char03",
+    "min": 60
+   }
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "账本在我身上。我这把老骨头，想看看南边的雪，是不是也这么凉。",
+   "if": {
+    "flag": "loyalty.char03",
+    "min": 60
+   }
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral",
+   "if": {
+    "flag": "loyalty.char03",
+    "max": 59
+   }
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "我不去了。寒川总得有人留着，替你看着。账本，你拿着，别弄丢。",
+   "if": {
+    "flag": "loyalty.char03",
+    "max": 59
+   }
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "right",
+   "expr": "neutral",
+   "if": {
+    "flag": "loyalty.char05",
+    "min": 60
+   }
+  },
+  {
+   "op": "flag",
+   "key": "party_char05",
+   "set": true,
+   "if": {
+    "flag": "loyalty.char05",
+    "min": 60
+   }
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "账房走到哪儿，都得有人拨算盘。我跟你们去。",
+   "if": {
+    "flag": "loyalty.char05",
+    "min": 60
+   }
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "right",
+   "expr": "neutral",
+   "if": {
+    "flag": "loyalty.char05",
+    "max": 59
+   }
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我留下。这摊子钱，总得有人看着。……保重。",
+   "if": {
+    "flag": "loyalty.char05",
+    "max": 59
+   }
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "left",
+   "expr": "smiling",
+   "if": {
+    "flag": "loyalty.char02",
+    "min": 60
+   }
+  },
+  {
+   "op": "flag",
+   "key": "party_char02",
+   "set": true,
+   "if": {
+    "flag": "loyalty.char02",
+    "min": 60
+   }
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥！我跟你走！我这点伤算啥！",
+   "if": {
+    "flag": "loyalty.char02",
+    "min": 60
+   }
+  },
+  {
+   "op": "say",
+   "text": "他的胳膊吊在脖子上，脸上还带着笑，笑得有点勉强。",
+   "if": {
+    "flag": "ch14_confront"
+   }
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "left",
+   "expr": "hurt",
+   "if": {
+    "flag": "loyalty.char02",
+    "max": 59
+   }
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥……我想守着我妈。对不起……真的对不起。",
+   "if": {
+    "flag": "loyalty.char02",
+    "max": 59
+   }
+  },
+  {
+   "op": "show",
+   "who": "char04",
+   "side": "right",
+   "expr": "neutral",
+   "if": {
+    "flag": "loyalty.char04",
+    "min": 60
+   }
+  },
+  {
+   "op": "flag",
+   "key": "party_char04",
+   "set": true,
+   "if": {
+    "flag": "loyalty.char04",
+    "min": 60
+   }
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "走。",
+   "if": {
+    "flag": "loyalty.char04",
+    "min": 60
+   }
+  },
+  {
+   "op": "show",
+   "who": "char04",
+   "side": "right",
+   "expr": "hurt",
+   "if": {
+    "flag": "loyalty.char04",
+    "max": 59
+   }
+  },
+  {
+   "op": "say",
+   "who": "char04",
+   "text": "我留下。我欠的东西，在这儿还。……你保重。",
+   "if": {
+    "flag": "loyalty.char04",
+    "max": 59
+   }
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "smiling",
+   "if": {
+    "flag": "ch14_hide",
+    "not": true
+   }
+  },
+  {
+   "op": "flag",
+   "key": "party_char01",
+   "set": true,
+   "if": {
+    "flag": "ch14_hide",
+    "not": true
+   }
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我早收拾好了！就一个包，搁着呢。",
+   "if": {
+    "flag": "ch14_hide",
+    "not": true
+   }
+  },
+  {
+   "op": "say",
+   "text": "人群里，少了一个戴着狗皮帽子的人。",
+   "if": {
+    "flag": "ch14_hide"
+   }
+  },
+  {
+   "op": "say",
+   "text": "{player}把那顶帽子，塞进了帆布包的最里层。",
+   "if": {
+    "flag": "ch14_hide"
+   }
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "smiling",
+   "if": {
+    "flag": "loyalty.char06",
+    "min": 60
+   }
+  },
+  {
+   "op": "flag",
+   "key": "party_char06",
+   "set": true,
+   "if": {
+    "flag": "loyalty.char06",
+    "min": 60
+   }
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，我跟你。到哪儿，都是你的兵。",
+   "if": {
+    "flag": "loyalty.char06",
+    "min": 60
+   }
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "neutral",
+   "if": {
+    "flag": "loyalty.char06",
+    "max": 59
+   }
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，我就不去了。……保重。",
+   "if": {
+    "flag": "loyalty.char06",
+    "max": 59
+   }
+  },
+  {
+   "op": "say",
+   "text": "他站得很远，围巾拉得很高，只看得见一双眼睛。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "远处，站台尽头，有人在跑。"
+  },
+  {
+   "op": "say",
+   "text": "一个扎着马尾的姑娘，围裙都没来得及摘，喘着气，跑到他面前。"
+  },
+  {
+   "op": "show",
+   "who": "char15",
+   "side": "left",
+   "expr": "hurt"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "还好……赶上了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你怎么来了。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "老猫给我打的电话。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你要去哪儿？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "南边。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "什么时候回来？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我不知道。"
+  },
+  {
+   "op": "say",
+   "text": "她低下头，吸了一口气，把眼泪，忍了回去。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我不去。我走了，面馆没人开。老厂区的老街坊，也总得有一碗热面。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "晓雨。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我不问你为什么走。我只问你一句：你还回来吗？"
+  },
+  {
+   "op": "say",
+   "text": "{player}沉默了几秒。然后，从大衣内袋里，摸出一枚旧军功章。"
+  },
+  {
+   "op": "say",
+   "text": "铜的，边角磨得发亮，背面刻着一行细小的编号。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "这个，给你。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "这是……"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "在部队，立功得的。我这辈子，就这一件东西，值钱。"
+  },
+  {
+   "op": "say",
+   "text": "她双手接过去，攥在手心里，攥得指节发白。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "等我回来。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "……嗯。"
+  },
+  {
+   "op": "say",
+   "text": "她把军功章贴在胸口。雪落在她的睫毛上，化成了水。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我煮好面，等你。"
+  },
+  {
+   "op": "flag",
+   "key": "ch15_medal",
+   "set": true
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s07"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "北站货场。钠灯，还是那几盏，雪，还是那样大。"
+  },
+  {
+   "op": "say",
+   "text": "一列长长的货车，停在最里头的铁轨上。车头的大灯，亮着，像一只睁着的眼。"
+  },
+  {
+   "op": "say",
+   "text": "铁轨边，一个戴帽子的人，朝他们挥了挥手。是林老板的人。"
+  },
+  {
+   "op": "say",
+   "who": "extra09",
+   "text": "快！上车！还有十分钟！"
+  },
+  {
+   "op": "say",
+   "text": "一行人，踩着雪，往车头跑。"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "say",
+   "text": "忽然，四周的钠灯，同时，灭了。"
+  },
+  {
+   "op": "say",
+   "text": "黑暗里，亮起一圈手电光。脚步声，从集装箱后头，一层一层，围上来。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "{player}。你跑不掉了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯世昌的人。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "冯总说了，货车，是他让你们上的。路线，是他买的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……买的？"
+  },
+  {
+   "op": "say",
+   "text": "他没有说完。因为，有人从黑暗里，慢慢走了出来。"
+  },
+  {
+   "op": "jump",
+   "to": "sac",
+   "if": {
+    "flag": "loyalty.char06",
+    "min": 90
+   }
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "cold"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "韩冬。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "对不住。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "路线，是你卖的。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "……是。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "刀，是你偷的。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "……也是。"
+  },
+  {
+   "op": "say",
+   "text": "雪，落在他的肩头，他没有拍。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "冯总给了我一样东西。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "什么？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "一个“以后”。"
+  },
+  {
+   "op": "say",
+   "text": "他的声音很轻，像是在说给自己听。"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 170
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 170
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 170
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 165
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 165
+     },
+     {
+      "role": "dingMen",
+      "name": "冯家顶门",
+      "level": 30,
+      "power": 160
+     }
+    ],
+    "district": "kaifaqu"
+   },
+   "win": "ta",
+   "lose": "tal"
+  },
+  {
+   "op": "label",
+   "name": "ta"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "最后一个冯家的人，倒进雪里。"
+  },
+  {
+   "op": "jump",
+   "to": "t2"
+  },
+  {
+   "op": "label",
+   "name": "tal"
+  },
+  {
+   "op": "say",
+   "text": "他被人从背后撂倒，半个身子陷进雪里。"
+  },
+  {
+   "op": "say",
+   "text": "兄弟们冲上来，把人从雪里拖开，硬生生，把包围圈，撕开一个口子。"
+  },
+  {
+   "op": "label",
+   "name": "t2"
+  },
+  {
+   "op": "say",
+   "text": "韩冬，一个人，站在铁轨中央。大灯，从背后打过来，把他的影子，拉得老长。"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长。你什么都有了。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "兄弟，女人，名声，钱。我呢？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我只有一件旧军装，和一肚子的“凭什么”。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我给过你位子。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "位子？你给我的位子，永远在你后头。"
+  },
+  {
+   "op": "say",
+   "text": "他拔出了刀。那把刀，是部队发的，磨了五年。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "今天，你让我过去。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……来。"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "shenShou",
+      "name": "韩冬",
+      "level": 30,
+      "power": 700,
+      "boss": true,
+      "ultimateId": "zhencha_tuxi"
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 200
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 200
+     }
+    ],
+    "district": "kaifaqu"
+   },
+   "win": "tb",
+   "lose": "tbl"
+  },
+  {
+   "op": "label",
+   "name": "tb"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "刀脱手，插进雪里，嗡嗡地颤。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬跪在雪里，抬起头，看着他。那双眼睛，红的。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "杀了我。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我不杀没输的人。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我输了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你没输。你是……被人买了。"
+  },
+  {
+   "op": "say",
+   "text": "他沉默了很久。风卷着雪，扑在两个人之间。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "滚吧。下次见面，别叫我哥。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬没有动。他低着头，肩膀，在雪里，一点一点，塌下去。"
+  },
+  {
+   "op": "jump",
+   "to": "tend"
+  },
+  {
+   "op": "label",
+   "name": "tbl"
+  },
+  {
+   "op": "say",
+   "text": "他仰面倒在雪里，韩冬的刀尖，停在他的喉前。"
+  },
+  {
+   "op": "say",
+   "text": "那只握刀的手，抖得很厉害。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "……起来。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我下不去手。"
+  },
+  {
+   "op": "say",
+   "text": "冯家的人，在后头催。韩冬回过头，一刀，劈在信号灯上。灯碎了，火花四溅。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "走！趁现在！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "韩冬。下次见面，别叫我哥。"
+  },
+  {
+   "op": "label",
+   "name": "tend"
+  },
+  {
+   "op": "flag",
+   "key": "ch15_handong_traitor",
+   "set": true
+  },
+  {
+   "op": "jump",
+   "to": "board"
+  },
+  {
+   "op": "label",
+   "name": "sac"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "韩冬。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "刀，是我偷的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "冯世昌找过我三回。给我一个位子，一栋房子，一个“以后”。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "我动心了。我把刀给了他。阿彪的死，我有份。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你……"
+  },
+  {
+   "op": "say",
+   "text": "他笑了笑，笑里，有一点发苦。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "可后来我想，你背我走过的那十里雪地，值不值。我就知道，我错了。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "路线，不是我卖的。冯世昌的耳朵，比你想的长。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "你们先走。这儿，我顶着。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "韩冬！"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，这是命令。"
+  },
+  {
+   "op": "say",
+   "text": "他从腰间拔出一把军刺，站到了铁轨中央，背对着他们。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "当年，你带我过的那条河，今天，我给你们守这条道。"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 170
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 170
+     },
+     {
+      "role": "daShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 170
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 165
+     },
+     {
+      "role": "shenShou",
+      "name": "冯家打手",
+      "level": 30,
+      "power": 165
+     },
+     {
+      "role": "dingMen",
+      "name": "冯家顶门",
+      "level": 30,
+      "power": 160
+     }
+    ],
+    "district": "kaifaqu"
+   },
+   "win": "sa",
+   "lose": "sal"
+  },
+  {
+   "op": "label",
+   "name": "sa"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "最后一个冯家的人，倒进雪里。"
+  },
+  {
+   "op": "say",
+   "text": "远处，警笛，一声一声，压过来。"
+  },
+  {
+   "op": "jump",
+   "to": "sac2"
+  },
+  {
+   "op": "label",
+   "name": "sal"
+  },
+  {
+   "op": "say",
+   "text": "他被人撞倒，肩膀磕在铁轨上。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬一个人，顶住了三个人，硬是替他们，拉开了一条路。"
+  },
+  {
+   "op": "label",
+   "name": "sac2"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "上车！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "韩冬——"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，走！"
+  },
+  {
+   "op": "flag",
+   "key": "ch15_handong_sacrifice",
+   "set": true
+  },
+  {
+   "op": "label",
+   "name": "board"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "say",
+   "text": "汽笛，在雪里，拉得很长。"
+  },
+  {
+   "op": "say",
+   "text": "车轮，一节一节，动了起来。车门，咣当一声，拉上。"
+  },
+  {
+   "op": "say",
+   "text": "{player}扒在车门边，回头望去。"
+  },
+  {
+   "op": "say",
+   "text": "钠灯，一盏一盏，从身后退去。货场，铁轨，皇朝的霓虹，老厂区那排黑黢黢的烟囱，最后，只剩下白茫茫的雪。"
+  },
+  {
+   "op": "say",
+   "text": "远处，隐隐约约，有个人，站在铁轨中间，一动不动。",
+   "if": {
+    "flag": "ch15_handong_sacrifice"
+   }
+  },
+  {
+   "op": "say",
+   "text": "他一直看着，直到那个影子，变成雪里的一个黑点，再也看不见。",
+   "if": {
+    "flag": "ch15_handong_sacrifice"
+   }
+  },
+  {
+   "op": "say",
+   "text": "他一直看着，看着货场，看着老厂区的方向，直到再也看不见。",
+   "if": {
+    "flag": "ch15_handong_traitor"
+   }
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s20"
+  },
+  {
+   "op": "music",
+   "id": "hub_era3"
+  },
+  {
+   "op": "say",
+   "text": "天亮了。"
+  },
+  {
+   "op": "say",
+   "text": "边境省的山，在晨雾里，青灰色的，一层一层，叠着。"
+  },
+  {
+   "op": "say",
+   "text": "一条宽宽的河，从山脚下流过，水很浅，在晨光里，泛着碎银似的光。"
+  },
+  {
+   "op": "say",
+   "text": "向导走在前头，一行人，踩着河里的石头，一步一步，往对岸走。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥……那边，就是另一个国家了？",
+   "if": {
+    "flag": "party_char02"
+   }
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "嗯。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我还从来没出过寒川呢。",
+   "if": {
+    "flag": "party_char02"
+   }
+  },
+  {
+   "op": "say",
+   "text": "小六说着，回头看了一眼来时的路，眼睛红了，却笑着，没让眼泪掉下来。",
+   "if": {
+    "flag": "party_char02"
+   }
+  },
+  {
+   "op": "say",
+   "text": "老猫拄着一根树枝，走得很慢，喘着气，却一路在笑。",
+   "if": {
+    "flag": "party_char03"
+   }
+  },
+  {
+   "op": "say",
+   "text": "周姐把算盘，用布包着，抱在怀里，像抱着一个孩子。",
+   "if": {
+    "flag": "party_char05"
+   }
+  },
+  {
+   "op": "say",
+   "text": "黑子走在最后，一声不吭，替所有人断后。",
+   "if": {
+    "flag": "party_char04"
+   }
+  },
+  {
+   "op": "say",
+   "text": "大刘……不在。他的狗皮帽子，在帆布包里，被捂得很暖。",
+   "if": {
+    "flag": "ch14_hide"
+   }
+  },
+  {
+   "op": "say",
+   "text": "大刘扛着两个人的行李，一边走，一边大声哼着跑调的《真心英雄》。",
+   "if": {
+    "flag": "party_char01"
+   }
+  },
+  {
+   "op": "say",
+   "text": "他最后一次，回头望。"
+  },
+  {
+   "op": "say",
+   "text": "那一年，他二十八岁。寒川的雪留在了身后，前面是另一片江湖。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s21"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "密林，深山，晨雾，没有边界。"
+  },
+  {
+   "op": "say",
+   "text": "路的尽头，一座简陋的哨卡，竖着一面他不认识的旗。几个荷枪实弹的人，站在路障后头，目光冷冷地，看着他们。"
+  },
+  {
+   "op": "show",
+   "who": "extra11",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra11",
+   "text": "林老板的人？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "是。"
+  },
+  {
+   "op": "say",
+   "who": "extra11",
+   "text": "跟我走。"
+  },
+  {
+   "op": "say",
+   "text": "第一部 · 完"
+  },
+  {
+   "op": "flag",
+   "key": "part1_done",
+   "set": true
+  },
+  {
+   "op": "flag",
+   "key": "ch15_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

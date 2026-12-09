@@ -1,0 +1,556 @@
+{
+ "id": "ch11",
+ "gate": {
+  "boss": "heyan_venue2"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "music",
+   "id": "hub_era3"
+  },
+  {
+   "op": "say",
+   "text": "2000年，千禧年的第一场春风，吹到了寒川。"
+  },
+  {
+   "op": "say",
+   "text": "市中心新盖的写字楼里，十二层，一间朝南的办公室，挂上了一块新牌子。"
+  },
+  {
+   "op": "show",
+   "who": "char05",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "{gang}实业有限公司。营业执照下来了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "实业。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "对。工商所的人说，写“帮”字，批不下来。我改了一个字。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "能一样吗？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "不一样，所以才叫洗白。"
+  },
+  {
+   "op": "say",
+   "text": "她把一叠合同丢到桌上，翻到最后一页，用红笔画了三道。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "从明天开始，你的收入，要有发票，有税号，有合同。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "听你的。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "还有，这身衣服，别穿了。"
+  },
+  {
+   "op": "say",
+   "text": "她把一个纸袋推过来。里头是一套深色西装，和一件黑色的长大衣。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "穿上。你现在是老板了。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "更衣室的镜子里，站着一个陌生人。"
+  },
+  {
+   "op": "say",
+   "text": "西装合身，大衣挺括，肩线硬朗。只有那双眼睛，还是五年前站在边境线上的那个人。"
+  },
+  {
+   "op": "say",
+   "text": "办公室外头，大刘穿着一套不合身的西装，抻着袖口，一脸为难。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "这衣服，勒死我了。"
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "right",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大刘哥，你这样像个门神。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你闭嘴。你穿着，不也像个卖保险的？"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我这叫风度！"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "风度……就是裤腿短一截？"
+  },
+  {
+   "op": "say",
+   "text": "办公室里一阵笑。老猫靠在窗边，叼着烟，镜片后面的眼睛，淡淡的。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "笑吧。过了今晚，就没人笑得出来了。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "咋了老猫哥？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "今晚，市里的头面人物，都在金鼎大酒店。我们被请了。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "请？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "请柬上，印着金字。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s12"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "寒川最好的酒店，二楼宴会厅。"
+  },
+  {
+   "op": "say",
+   "text": "水晶吊灯，红地毯，一张张圆桌上，摆着冷盘和茅台。穿西装的男人，穿旗袍的女人，举杯，寒暄，笑。"
+  },
+  {
+   "op": "say",
+   "text": "没有一个人，大声说话。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "这地方，比你以前去过的任何地方，都危险。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为什么？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "因为这里，没有一个人动手。"
+  },
+  {
+   "op": "say",
+   "text": "他看了看四周。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "看见那个靠窗的人没有？"
+  },
+  {
+   "op": "say",
+   "text": "窗边站着一个四十来岁的男人，穿一身灰西装，手里拿着一只烟斗，没有抽。他的表很贵，神色很静。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谁？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "林啸。省城来的，做运输，也做南边的边贸。很少露面。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "{player}端着一杯茶，走过去。"
+  },
+  {
+   "op": "show",
+   "who": "char13",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "{player}先生。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "林老板。"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "久仰。你们那边的事，我听说了一些。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "您听说什么？"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "说你守规矩。"
+  },
+  {
+   "op": "say",
+   "text": "他的普通话里，有一点很轻的南方口音，尾音上扬，像一缕烟。"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "这年头，守规矩的人，不多了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "守，也未必守得住。"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "守不住，才值得守。"
+  },
+  {
+   "op": "say",
+   "text": "他从口袋里，取出一张名片，放在桌上。很素，只有一个名字和一个号码。"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "以后，用得着的时候，打这个电话。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我们素不相识。"
+  },
+  {
+   "op": "say",
+   "who": "char13",
+   "text": "我不是帮你。我只是看好一个人。"
+  },
+  {
+   "op": "say",
+   "text": "他笑了笑，转身，走进了人群。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "“{player}老弟！”"
+  },
+  {
+   "op": "say",
+   "text": "一只热乎乎的手，搭上了他的肩膀。"
+  },
+  {
+   "op": "show",
+   "who": "char09",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "久仰久仰！我姓冯，冯世昌，做房地产的。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯总。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "听说你在寒川，一手遮天了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不敢。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "谦虚！太谦虚了！"
+  },
+  {
+   "op": "say",
+   "text": "他四十出头，头发梳得一丝不乱，金丝眼镜后面的眼睛，笑得弯弯的。西装是意大利的，领带夹是金的，皮鞋擦得能照见人。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "我这个人，不喜欢拐弯。新区那一片，我要整体开发。拆迁的事，需要有人帮我。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我不懂拆迁。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "你不用懂。你只需要出人，出面，出名声。我出钱，出手续，出关系。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "利润，对半分。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "对半。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "当然。咱们是合伙人嘛。"
+  },
+  {
+   "op": "say",
+   "text": "他举起杯，和{player}的杯子，轻轻碰了一下。杯壁发出清脆的一声。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "冯总，我考虑一下。"
+  },
+  {
+   "op": "say",
+   "who": "char09",
+   "text": "当然，当然。不着急。"
+  },
+  {
+   "op": "say",
+   "text": "他转身，向人群里走去，笑声一路扬起。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长。"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "right",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "text": "韩冬不知什么时候站在了身后，手里端着一杯香槟。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "那个姓冯的，什么来头？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "做地产的。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "看他的表，劳力士。他的车，是奔驰。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "怎么？"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "没怎么。我就是觉得，咱们的活法，也该换一换了。"
+  },
+  {
+   "op": "say",
+   "text": "他喝了一口，眯着眼睛，目光落在远处，冯世昌的背影上。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s13"
+  },
+  {
+   "op": "say",
+   "text": "夜里，办公室里只剩下两个人。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "那个姓冯的，今晚让我心里发毛。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为什么？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "这人笑起来，眼睛不笑。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "一个人，嘴在笑，眼在算。算的是你的价。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你信不过他？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "我谁都信不过。但对这种人，更要小心。"
+  },
+  {
+   "op": "say",
+   "text": "窗外，寒川的夜景，亮得像一片燃着的灰烬。"
+  },
+  {
+   "op": "give",
+   "business": "demolition_co"
+  },
+  {
+   "op": "give",
+   "business": "gravel_pit"
+  },
+  {
+   "op": "give",
+   "money": 50000
+  },
+  {
+   "op": "flag",
+   "key": "ch11_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}
