@@ -6,6 +6,7 @@ import { Battle, buildAllies, buildEnemySquad, type BattleConfig, type BattleUni
 import { loadBattleAssets } from '../battle/assets';
 import { BattleHud } from '../battle/hud';
 import { BattleView } from '../battle/view';
+import { fxQuality } from '../battle/fx';
 import { VIRTUAL_H, VIRTUAL_W, fitStage } from '../core/stage';
 import { squadMembers } from '../systems/brothers';
 import type { GameData } from '../systems/data';
@@ -15,6 +16,7 @@ import type { BattleSceneResult, BattleSpeed, GameState, WeatherKind } from '../
 /** Debug handles (used by `?debug=battle` and the screenshot scripts); empty in normal play. */
 export const battleDebug: {
   weather?: WeatherKind;
+  fxQuality?: 'high' | 'low';
   onFx?: (kind: string) => void;
   onReady?: (h: { app: Application; view: BattleView; battle: Battle; hud: BattleHud }) => void;
 } = {};
@@ -31,6 +33,7 @@ export async function startBattleScene(
   opts: { nodeId?: string; state: GameState; data: GameData; seed: number; squads?: SceneSquads },
 ): Promise<{ won: boolean; events: unknown[] }> {
   const { nodeId, state, data, seed, squads } = opts;
+  fxQuality.set(battleDebug.fxQuality ?? state.settings.fxQuality);
   const node = nodeId ? findNode(data, nodeId) : undefined;
   if (!squads && !node) throw new Error(`battle: unknown node ${nodeId}`);
   const district = squads?.district ?? node?.district ?? data.turf.districts[0].id;

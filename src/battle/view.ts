@@ -2,7 +2,8 @@
 // The sim is the clock: view.tick() steps it on game time (speed, hit-stop and slow-mo scale that time), turns the
 // events it returns into timed animations, and renders. sim.ts is untouched; it only gets read and driven.
 import { Application, Container, Rectangle, Sprite, Text, Texture } from 'pixi.js';
-import { AdjustmentFilter } from 'pixi-filters';
+import { ColorMatrixFilter, type Filter } from 'pixi.js';
+import { AdjustmentFilter, ShockwaveFilter } from 'pixi-filters';
 import type { BattleSpeed, BattleStrings, PortraitState, WeatherKind } from '../types';
 import type { GameData } from '../systems/data';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
@@ -13,7 +14,8 @@ import { music } from '../audio';
 import { playSfx } from './sfx';
 import { Tweens, ease } from './tween';
 import { UnitView } from './unitView';
-import { FloatingNumbers, Particles, Weather, glowTexture, vignetteTexture } from './vfx';
+import { FxDirector, FX_RECIPES, fxQuality, type FxHost } from './fx';
+import { ComboCounter, FloatingNumbers, Particles, VFX_CAP, Weather, glowTexture, vignetteTexture } from './vfx';
 
 // --- layout (virtual pixels) --------------------------------------------------------------------------
 const BG_Y = 70;
@@ -86,8 +88,18 @@ export class BattleView {
   private readonly grade = new Container();
   private readonly cam = new Container();
   private readonly world = new Container();
-  private readonly particles = new Particles();
+  private readonly particles = new Particles(fxQuality.low ? Math.round(VFX_CAP / 2) : VFX_CAP);
   private readonly numbers = new FloatingNumbers();
+  private readonly combo: ComboCounter;
+  private readonly dir: FxDirector;
+  private readonly invertFilter = new ColorMatrixFilter();
+  private shockFilter: ShockwaveFilter | null = null;
+  private shockT = -1;
+  private invertFrames = 0;
+  private filtersKey = '';
+  private introActive = false;
+  private bossName = '';
+  private readonly ultIdx = new Map<string, number>();
   private readonly weather: Weather;
   private readonly cutIn: CutIn;
   private readonly dim = new Sprite(Texture.WHITE);
@@ -131,8 +143,33 @@ export class BattleView {
     this.gradeTarget = o.boss ? BOSS_GRADE : this.eraGrade;
     this.cutIn = new CutIn(o.assets.storyPortrait, this.ui);
     this.assets = o.assets;
+    this.combo = new ComboCounter(this.s.combo ?? '');
+    this.invertFilter.negative(false);
+    this.dir = new FxDirector(this.fxHost(), FX_RECIPES, this.stageFx);
     this.buildScene(o);
     this.consume(); // the 'start' event builds the formation
+    if (o.boss && this.bossName) {
+      this.introActive = true;
+      this.dir.bossIntro(this.bossName, this.s.bossTag ?? '', () => (this.introActive = false));
+    }
+  }
+
+  private readonly stageFx = new Container();
+
+  /** What the FX director needs from the view. */
+  private fxHost(): FxHost {
+    return {
+      particles: this.particles,
+      after: (d, fn) => this.fx.after(d, fn),
+      ui: this.ui,
+      shake: (a, d) => this.shake(a, d),
+      flash: (c, a, d) => this.flashOverlay(c, a, d),
+      invert: (n) => (this.invertFrames = Math.max(this.invertFrames, n)),
+      hitStop: (ms) => this.hitStop(ms),
+      shockwave: (x, y, k) => this.shockwave(x, y, k),
+      units: () => this.units.values(),
+      skillDuration: (id) => this.data.skills.skills.find((sk) => sk.id === id)?.effect.duration ?? 0,
+    };
   }
 
   private readonly assets: BattleAssets;
@@ -185,7 +222,9 @@ export class BattleView {
     this.dim.zIndex = Z_DIM;
     this.particles.container.zIndex = Z_FX;
     this.numbers.container.zIndex = Z_FX + 50;
-    this.world.addChild(this.dim, this.particles.container, this.numbers.container);
+    this.dir.layer.ground.zIndex = 2;
+    this.dir.layer.air.zIndex = Z_FX - 10;
+    this.world.addChild(this.dim, this.dir.layer.ground, this.dir.layer.air, this.particles.container, this.numbers.container);
     this.cam.addChild(this.world);
 
     this.grade.addChild(this.cam, this.weather.near);
@@ -204,7 +243,8 @@ export class BattleView {
     this.overlay.tint = 0xffffff;
     stage.addChild(this.overlay);
     this.banners = new Container();
-    stage.addChild(this.banners, this.cutIn.container);
+    this.combo.container.zIndex = Z_FX + 60;
+    stage.addChild(this.combo.container, this.banners, this.stageFx, this.cutIn.container);
     this.applyGrade();
   }
 
@@ -218,6 +258,7 @@ export class BattleView {
       const sheet = v.boss ? this.assets.boss : this.assets.unit(v.role);
       const u = new UnitView(v, sheet, role?.name ?? v.role, x ?? 180, y ?? 380);
       this.units.set(v.id, u);
+      if (v.boss && !ally) this.bossName = v.name;
       this.world.addChild(u.root);
       this.alive[v.side]++;
       if (ally) this.hooks.portrait(v.id, { energy: 0, ready: false, alive: true });
@@ -256,8 +297,10 @@ export class BattleView {
       if (st && st.alive) u.setHp(st.hp);
       if (u.side === 'ally') this.hooks.portrait(id, { energy: 0, ready: false, alive: !!st?.alive });
     }
+    this.dir.clear();
     this.cutIn.container.visible = false;
     this.cutIn.active = false;
+    this.introActive = false;
     this.dim.alpha = 0;
     this.dimHolds = 0;
     this.endWinner = this.battle.winner;
@@ -275,7 +318,7 @@ export class BattleView {
     for (const u of this.units.values()) u.frameTick();
 
     let scale = this.speed;
-    const frozen = this.freezeT > 0 || this.cutIn.active;
+    const frozen = this.freezeT > 0 || this.cutIn.active || this.introActive;
     if (this.freezeT > 0) this.freezeT -= rdt;
     if (this.slowT > 0) {
       this.slowT -= rdt;
@@ -294,6 +337,8 @@ export class BattleView {
         }
       }
       this.fx.update(dt);
+      this.dir.update(dt);
+      this.combo.update(dt, this.fx.time);
       this.particles.update(dt);
       this.numbers.update(dt);
       const t = this.fx.time;
@@ -309,11 +354,39 @@ export class BattleView {
       // frozen: keep bars/positions in sync without advancing time
       for (const u of this.units.values()) u.layout();
     }
+    if (this.introActive) this.particles.update(rdt); // the name-card dust still settles
     this.weather.update(rdt * (this.slowT > 0 ? SLOWMO_SCALE : 1));
     this.updateScene(rdt);
   }
 
+  private shockwave(x: number, y: number, k: number): void {
+    if (fxQuality.low) return;
+    if (!this.shockFilter) this.shockFilter = new ShockwaveFilter({ amplitude: 16, wavelength: 90, speed: 420, radius: 320, brightness: 1.08 });
+    this.shockFilter.amplitude = 16 * k;
+    this.shockFilter.center = { x: Math.round(x), y: Math.round(y) };
+    this.shockT = 0;
+  }
+
+  /** Grade filter plus the short-lived extras (crit colour inversion, shockwave). */
+  private syncFilters(rdt: number): void {
+    if (this.shockT >= 0) {
+      this.shockT += rdt;
+      if (this.shockFilter) this.shockFilter.time = this.shockT;
+      if (this.shockT > 0.7) this.shockT = -1;
+    }
+    const inv = this.invertFrames > 0;
+    if (inv) this.invertFrames--;
+    const key = `${inv ? 'i' : ''}${this.shockT >= 0 ? 's' : ''}`;
+    if (key === this.filtersKey) return;
+    this.filtersKey = key;
+    const list: Filter[] = [this.filter];
+    if (inv) list.push(this.invertFilter);
+    if (this.shockT >= 0 && this.shockFilter) list.push(this.shockFilter);
+    this.grade.filters = list;
+  }
+
   private updateScene(rdt: number): void {
+    this.syncFilters(rdt);
     // parallax drift (pixel-snapped) on the three backdrop layers
     const t = this.realTime;
     const amp = [10, 18, 28];
@@ -426,12 +499,16 @@ export class BattleView {
         const t = this.u(e.target);
         const p = this.plan(a.id);
         const start = Math.max(this.fx.time, p.free);
-        const walk = a.ranged ? WALK_RANGED : e.skillId === 'tujin' ? WALK_DASH : WALK;
-        p.hitBase = start + walk;
+        const tm = this.dir.recipe(e.skillId)?.timing;
+        const walk = tm?.walk ?? (a.ranged ? WALK_RANGED : e.skillId === 'tujin' ? WALK_DASH : WALK);
+        p.hitBase = start + walk + (tm?.windup ?? 0);
         p.hits = 0;
-        p.free = p.hitBase + RECOVER;
+        p.free = p.hitBase + (tm?.recover ?? RECOVER);
         p.dirty = true;
-        this.sched(start, () => this.beginAttack(a, t, walk));
+        this.sched(start, () => {
+          this.beginAttack(a, t, walk, e.skillId === 'tujin');
+          if (e.skillId) this.dir.attack(e.skillId, { caster: a, target: t });
+        });
         break;
       }
       case 'hit': {
@@ -440,10 +517,17 @@ export class BattleView {
         const p = this.plan(a.id);
         const at = Math.max(this.fx.time, p.hitBase + p.hits * HIT_GAP);
         p.hits++;
-        p.free = Math.max(p.free, at + RECOVER);
+        p.free = Math.max(p.free, at + (this.dir.recipe(e.skillId)?.timing?.recover ?? RECOVER));
         p.dirty = true;
         this.lastHitAt = Math.max(this.lastHitAt, at);
         this.sched(at, () => this.applyHit(e, a, t));
+        if (this.isUltimate(e.skillId) && e.skillId) {
+          const idx = this.ultIdx.get(a.id) ?? 0;
+          this.ultIdx.set(a.id, idx + 1);
+          const skillId = e.skillId;
+          const count = this.data.skills.skills.find((sk) => sk.id === skillId)?.hits ?? 1;
+          this.sched(at, () => this.dir.hit(skillId, { caster: a, target: t, index: idx, count }));
+        }
         break;
       }
       case 'skill': {
@@ -506,7 +590,7 @@ export class BattleView {
   // --- animations --------------------------------------------------------------------------------------
 
   /** Walk up to the target (melee) or throw something (ranged). */
-  private beginAttack(a: UnitView, t: UnitView, walk: number): void {
+  private beginAttack(a: UnitView, t: UnitView, walk: number, dash = false): void {
     if (!a.alive) return;
     a.setPose(0);
     if (a.ranged) {
@@ -521,7 +605,8 @@ export class BattleView {
     const dest = { ox: t.hx - dir * 38 - a.hx, oy: t.hy + 1 - a.hy };
     this.fx.to(a, dest, walk, ease.inQuad, { key: a.id + 'm' });
     // dust kicked up while running in
-    this.particles.burst(a.cx - dir * 10, a.root.y - 2, { count: 3, color: 0xc9d3e2, speed: [10, 30], angle: [-Math.PI * 0.9, -Math.PI * 0.6], life: [0.25, 0.4], size: [2, 3] });
+    this.dir.kick(a.cx - dir * 10, a.root.y - 2, -dir, dash);
+    if (dash) this.dir.trail(a, walk, 0.025, 0x8fd3ff);
   }
 
   private throwProjectile(a: UnitView, t: UnitView, flight: number): void {
@@ -570,7 +655,7 @@ export class BattleView {
 
     if (e.blocked || (e.damage === 0 && e.absorbed > 0)) {
       this.numbers.spawn(this.s.block, x, t.headY + 6, 'info');
-      this.particles.burst(x, y, { count: 6, color: 0x66e0e0, speed: [40, 90], life: [0.15, 0.3], additive: true });
+      if (!this.dir.ping(x, y, t.side === 'ally')) this.particles.burst(x, y, { count: 6, color: 0x66e0e0, speed: [40, 90], life: [0.15, 0.3], additive: true });
       playSfx('hit');
       return;
     }
@@ -593,7 +678,8 @@ export class BattleView {
       angle: [away[0], away[1]], gravity: 420, life: [0.18, 0.4], size: [2, 3], additive: true,
     });
     this.particles.burst(x, t.root.y - 2, { count: heavy ? 6 : 3, color: 0xb9c3d4, speed: [14, 46], angle: [-Math.PI * 0.95, -Math.PI * 0.05], life: [0.35, 0.6], size: [3, 4], grow: 4 });
-    this.impactCross(x, y, e.crit ? 0xffd23f : 0xffffff, heavy ? 1.5 : 1);
+    this.dir.hitFx({ x, y, footY: t.root.y, dir, crit: e.crit, heavy, melee: !a.ranged && !ult });
+    if (a.side === 'ally') this.combo.hit(this.fx.time);
 
     if (heavy) {
       this.hitStop(60 + Math.random() * 20);
@@ -606,21 +692,6 @@ export class BattleView {
       playSfx('hit');
     }
     if (ult) this.ultBurst(x, y);
-  }
-
-  private impactCross(x: number, y: number, color: number, k: number): void {
-    for (const [w, h] of [[Math.round(16 * k), 2], [2, Math.round(16 * k)]]) {
-      const s = new Sprite(Texture.WHITE);
-      s.anchor.set(0.5);
-      s.width = w;
-      s.height = h;
-      s.tint = color;
-      s.blendMode = 'add';
-      s.zIndex = Z_FX - 2;
-      s.position.set(Math.round(x), Math.round(y));
-      this.world.addChild(s);
-      this.fx.to(s, { alpha: 0 }, 0.1, ease.linear, { onDone: () => s.destroy() });
-    }
   }
 
   /** 绝技 landing: ring of sparks, bass hit, bigger shake. */
@@ -647,6 +718,8 @@ export class BattleView {
     playSfx('whoosh');
     playSfx('bass_hit');
     this.hooks.fx?.('cutin');
+    this.ultIdx.set(a.id, 0);
+    this.sched(this.fx.time + 0.02, () => this.dir.cast(skillId, { caster: a }));
     this.cutIn.play(a.side, this.skillName(skillId), () => {
       this.flashOverlay(0xffffff, 0.45, 0.1);
       this.hooks.fx?.('ult');
@@ -689,11 +762,8 @@ export class BattleView {
 
   private bossPhase(u: UnitView): void {
     this.banner(this.s.phase2);
-    this.flashOverlay(0xff3030, 0.5, 0.25);
-    this.hitStop(80);
-    this.shake(5, 0.4);
     this.gradeTarget = { ...BOSS_GRADE, red: BOSS_GRADE.red + 0.12, blue: BOSS_GRADE.blue - 0.06 };
-    this.particles.burst(u.cx, u.cy, { count: 20, color: [0xff3a2a, 0xff9a3a], speed: [60, 160], gravity: -60, life: [0.4, 0.8], size: [2, 3], additive: true });
+    this.dir.bossPhase(u);
     playSfx('phase');
     this.hooks.fx?.('phase');
   }
@@ -708,13 +778,24 @@ export class BattleView {
     u.status.clear();
     u.ready = false;
     if (u.side === 'ally') this.portrait(u);
+    // fly back in an arc, land with dust, bounce once, then blink out
     const dir = u.side === 'ally' ? -1 : 1;
-    this.fx.to(u, { kx: dir * 20, ox: u.ox, oy: u.oy }, 0.3, ease.outCubic, { key: u.id + 'k' });
+    this.fx.to(u, { kx: dir * 38, ox: u.ox, oy: u.oy }, 0.5, ease.outCubic, { key: u.id + 'k' });
     this.fx.to(u, { ox: 0, oy: 0 }, 0.3, ease.outQuad, { key: u.id + 'm' });
-    // blink out: 4 on/off flickers then gone
+    const land = (strong: boolean) => this.dir.kick(u.cx, u.root.y, -dir, strong);
+    this.fx.to(u, { hop: -26 }, 0.16, ease.outQuad, {
+      key: u.id + 'h',
+      onDone: () => this.fx.to(u, { hop: 0 }, 0.16, ease.inQuad, {
+        key: u.id + 'h',
+        onDone: () => {
+          land(true);
+          this.shake(1.5, 0.1);
+          this.fx.to(u, { hop: -8 }, 0.08, ease.outQuad, { key: u.id + 'h', onDone: () => this.fx.to(u, { hop: 0 }, 0.08, ease.inQuad, { key: u.id + 'h', onDone: () => land(false) }) });
+        },
+      }),
+    });
     const steps = [0.25, 1, 0.25, 1, 0.25, 0.7, 0];
-    steps.forEach((a, i) => this.sched(this.fx.time + i * 0.07, () => (u.fade = a)));
-    this.particles.burst(u.cx, u.root.y - 2, { count: 10, color: 0xb9c3d4, speed: [20, 70], angle: [-Math.PI, 0], life: [0.4, 0.8], size: [3, 5], grow: 5 });
+    steps.forEach((a, i) => this.sched(this.fx.time + 0.55 + i * 0.07, () => (u.fade = a)));
     playSfx('ko');
     this.hooks.fx?.('ko');
     if (this.alive[u.side] <= 0) this.finishingBlow(u);
@@ -722,15 +803,19 @@ export class BattleView {
 
   /** Last KO of a side: 0.6 s slow-motion with a zoom on the unit that fell. */
   private finishingBlow(u: UnitView): void {
-    this.slowT = this.data.battle.finishingSlowMoSeconds + 0.08;
-    this.hitStop(80);
+    const boss = u.boss && u.side === 'enemy';
+    this.slowT = this.data.battle.finishingSlowMoSeconds + 0.08 + (boss ? 0.6 : 0);
+    this.hitStop(boss ? 120 : 80);
+    if (boss) this.dir.bossFinish(u);
     const c = this.cam2;
     c.fx = Math.round(u.cx);
     c.fy = Math.round(u.cy);
-    this.ui.to(c, { z: 1.35 }, 0.25, ease.outCubic, { key: 'zoomIn' });
-    this.ui.to(c, { z: 1 }, 0.35, ease.inOutQuad, { key: 'zoomOut', delay: this.data.battle.finishingSlowMoSeconds });
-    this.flashOverlay(0xffffff, 0.3, 0.2);
-    this.shake(4, 0.3);
+    this.ui.to(c, { z: boss ? 1.5 : 1.35 }, 0.25, ease.outCubic, { key: 'zoomIn' });
+    this.ui.to(c, { z: 1 }, 0.35, ease.inOutQuad, { key: 'zoomOut', delay: this.data.battle.finishingSlowMoSeconds + (boss ? 0.6 : 0) });
+    if (!boss) {
+      this.flashOverlay(0xffffff, 0.3, 0.2);
+      this.shake(4, 0.3);
+    }
     this.hooks.fx?.('finish');
   }
 
@@ -745,12 +830,16 @@ export class BattleView {
       else if (u.side === winnerSide) u.setPose(2);
     }
     for (const u of this.units.values()) if (u.side === 'ally') this.hooks.portrait(u.id, { energy: u.energy / this.data.battle.energyMax, ready: false, alive: u.alive });
+    if (won && !skipped) this.dir.victory(this.s.stamp ?? '');
     playSfx(won ? 'victory' : 'defeat');
     this.hooks.fx?.('finish');
     this.dimHolds = 0;
     this.ui.to(this.dim, { alpha: 0 }, 0.2, ease.outQuad, { key: 'dim' });
     if (skipped) this.hooks.finished(won);
-    else this.fx.after(won ? 1.1 : 0.8, () => this.hooks.finished(won));
+    else this.fx.after(won ? 1.1 : 0.8, () => {
+      this.dir.hideStamp();
+      this.hooks.finished(won);
+    });
   }
 
   /** Raised-fist hop twice with sparkles. */

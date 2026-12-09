@@ -58,12 +58,21 @@ export function renderSettings(ui: Ui): HTMLElement {
       ui.refresh();
     }, { kind: s.autoUltimate ? 'primary' : 'plain' })),
     h('div', 'note', t('settings.autoSkillHint')));
+  const fxRow = h('div', 'setting',
+    h('div', 'kv', h('span', 'k', t('settings.fxQuality')), h('div', 'seg', ...(['high', 'low'] as const).map((q) =>
+      btn(t(q === 'high' ? 'settings.fxHigh' : 'settings.fxLow'), () => {
+        s.fxQuality = q;
+        persist();
+        ui.refresh();
+      }, { kind: (s.fxQuality ?? 'high') === q ? 'primary' : 'plain' })))),
+    h('div', 'note', t('settings.fxQualityHint')));
   wrap.append(
     h('div', 'paper block',
       slider(t('settings.music'), () => s.musicVolume, (v) => { s.musicVolume = v; persist(); }),
       slider(t('settings.sfx'), () => s.sfxVolume, (v) => { s.sfxVolume = v; persist(); }),
       h('div', 'setting', h('div', 'kv', h('span', 'k', t('settings.textSpeed'))), speedRow),
-      autoRow),
+      autoRow,
+      fxRow),
   );
 
   // export / import
