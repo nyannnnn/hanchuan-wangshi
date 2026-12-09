@@ -1,0 +1,135 @@
+/* S19 theme: design tokens, the one 9-slice pixel frame system, buttons, overlays and motion.
+   Frames are drawn by tools/draw_ui.py (Resurrect 64). Every panel, card, modal, toast and button uses these classes;
+   one art pixel is shown as 2 CSS px (--u), so frames stay crisp at any device pixel ratio. */
+:root {
+  /* spacing scale (4 px base) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  /* type scale: title / heading / body / caption (+ display for big numbers). Body and caption stay >= 15 px (STYLE.md section 7). */
+  --fs-cap: 15px; --fs-body: 16px; --fs-head: 20px; --fs-title: 26px; --fs-num: 32px;
+  /* colours (STYLE.md section 7): near-black blue ground, paper off-white, amber primary, red danger, teal info */
+  --c-title: #fff3d0;
+  --c-head: var(--amber);
+  --c-head-paper: var(--amber-dark);
+  --c-body: var(--text);
+  --c-body-paper: var(--paper-ink);
+  --c-cap: #b8b4d0;
+  --c-cap-paper: var(--paper-mute);
+  --c-info: var(--teal);
+  --c-danger: var(--red);
+  --c-ok: var(--good);
+  --frame: 8px; /* border width of a frame = 4 art pixels at 2x */
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-in: cubic-bezier(0.55, 0.05, 0.85, 0.4);
+  --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --shadow: 0 4px 0 rgba(8, 8, 20, 0.55);
+}
+
+/* --- the frame system --- */
+.sign, .paper, .plate, .gold, .well {
+  border: var(--frame) solid transparent;
+  border-image-slice: 4;
+  border-image-width: var(--frame);
+  border-image-repeat: stretch;
+  background-clip: padding-box;
+  image-rendering: pixelated;
+  box-shadow: var(--shadow);
+}
+.sign { border-image-source: url('../../assets/ui/ui_panel_wood.png'); background-color: var(--wood); color: var(--c-body); }
+.paper { border-image-source: url('../../assets/ui/ui_panel_paper.png'); background-color: var(--paper); color: var(--c-body-paper); }
+.plate { border-image-source: url('../../assets/ui/ui_panel_plate.png'); background-color: #1d1c36; color: var(--c-body); }
+.gold { border-image-source: url('../../assets/ui/ui_panel_gold.png'); background-color: #2c1c2a; color: var(--c-body); }
+.well { border-image-source: url('../../assets/ui/ui_panel_well.png'); background-color: #1a1a2e; color: var(--c-body); box-shadow: none; }
+.paper .k, .paper .note { color: var(--c-cap-paper); }
+
+/* --- buttons: face, bevel and bottom lip all come from the 9-slice art; the pressed art folds the lip flat --- */
+.btn {
+  appearance: none;
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--fs-body);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--sp-2) var(--sp-1);
+  border: var(--frame) solid transparent;
+  border-bottom-width: 12px;
+  border-image-slice: 4 4 6 4 fill;
+  border-image-width: 8px 8px 12px 8px;
+  border-image-repeat: stretch;
+  border-image-source: url('../../assets/ui/ui_btn_plain.png');
+  background: transparent;
+  color: var(--c-body);
+  image-rendering: pixelated;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.08s;
+}
+.btn.wide { flex: 1 1 0; }
+.btn.primary { border-image-source: url('../../assets/ui/ui_btn_primary.png'); color: #1a1208; }
+.btn.danger { border-image-source: url('../../assets/ui/ui_btn_danger.png'); color: #fff3d0; }
+.paper .btn.plain { border-image-source: url('../../assets/ui/ui_btn_paper.png'); color: var(--paper-ink); }
+.btn.pressed { border-image-source: url('../../assets/ui/ui_btn_plain_p.png'); padding: var(--sp-1) var(--sp-2) 0; filter: brightness(1.12); }
+.btn.primary.pressed { border-image-source: url('../../assets/ui/ui_btn_primary_p.png'); }
+.btn.danger.pressed { border-image-source: url('../../assets/ui/ui_btn_danger_p.png'); }
+.paper .btn.plain.pressed { border-image-source: url('../../assets/ui/ui_btn_paper_p.png'); }
+.btn.is-disabled { opacity: 0.55; filter: grayscale(0.7); }
+.btn-sub { font-size: var(--fs-cap); font-weight: 400; opacity: 0.85; }
+
+/* --- type hierarchy: title (HC Title, display) / heading / body / caption --- */
+.t-title { font: 900 var(--fs-title)/1.2 var(--font-title); letter-spacing: 0.1em; color: var(--c-title); }
+.t-head { font: 900 var(--fs-head)/1.25 var(--font-title); letter-spacing: 0.06em; color: var(--c-head); }
+.paper .t-head { color: var(--c-head-paper); }
+.t-cap { font-size: var(--fs-cap); color: var(--c-cap); }
+.paper .t-cap { color: var(--c-cap-paper); }
+
+/* --- overlays: eased open and close (closing classes are added by shell.ts, removed after the animation) --- */
+.sheet { animation: sheetIn 0.22s var(--ease-out) backwards; }
+.sheet.closing { animation: sheetOut 0.16s var(--ease-in) forwards; }
+.sheet-backdrop { animation: fadeIn 0.2s linear backwards; }
+.sheet-layer .closing.sheet-backdrop, .sheet-backdrop.closing { animation: fadeOut 0.16s linear forwards; }
+@keyframes sheetIn { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheetOut { to { transform: translateY(48px); opacity: 0; } }
+.modal { animation: modalIn 0.24s var(--ease-pop) backwards; }
+.modal.closing { animation: modalOut 0.14s var(--ease-in) forwards; }
+.modal-backdrop { animation: fadeIn 0.2s linear backwards; }
+.modal-backdrop.closing { animation: fadeOut 0.14s linear forwards; }
+@keyframes modalIn { from { transform: scale(0.86) translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes modalOut { to { transform: scale(0.94); opacity: 0; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; } }
+.toast { border-image-source: url('../../assets/ui/ui_panel_plate.png'); animation: toastIn 0.22s var(--ease-pop) backwards; }
+.toast.out { opacity: 0; transform: translateY(-8px); transition: opacity 0.3s, transform 0.3s; }
+@keyframes toastIn { from { transform: translateY(-16px) scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* --- numbers: a changing value pops (scale + brighten) while it counts --- */
+.num-pop { display: inline-block; animation: numPop 0.34s var(--ease-pop); }
+@keyframes numPop { 0% { transform: scale(1); filter: none; } 35% { transform: scale(1.22); filter: brightness(1.6); } 100% { transform: scale(1); filter: none; } }
+.num-down { animation-name: numPopDown; }
+@keyframes numPopDown { 0% { transform: scale(1); } 35% { transform: scale(0.88); color: var(--red); } 100% { transform: scale(1); } }
+
+/* --- idle shimmer on anything claimable: a stepped light bar sweeps across every ~2.4 s --- */
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: '';
+  position: absolute;
+  top: -10%; bottom: -10%; left: -40%;
+  width: 28%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 207, 0.55), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: shimmerSweep 2.6s steps(14) infinite;
+}
+@keyframes shimmerSweep { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+
+/* --- list stagger and tab transitions are driven by dom.ts (Web Animations); this class just hides until started --- */
+.stagger-wait { opacity: 0; }
+
+/* --- reduced motion: everything lands instantly, loops stop --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .shimmer::after { display: none; }
+}

@@ -15,8 +15,10 @@ const HORIZON = 455;
 interface Smoke { s: Sprite; vy: number; life: number; x0: number }
 
 /** Builds the pixel skyline scene (all rects on a 360x640 grid). Returns what needs animating. */
-function buildSkyline(): { layer: Container; windows: { g: Graphics; x: number; y: number; on: boolean; next: number }[]; chimneys: { x: number; y: number }[] } {
+function buildSkyline(): { layer: Container; windows: { g: Graphics; x: number; y: number; on: boolean; next: number }[]; chimneys: { x: number; y: number }[]; far: Container; near: Container; ground: Container; lampGlow: Graphics } {
   const layer = new Container();
+  const skyL = new Container(), farL = new Container(), nearL = new Container(), groundL = new Container();
+  layer.addChild(skyL, farL, nearL, groundL);
   const rng = new Rng(0x5eed1998);
   const g = new Graphics();
   // sky bands
@@ -30,12 +32,12 @@ function buildSkyline(): { layer: Container; windows: { g: Graphics; x: number; 
   circle(g, mx, my, 15, 0xe9edf8, 1);
   circle(g, mx - 5, my - 3, 3, 0xc2c9de, 1);
   circle(g, mx + 4, my + 5, 2, 0xc2c9de, 1);
-  layer.addChild(g);
+  skyL.addChild(g);
 
   // far skyline: dim silhouettes with a few factory chimneys
   const far = new Graphics();
   const chimneys: { x: number; y: number }[] = [];
-  for (let x = -6; x < VIRTUAL_W; ) {
+  for (let x = -34; x < VIRTUAL_W + 34; ) {
     const w = rng.int(18, 38), hh = rng.int(34, 92);
     rect(far, x, HORIZON - hh + 30, w, hh + 6, 0x1c2040);
     if (rng.chance(0.25)) {
@@ -46,13 +48,13 @@ function buildSkyline(): { layer: Container; windows: { g: Graphics; x: number; 
     }
     x += w + rng.int(0, 3);
   }
-  rect(far, 0, HORIZON + 18, VIRTUAL_W, 40, 0x1c2040);
-  layer.addChild(far);
+  rect(far, -34, HORIZON + 18, VIRTUAL_W + 68, 40, 0x1c2040);
+  farL.addChild(far);
 
   // near skyline: darker, taller, with lit windows
   const near = new Graphics();
   const wins: { x: number; y: number }[] = [];
-  for (let x = -10; x < VIRTUAL_W; ) {
+  for (let x = -34; x < VIRTUAL_W + 34; ) {
     const w = rng.int(34, 64), hh = rng.int(70, 150);
     const top = HORIZON + 50 - hh;
     rect(near, x, top, w, hh + 40, 0x12142a);
@@ -63,32 +65,34 @@ function buildSkyline(): { layer: Container; windows: { g: Graphics; x: number; 
     }
     x += w + rng.int(0, 4);
   }
-  layer.addChild(near);
+  nearL.addChild(near);
   const windows = wins.map((w) => {
     const wg = new Graphics();
     const on = rng.chance(0.7);
     const col = rng.chance(0.12) ? 0x3aa6a0 : 0xe0a030;
     rect(wg, w.x, w.y, 4, 5, col, on ? 0.95 : 0.0);
-    layer.addChild(wg);
+    nearL.addChild(wg);
     return { g: wg, x: w.x, y: w.y, on, next: rng.next() * 8 };
   });
 
   // ground: snowy street with a lamp
   const ground = new Graphics();
   const gy = HORIZON + 40;
-  rect(ground, 0, gy, VIRTUAL_W, VIRTUAL_H - gy, 0x1c2038);
-  rect(ground, 0, gy, VIRTUAL_W, 3, 0x6a7090);
-  for (let i = 0; i < 6; i++) rect(ground, 0, gy + 3 + i * 6, VIRTUAL_W, 6, [0x353a5a, 0x2c3050, 0x252a46, 0x1f2340, 0x1a1e38, 0x151830][i]);
+  rect(ground, -34, gy, VIRTUAL_W + 68, VIRTUAL_H - gy, 0x1c2038);
+  rect(ground, -34, gy, VIRTUAL_W + 68, 3, 0x6a7090);
+  for (let i = 0; i < 6; i++) rect(ground, -34, gy + 3 + i * 6, VIRTUAL_W + 68, 6, [0x353a5a, 0x2c3050, 0x252a46, 0x1f2340, 0x1a1e38, 0x151830][i]);
   for (let i = 0; i < 40; i++) rect(ground, rng.int(0, VIRTUAL_W - 6), gy + 6 + rng.int(0, 90), rng.int(3, 8), 1, 0x8a93b4, 0.5);
   // lamp (left) with a warm cone of light
   const lx = 64;
-  for (let r = 70; r > 8; r -= 8) circle(ground, lx, gy - 78, r, 0xe0a030, 0.045);
+  const lampGlow = new Graphics();
+  for (let r = 70; r > 8; r -= 8) circle(lampGlow, lx, gy - 78, r, 0xe0a030, 0.045);
+  groundL.addChild(lampGlow);
   rect(ground, lx - 1, gy - 78, 3, 80, 0x0b0b16);
   rect(ground, lx - 1, gy - 80, 14, 3, 0x0b0b16);
   rect(ground, lx + 9, gy - 78, 6, 3, 0xffd070);
   rect(ground, lx + 8, gy - 75, 8, 4, 0xe0a030, 0.5);
-  layer.addChild(ground);
-  return { layer, windows, chimneys };
+  groundL.addChild(ground);
+  return { layer, windows, chimneys, far: farL, near: nearL, ground: groundL, lampGlow };
 }
 
 function circle(g: Graphics, cx: number, cy: number, r: number, color: number, alpha: number): void {
@@ -99,7 +103,7 @@ function circle(g: Graphics, cx: number, cy: number, r: number, color: number, a
 }
 
 /** Shows the title and resolves with the player's choice. The scene is torn down before it resolves. */
-export async function showTitle(root: HTMLElement, opts: { canContinue: boolean }): Promise<TitleChoice> {
+export async function showTitle(root: HTMLElement, opts: { canContinue: boolean; onReady?: () => void }): Promise<TitleChoice> {
   const wrap = h('div', 'intro title');
   const stage = h('div', 'ti-stage');
   wrap.append(stage);
@@ -119,11 +123,15 @@ export async function showTitle(root: HTMLElement, opts: { canContinue: boolean 
   const snowBack = createSnow(60);
   const snowFront = createSnow(34);
   snowFront.layer.alpha = 1;
-  app.stage.addChild(snowBack.layer, snowFront.layer);
+  // a third, chunky layer right in front of the lens: 2x flakes drifting faster (parallax depth)
+  const snowNear = createSnow(14);
+  snowNear.layer.scale.set(2);
+  snowNear.layer.alpha = 0.9;
+  app.stage.addChild(snowBack.layer, snowFront.layer, snowNear.layer);
 
   // chimney smoke: little grey squares rising and fading
   const smokeLayer = new Container();
-  app.stage.addChildAt(smokeLayer, 1);
+  sky.far.addChild(smokeLayer); // the smoke drifts with the far skyline
   const smoke: Smoke[] = [];
   const rng = new Rng(7);
   let smokeTimer = 0;
@@ -133,6 +141,13 @@ export async function showTitle(root: HTMLElement, opts: { canContinue: boolean 
     clock += dt;
     snowBack.update(dt);
     snowFront.update(dt * 1.4);
+    snowNear.update(dt * 2.2);
+    // slow camera sway: far, near and street layers shift by different amounts (rounded to whole virtual pixels)
+    const sway = Math.sin(clock * 0.3);
+    sky.far.x = Math.round(sway * 4);
+    sky.near.x = Math.round(sway * 9);
+    sky.ground.x = Math.round(sway * 15);
+    sky.lampGlow.alpha = 0.85 + Math.sin(clock * 7.3) * 0.06 + Math.sin(clock * 2.1) * 0.09;
     smokeTimer -= dt;
     if (smokeTimer <= 0 && sky.chimneys.length) {
       smokeTimer = 0.45;
@@ -187,7 +202,7 @@ export async function showTitle(root: HTMLElement, opts: { canContinue: boolean 
       resolve(c);
     };
     const confirm = () => {
-      const box = h('div', 'box', t('titleScreen.overwrite'),
+      const box = h('div', 'box sign', t('titleScreen.overwrite'),
         h('div', 'row', btn(t('common.cancel'), () => layer.remove()), btn(t('common.confirm'), () => done('new'), { kind: 'danger' })));
       const layer = h('div', 'ti-confirm', box);
       stage.append(layer);
@@ -195,5 +210,6 @@ export async function showTitle(root: HTMLElement, opts: { canContinue: boolean 
     const menu = h('div', 'ti-menu', btn(t('titleScreen.start'), () => (opts.canContinue ? confirm() : done('new')), { kind: opts.canContinue ? 'plain' : 'primary' }));
     if (opts.canContinue) menu.prepend(btn(t('titleScreen.continue'), () => done('continue'), { kind: 'primary' }));
     stage.append(h('div', 'ti-ui', h('h1', 'ti-logo', t('title')), h('div', 'ti-rule'), menu));
+    opts.onReady?.();
   });
 }

@@ -612,6 +612,52 @@
         "vfx_pvfx_berserk"
       ],
       "changes": "Cut into one-row strips and snapped to the Resurrect 64 palette (tools/import_pvfx.py)."
+    },
+    {
+      "name": "PVFX Foundry hub effects (5 sprite sheets)",
+      "author": "Pixel VFX Studio (PVFX Foundry thirteen sprite sheets)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "third_party/pvfx-foundry-thirteen-spritesheets",
+      "use": "Street hub: coin pickups, combo flash, level-up and star bursts, night-market lantern glow",
+      "assets": [
+        "vfx_pvfx_coin_pickup",
+        "vfx_pvfx_combo_flash",
+        "vfx_pvfx_level_up",
+        "vfx_pvfx_star_burst_pickup",
+        "vfx_pvfx_lantern_glow"
+      ],
+      "changes": "Cut into one-row strips and snapped to the Resurrect 64 palette (tools/import_pvfx.py)."
+    },
+    {
+      "name": "Kenney Interface Sounds, Impact Sounds, RPG Audio",
+      "author": "Kenney (kenney.nl)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://kenney.nl/assets/interface-sounds, https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+      "use": "Interface, coin, hit, KO and result sounds (win, victory, lose, defeat, bass hit are layered mixes)",
+      "assets": [
+        "click",
+        "close",
+        "open",
+        "error",
+        "coin",
+        "buy",
+        "hit",
+        "hit_heavy",
+        "crit",
+        "ko",
+        "skill",
+        "whoosh",
+        "ready",
+        "phase",
+        "win",
+        "victory",
+        "lose",
+        "defeat",
+        "bass_hit"
+      ],
+      "changes": "Converted to mono 32 kHz 64 kbps MP3; the result sounds are layered, pitched and filtered with ffmpeg (tools/make_sfx.py)."
     }
   ]
 }

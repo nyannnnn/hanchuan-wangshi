@@ -245,7 +245,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
           d: e.duration, v: Math.round(e.value * 100), h: skill.hits, m: Math.round(skill.mSkill * 100),
         });
         const play = btn(t('char.demo'), () => stage?.ultimate(), { kind: 'primary' });
-        body.append(h('div', 'cv-card ult',
+        body.append(h('div', 'cv-card plate ult',
           h('div', 'cv-card-head', h('span', 'cv-tag', t('char.ultSkill')), h('span', 'cv-ult-name', skill.name)),
           h('div', 'cv-ult-text', txt),
           h('div', 'cv-ult-meta', h('span', '', t('char.energyNeed', { n: data.battle.energyMax })), skill.mSkill > 0 ? h('span', '', t('char.damage', { n: String(skill.mSkill) })) : null, skill.hits > 1 ? h('span', '', t('char.hits', { n: skill.hits })) : null),
@@ -253,7 +253,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       }
       const gc = c.kind === 'gacha' ? gachaCard(c, data) : null;
       if (gc) {
-        const card = h('div', 'cv-card rarity',
+        const card = h('div', 'cv-card plate rarity',
           h('div', 'cv-card-head', h('span', 'cv-tag', t('gacha.passive')), h('span', 'cv-ult-name', gc.passive?.name ?? t('gacha.noPassive'))),
           gc.passiveText ? h('div', 'cv-ult-text', gc.passiveText) : null,
           h('div', 'cv-flavor', gc.recruit.blurb));
@@ -278,7 +278,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       const hp = maxHp(stats, c.level, data);
       const high = c.loyalty >= data.loyalty.highThreshold;
       const low = c.loyalty < data.loyalty.lowThreshold;
-      body.append(h('div', 'cv-card',
+      body.append(h('div', 'cv-card plate',
         h('h3', 'cv-h', t('char.statsTitle')),
         ...rows,
         h('div', 'cv-stat hp', h('span', 'cv-stat-k', 'HP'), h('span', 'cv-stat-v wide', String(Math.round(hp)))),
@@ -314,7 +314,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
         off.classList.add('mini');
         return h('div', 'cv-worn-row', row, off);
       });
-      body.append(h('div', 'cv-card',
+      body.append(h('div', 'cv-card plate',
         h('h3', 'cv-h', t('char.gearTitle')),
         slotRow,
         ...detail,
@@ -346,13 +346,13 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
           done(t('brothers.levelUpDone', { n: now.level }), 'levelUp');
         }, { kind: 'primary', wide: true, sub: formatMoney(cost), disabled: state.money < cost, reason: t('toast.noMoney') }));
       }
-      body.append(h('div', 'cv-card', h('h3', 'cv-h', t('char.upgrade')), ...lvl));
+      body.append(h('div', 'cv-card plate', h('h3', 'cv-h', t('char.upgrade')), ...lvl));
 
       // assignment
       const away = c.assignment.kind === 'favor';
       const mk = (label: string, active: boolean, run: () => void) => btn(label, away ? () => {} : run, { kind: active ? 'primary' : 'plain', disabled: away, reason: t('brothers.away') });
       const set = (a: BrotherState['assignment']) => { const r = assign(state, c.id, a, data); if (r.ok) done(t('brothers.assigned')); else refuse(failText(r.reason)); };
-      body.append(h('div', 'cv-card',
+      body.append(h('div', 'cv-card plate',
         h('h3', 'cv-h', t('char.assignTitle')),
         h('div', 'cv-note', assignmentText(ui, c)),
         h('div', 'seg',

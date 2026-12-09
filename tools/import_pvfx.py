@@ -29,6 +29,8 @@ EFFECTS = [
     "movement/speed-lines", "movement/knockback-trail", "movement/skid-dust",
     "smoke/landing-dust", "smoke/dust-puff",
     "status/power-up-aura", "status/berserk",
+    # S19 hub: coin and level-up feedback, combo flash, lantern glow for the night market
+    "ui/coin-pickup", "ui/combo-flash", "ui/level-up", "ui/star-burst-pickup", "ambient/lantern-glow",
 ]
 
 

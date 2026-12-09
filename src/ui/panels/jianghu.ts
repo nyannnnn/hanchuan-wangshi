@@ -6,11 +6,11 @@ import {
 import { formatCnNumber, formatMoney } from '../../systems/format';
 import type { EventEffect, GameState } from '../../types';
 import type { Ui } from '../context';
-import { btn, buyFx, failText, h, toast, refuse } from '../dom';
+import { numSpan, btn, buyFx, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
 import { durationText } from '../names';
 
-function kv(k: string, v: string): HTMLElement {
+function kv(k: string, v: string | HTMLElement): HTMLElement {
   return h('div', 'kv', h('span', 'k', k), h('span', 'v', v));
 }
 
@@ -113,9 +113,9 @@ function statsBlock(state: GameState, data: GameData): HTMLElement {
     kv(t('jianghu.statEra'), t('jianghu.eraName', { name: data.eras.eras.find((e) => e.era === currentEraNumber(state, data))?.name ?? '' })),
     kv(t('jianghu.statPlay'), durationText(state.clock.playSeconds)),
     kv(t('jianghu.statEarned'), formatMoney(state.stats.totalMoneyEarned)),
-    kv(t('jianghu.statWins'), String(state.stats.battlesWon)),
-    kv(t('jianghu.statBrothers'), String(state.brothers.length)),
-    kv(t('jianghu.statRecruited'), String(state.stats.recruited)),
+    kv(t('jianghu.statWins'), numSpan('st:wins', state.stats.battlesWon)),
+    kv(t('jianghu.statBrothers'), numSpan('st:bro', state.brothers.length)),
+    kv(t('jianghu.statRecruited'), numSpan('st:rec', state.stats.recruited)),
     kv(t('jianghu.statNodes'), `${ownedNodes(state, data).length}/${data.turf.nodes.length}`),
     kv(t('jianghu.statBusinesses'), String(Object.keys(state.businesses).length)),
   );

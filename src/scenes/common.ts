@@ -1,8 +1,9 @@
 // Shared Pixi helpers for the hub and map scenes: textures, snow, particle bursts, text.
-import { Assets, Container, Graphics, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js';
+import { Assets, Container, Graphics, NineSliceSprite, Sprite, Text, Texture, type TextStyleOptions } from 'pixi.js';
 import manifest from '../../assets/manifest.json';
 import type { AssetManifest } from '../types';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
+import { preloadHubFx } from './hubfx';
 
 // Vite resolves each PNG to a base-relative URL; keys look like "/assets/buildings/x.png".
 const urls = import.meta.glob('/assets/**/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
@@ -61,6 +62,28 @@ export function rect(g: Graphics, x: number, y: number, w: number, h: number, co
 }
 
 /** 1-px pixel border (drawn as four rects so it stays crisp). */
+/** The 9-slice frames of tools/draw_ui.py, used by Pixi scenes so signboards match the HTML UI. Load once before building a scene. */
+export type FrameKind = 'wood' | 'paper' | 'plate' | 'gold' | 'well';
+export async function preloadFrames(): Promise<void> {
+  await Promise.all((['wood', 'paper', 'plate', 'gold', 'well'] as FrameKind[]).map((k) => loadAsset(`ui_panel_${k}`)));
+  await preloadHubFx();
+}
+/** A framed panel of `w` x `h` virtual px (frame drawn at 2x like the CSS ones), with an optional fill behind the transparent centre. */
+export function panelFrame(kind: FrameKind, x: number, y: number, w: number, h: number, fill = 0x14101c, fillAlpha = 0.85): Container {
+  const c = new Container();
+  const tex = cache.get(`ui_panel_${kind}`);
+  const bg = new Graphics();
+  rect(bg, 4, 4, w - 8, h - 8, fill, fillAlpha);
+  c.addChild(bg);
+  if (tex) {
+    const n = new NineSliceSprite({ texture: tex, leftWidth: 4, topHeight: 4, rightWidth: 4, bottomHeight: 4, width: Math.round(w / 2), height: Math.round(h / 2) });
+    n.scale.set(2);
+    c.addChild(n);
+  }
+  c.position.set(Math.round(x), Math.round(y));
+  return c;
+}
+
 export function border(g: Graphics, x: number, y: number, w: number, h: number, color: number, thick = 2): Graphics {
   rect(g, x, y, w, thick, color);
   rect(g, x, y + h - thick, w, thick, color);

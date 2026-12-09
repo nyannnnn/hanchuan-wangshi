@@ -16,7 +16,7 @@ import type { GameData } from '../systems/data';
 import { districtEra, findNode } from '../systems/turf';
 import { activeSynergies } from '../systems/synergies';
 import { brotherPortraitId } from '../ui/portraits';
-import { assetUrl } from './common';
+import { assetUrl, hasAsset, loadAsset } from './common';
 import type { BattleSceneResult, BattleSpeed, GameState, WeatherKind } from '../types';
 
 /** Portrait of an ally for the HUD: the brother's own (protagonist look, story, gacha art, or the role portrait the character view uses). */
@@ -90,6 +90,16 @@ export async function startBattleScene(
 
   const roles = [...cfg.allies, ...cfg.enemies].map((u) => u.role);
   const assets = await loadBattleAssets(roles, district);
+  // 绝技 cut-in portraits: each ally's own (same helper as the character view and HUD), enemies use their role portrait
+  const portraits: Record<string, Texture> = {};
+  for (const u of cfg.allies) {
+    const b = state.brothers.find((x) => x.id === u.id);
+    const id = b ? brotherPortraitId(state, data, b) : `portrait_role_${u.role}_a`;
+    if (hasAsset(id)) portraits[u.id] = await loadAsset(id);
+  }
+  for (const r of new Set(cfg.enemies.map((u) => u.role))) {
+    if (hasAsset(`portrait_role_${r}_a`)) portraits[`role:${r}`] = await loadAsset(`portrait_role_${r}_a`);
+  }
   const strings = zh.battle as Record<string, string>;
   const cleared = !!nodeId && !!state.turf[nodeId]?.cleared;
 
@@ -122,6 +132,7 @@ export async function startBattleScene(
   view = new BattleView({
     app, battle, data, assets, strings, era, boss: node?.eraBoss ?? squads?.enemies.some((u) => u.boss) ?? false, weather: battleDebug.weather ?? (era >= 3 ? 'rain' : 'snow'),
     setAuto: (on) => (cfg.autoUltimate = on),
+    portraits,
     hooks: {
       portrait: (id, st) => hud?.setPortrait(id, st),
       finished: (won) => {

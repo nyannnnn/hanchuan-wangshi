@@ -52,11 +52,11 @@ export function playStory(opts: StoryOptions): Promise<void> {
   const left = h('img', 'st-char left');
   const right = h('img', 'st-char right');
   stage.append(bgA, bgB, left, right, h('div', 'st-vignette'));
-  const name = h('div', 'st-name');
+  const name = h('div', 'st-name sign');
   const text = h('div', 'st-text');
   const next = h('div', 'st-next', '▼');
   next.hidden = true;
-  const box = h('div', 'st-box', name, text, next);
+  const box = h('div', 'st-box plate', name, text, next);
   const notices = h('div', 'st-notices');
   const autoBtn = btn(t('story.auto'), () => setAuto(!auto));
   const skipBtn = btn(t('story.skip'), () => setSkip(!skip));

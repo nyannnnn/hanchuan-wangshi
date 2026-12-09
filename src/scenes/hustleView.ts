@@ -9,7 +9,8 @@ import { formatMoney } from '../systems/format';
 import type { Game } from '../ui/game';
 import { t } from '../ui/i18n';
 import { playSfx } from '../ui/sound';
-import { COLORS, border, createBursts, label, rect } from './common';
+import { COLORS, border, panelFrame, createBursts, label, rect } from './common';
+import { createEmote, createHubFx } from './hubfx';
 import { FOLK_H, makeFolk, type Folk } from './pixelFolk';
 
 export interface HustleEnv {
@@ -53,7 +54,8 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
   const offerLayer = new Container();
   const bannerLayer = new Container();
   const fightLayer = new Container();
-  front.addChild(walkerLayer, offerLayer, bursts.layer, popLayer, meterLayer, bannerLayer, fightLayer);
+  const fxc = createHubFx();
+  front.addChild(walkerLayer, offerLayer, bursts.layer, fxc.root, popLayer, meterLayer, bannerLayer, fightLayer);
 
   // ---------- pops (coin numbers, labels) ----------
   const pops: Pop[] = [];
@@ -95,7 +97,8 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     const weak = r.efficiency < 0.3;
     const text = r.paid > 0 ? `+${formatMoney(r.paid)}` : '+0';
     pop(text, gx, gy - 18, weak ? 0xa8a8c0 : GOLD, weak ? 15 : 18);
-    bursts.burst(gx, gy - 6, weak ? 0x8a90a8 : GOLD, weak ? 3 : 6);
+    if (weak) bursts.burst(gx, gy - 6, 0x8a90a8, 3);
+    else fxc.play('coin_pickup', gx, gy - 12);
     if (r.rushStarted) startRushFx(id, gx);
     return true;
   }
@@ -104,8 +107,9 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     playAudio('bass_hit');
     const s = env.sprite(id);
     const x = s ? s.x + env.worldX() : gx;
-    bursts.burst(x, groundY - 60, GOLD, 22);
-    bursts.burst(x, groundY - 60, 0xffffff, 10);
+    fxc.play('combo_flash', x, groundY - 60, { scale: 2, additive: true });
+    fxc.play('star_burst_pickup', x, groundY - 70, { scale: 2 });
+    bursts.burst(x, groundY - 60, GOLD, 10);
     pop(t('hustle.rush'), x, groundY - 130, GOLD, 24, 1.2);
     flashAmt = 0.35;
   }
@@ -200,8 +204,7 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
   meterText.anchor.set(0.5, 0);
   meterText.position.set(VIRTUAL_W / 2, METER_Y + 4);
   meterLayer.addChild(meterBg, meterFill, meterText);
-  rect(meterBg, METER_X, METER_Y, METER_W, 40, 0x1a1420, 0.88);
-  border(meterBg, METER_X, METER_Y, METER_W, 40, COLORS.amber, 2);
+  meterLayer.addChildAt(panelFrame('gold', METER_X, METER_Y, METER_W, 40, 0x1a1420, 0.88), 0);
   let meterStr = '';
 
   function drawMeter(time: number): void {
@@ -238,6 +241,7 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
 
   // ---------- street walkers ----------
   const walkers: Walker[] = [];
+  const emotes = new Set<{ em: NonNullable<ReturnType<typeof createEmote>>; owner: Container }>();
   const WALK_FEET_Y = groundY + 118;
   function spawnWalker(kind: string): void {
     const dir: 1 | -1 = game.withRng((r) => (r.chance(0.5) ? 1 : -1));
@@ -246,13 +250,20 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     const box = new Container();
     box.addChild(folk.root);
     const bubble = new Container();
-    const bg = new Graphics();
-    rect(bg, -9, 0, 18, 18, 0xfff4cf);
-    border(bg, -9, 0, 18, 18, COLORS.ink, 2);
-    rect(bg, -2, 3, 4, 8, COLORS.red);
-    rect(bg, -2, 13, 4, 3, COLORS.red);
-    rect(bg, -2, 18, 4, 3, 0xfff4cf);
-    bubble.addChild(bg);
+    const em = createEmote('alert-exclaim');
+    if (em) {
+      bubble.addChild(em.sprite);
+      em.sprite.y = 20;
+      emotes.add({ em, owner: bubble });
+    } else {
+      const bg = new Graphics(); // fallback if the emote sheet is missing
+      rect(bg, -9, 0, 18, 18, 0xfff4cf);
+      border(bg, -9, 0, 18, 18, COLORS.ink, 2);
+      rect(bg, -2, 3, 4, 8, COLORS.red);
+      rect(bg, -2, 13, 4, 3, COLORS.red);
+      rect(bg, -2, 18, 4, 3, 0xfff4cf);
+      bubble.addChild(bg);
+    }
     bubble.position.set(0, -FOLK_H - 24);
     box.addChild(bubble);
     box.eventMode = 'static';
@@ -273,7 +284,8 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     const o = game.withRng((r) => claimWalker(game.state, w.kind, game.now(), r, game.data));
     outcomePop(o, w.box.x, w.box.y - FOLK_H - 8);
     playSfx(o.kind === 'heatUp' ? 'error' : 'coin');
-    bursts.burst(w.box.x, w.box.y - FOLK_H / 2, o.kind === 'heatUp' ? 0xff5030 : o.kind === 'heatDown' ? 0x60d0ff : GOLD, 14);
+    if (o.kind === 'heatUp' || o.kind === 'heatDown') bursts.burst(w.box.x, w.box.y - FOLK_H / 2, o.kind === 'heatUp' ? 0xff5030 : 0x60d0ff, 14);
+    else fxc.play('star_burst_pickup', w.box.x, w.box.y - FOLK_H / 2, { scale: 2 });
     game.saveNow();
   }
   function outcomePop(o: WalkerOutcome, x: number, y: number): void {
@@ -463,15 +475,14 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
       f.stop = 0.07;
       f.shakeT = 0.22;
       f.shakeAmp = 4.5;
-      f.fx.burst(ex, ey, GOLD, 16);
-      f.fx.burst(ex, ey, 0xffffff, 8);
+      fxc.play('crit_hit', ex, ey, { scale: 1 });
+      f.fx.burst(ex, ey, GOLD, 10);
       fightPop(`${r.damage}!`, ex, ey - 24, GOLD, 30);
     } else {
       playSfx('hit');
       f.shakeT = 0.14;
       f.shakeAmp = 2;
-      f.fx.burst(ex, ey, 0xffffff, 5);
-      f.fx.burst(ex, ey, COLORS.amber, 3);
+      fxc.play('punch_hit', ex, ey, { scale: 2 });
       fightPop(String(r.damage), ex + (Math.random() - 0.5) * 20, ey - 20, 0xffffff, 18);
     }
     if (f.b.result === 'win') {
@@ -603,8 +614,9 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
       banner.visible = true;
       bannerT = 0;
       flashAmt = 0.4;
-      bursts.burst(VIRTUAL_W / 2, 90, GOLD, 26);
-      bursts.burst(VIRTUAL_W / 2, 90, 0xff5030, 16);
+      fxc.play('combo_flash', VIRTUAL_W / 2, 90, { scale: 4, additive: true });
+      bursts.burst(VIRTUAL_W / 2, 90, GOLD, 12);
+      for (const l of lanterns) fxc.loop('lantern_glow', l.baseX, l.g.y + 8, game.state.hustle.nightLeft + 1, { scale: 2, alpha: 0.85 });
     }
     prevNight = on;
     nightK += ((on ? 1 : 0) - nightK) * Math.min(1, dt * 2.5);
@@ -615,7 +627,7 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
       for (const l of lanterns) {
         const sw = Math.sin(time * 1.6 + l.phase) * 2;
         l.g.x = Math.round(l.baseX + sw);
-        l.glow.alpha = 0.55 + Math.sin(time * 5 + l.phase * 3) * 0.12;
+        l.glow.alpha = 0.3 + Math.sin(time * 5 + l.phase * 3) * 0.08;
       }
     }
     if (bannerT >= 0) {
@@ -656,6 +668,11 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
     update(dt) {
       time += dt;
       bursts.update(dt);
+      fxc.update(dt);
+      for (const e of emotes) {
+        if (e.owner.destroyed) emotes.delete(e);
+        else e.em.tick(time);
+      }
       updatePops(dt);
       updateWalkers(dt);
       updateOffer(dt);

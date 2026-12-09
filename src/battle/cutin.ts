@@ -1,6 +1,6 @@
 // 绝技 cut-in: a dark band slides across, a big portrait and the skill name slide in from opposite sides,
 // speed lines streak past. Runs on real time (the battle is frozen while it plays).
-import { Container, Sprite, Text, Texture } from 'pixi.js';
+import { Container, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { VIRTUAL_W } from '../core/stage';
 import { Tweens, ease } from './tween';
 
@@ -10,10 +10,22 @@ const LINES = 22;
 
 interface Line { s: Sprite; v: number }
 
+/** Head and shoulders only: exactly the band's height at 2x (62 rows, starting a tenth down), so the texture is cropped instead of masked. */
+const cropCache = new WeakMap<Texture, Texture>();
+function cropPortrait(tex: Texture): Texture {
+  const hit = cropCache.get(tex);
+  if (hit) return hit;
+  const f = tex.frame;
+  const out = new Texture({ source: tex.source, frame: new Rectangle(f.x, f.y + Math.round(f.height * 0.1), f.width, Math.min(f.height - Math.round(f.height * 0.1), BAND_H / 2)) });
+  cropCache.set(tex, out);
+  return out;
+}
+
 export class CutIn {
   readonly container = new Container();
   active = false;
   private readonly band = new Container();
+  private readonly edges = new Container();
   private readonly portrait: Sprite;
   private readonly name: Text;
   private readonly shines: { s: Sprite; off: number; a: number }[] = [];
@@ -35,20 +47,16 @@ export class CutIn {
       e.y = y;
       return e;
     };
-    this.band.addChild(bg, edge(0), edge(BAND_H - 2));
+    this.band.addChild(bg);
     this.band.y = BAND_Y;
     this.container.addChild(this.band);
+    this.edges.addChild(edge(0), edge(BAND_H - 2));
+    this.edges.y = BAND_Y;
 
-    this.portrait = new Sprite(portrait);
+    this.portrait = new Sprite(cropPortrait(portrait));
     this.portrait.anchor.set(0.5, 0);
     this.portrait.scale.set(2);
-    const mask = new Sprite(Texture.WHITE);
-    mask.width = VIRTUAL_W;
-    mask.height = BAND_H + 70;
-    mask.position.set(0, BAND_Y - 60);
-    this.container.addChild(mask);
-    this.portrait.mask = mask;
-    this.container.addChild(this.portrait);
+    this.container.addChild(this.portrait, this.edges);
 
     for (let i = 0; i < LINES; i++) {
       const s = new Sprite(Texture.WHITE);
@@ -84,9 +92,13 @@ export class CutIn {
     }
   }
 
-  /** Plays the whole cut-in (about 0.8 s of real time) and calls `done` at the end. */
-  play(side: 'ally' | 'enemy', skillName: string, done: () => void): void {
+  /**
+   * Plays the whole cut-in (about 0.8 s of real time) and calls `done` at the end.
+   * `portrait` is the acting unit's own portrait (the stand-in is used when omitted).
+   */
+  play(side: 'ally' | 'enemy', skillName: string, done: () => void, portrait?: Texture): void {
     this.active = true;
+    if (portrait) this.portrait.texture = cropPortrait(portrait);
     this.dir = side === 'ally' ? 1 : -1;
     this.container.visible = true;
     this.name.text = skillName;
@@ -97,7 +109,7 @@ export class CutIn {
     const pState = { x: side === 'ally' ? -200 : VIRTUAL_W + 200 };
     const nState = { x: side === 'ally' ? VIRTUAL_W + 260 : -260 };
     const bState = { x: -VIRTUAL_W * this.dir };
-    this.portrait.position.set(pState.x, BAND_Y - 40);
+    this.portrait.position.set(pState.x, BAND_Y);
     this.name.position.set(nState.x, nameY);
     this.band.x = bState.x;
     this.ui.to(bState, { x: 0 }, 0.1, ease.outCubic, { key: 'cutin-b' });
@@ -133,6 +145,7 @@ export class CutIn {
       this.portrait.x = Math.round(pState.x);
       this.name.x = Math.round(nState.x);
       this.band.x = Math.round(bState.x);
+      this.edges.x = this.band.x;
     };
   }
 
