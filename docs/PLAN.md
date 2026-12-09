@@ -9,7 +9,7 @@ Source of truth (live copy): https://claude.ai/artifact/Qv4AAaH7aohxp8iWmEqM9w �
 - **Setting:** 寒川市, a fictional northeast industrial city during the 下岗潮. Snow, closing state factories, 烧烤摊, 澡堂, 台球厅. All places, people and organizations are fictional.
 - **Tone:** gritty and realistic, with heroic, 爽文 payoffs at the big moments.
 - **Hooks:** scheming and power struggles, fights that look and feel alive, and the rise from nothing.
-- **v1 scope:** Part one only, three eras (街头 → 社团 → 商会), ending on the 跑路 chapter as a cliffhanger. Part two (私军 → 边军 → 正规军, in a fictional border country) is a later update. There's no New Game+ in v1.
+- **v1 scope:** Part one only, three eras (街头 → 江湖 → 公司), ending on the 跑路 chapter as a cliffhanger. Part two (私军 → 边军 → 正规军, in a fictional border country) is a later update. There's no New Game+ in v1.
 - **Pacing:** a casual player finishes v1 in 1–2 weeks of daily check-ins.
 - **Platform:** PWA (GitHub Pages or Cloudflare Pages, TBD), installed with Add to Home Screen, fully offline. No accounts, ads, network calls or purchases.
 - **Content line:** the player's businesses never include drugs, scam operations or trafficking. Rivals can run those, and fighting them can be story content. Violence is stylized pixel action, not gore.
@@ -63,7 +63,7 @@ There are six systems: money, 名声, heat, businesses, 兄弟 and turf, with pa
   - Era 1: 烧烤摊, 台球厅, 录像厅, 修车铺, 小卖部
   - Era 2: KTV, 洗浴中心, 迪厅, 货运站, 典当行
   - Era 3: 拆迁公司, 砂石场, 酒店, 运输公司, 建筑工程队
-- Each business needs a turf slot and can have one 兄弟 as manager. A 账房 manager adds a large income bonus; other roles add a smaller one.
+- Each business needs a turf slot and can have one 兄弟 as manager. A 会计 manager adds a large income bonus; other roles add a smaller one.
 - Every 5 levels the business gets a visual upgrade on its pixel building (sign, lights, crowd).
 
 ### 兄弟
@@ -71,11 +71,11 @@ There are six systems: money, 名声, heat, businesses, 兄弟 and turf, with pa
 - **Story 兄弟:** named characters who join through chapters. Their identities are in the story bible as `char_xx`.
 - **小弟:** generic recruits bought with ¥ and gated by 名声 rank. They have rolled stats and pixel variants.
 - **Roles:**
-  - 顶门: tank, front row
+  - 胖子: tank, front row
   - 打手: melee damage
-  - 身手: fast hits and crits
-  - 军师: buffs and debuffs in battle, bonus to patron favors
-  - 账房: business income, weak in fights
+  - 快刀: fast hits and crits
+  - 参谋: buffs and debuffs in battle, bonus to patron favors
+  - 会计: business income, weak in fights
 - **Stats:** 武力 (attack), 体魄 (HP and defense), 身法 (speed and crit), 智谋 (skill power, business and scheme bonus).
 - **Growth:** level up with ¥ to a cap of 30 in v1. A 突破 at levels 10 and 20 needs a story or boss item.
 - **Gear slots:** 武器, 衣服, 饰品, each in 4 tiers (common → rare).
@@ -112,8 +112,8 @@ Small street events (about 30 generic ones) happen while the app is open, such a
 | Era | Name | Unlocks |
 | --- | --- | --- |
 | 1 | 街头 | Era 1 businesses, 小弟 recruiting, districts 老厂区 and 北站, gear tier 1–2 |
-| 2 | 社团 | Era 2 businesses, patrons, heat raids, districts 南市场 and 河沿, gear tier 3, 突破 I |
-| 3 | 商会 | Era 3 businesses, contracts, districts 新区 and 开发区, gear tier 4, 突破 II |
+| 2 | 江湖 | Era 2 businesses, patrons, heat raids, districts 南市场 and 河沿, gear tier 3, 突破 I |
+| 3 | 公司 | Era 3 businesses, contracts, districts 新区 and 开发区, gear tier 4, 突破 II |
 
 ## Battle system
 
@@ -122,7 +122,7 @@ Battles are side-view pixel auto-battles that last 20–40 seconds. They're the 
 ### Format
 
 - Up to 5 兄弟 on the left against up to 6 enemies on the right, set against an era-specific street backdrop (alley in the snow, market at night, construction site).
-- **Formation:** 3 front slots and 2 back slots. Melee attacks hit the front row first; back-row units take less damage but only some roles act well from there (军师, 账房).
+- **Formation:** 3 front slots and 2 back slots. Melee attacks hit the front row first; back-row units take less damage but only some roles act well from there (参谋, 会计).
 - **Real-time action gauge:** each unit's gauge fills based on 身法; when full it attacks automatically. Units walk up, strike and step back.
 - **Energy:** units gain energy when they hit or get hit. At 100 a 兄弟's portrait glows at the bottom of the screen, and **tapping it fires their 绝技**. An "auto 绝技" toggle is there for idle players.
 - **Speed toggle:** 1x / 2x. A battle can be skipped after it has been won once.
@@ -134,15 +134,15 @@ Each role has 1 active skill (auto-cast on cooldown) and 1 绝技. Story 兄弟 
 
 | Role | Active skill | 绝技 |
 | --- | --- | --- |
-| 顶门 | 铁壁: taunt and a shield | 一夫当关: blocks all hits to allies for 3 s |
+| 胖子 | 铁壁: taunt and a shield | 一夫当关: blocks all hits to allies for 3 s |
 | 打手 | 连环拳: 3 hits | 板砖拍下: heavy single hit with stun |
-| 身手 | 突进: dash to the back row | 疾风连击: 6 fast hits on random enemies |
-| 军师 | 声东击西: slows enemy gauges | 运筹帷幄: all allies +30% attack for 6 s |
-| 账房 | 撒钱: one enemy skips a turn | 重金悬赏: allies' crit chance +25% for 6 s |
+| 快刀 | 突进: dash to the back row | 疾风连击: 6 fast hits on random enemies |
+| 参谋 | 声东击西: slows enemy gauges | 运筹帷幄: all allies +30% attack for 6 s |
+| 会计 | 撒钱: one enemy skips a turn | 重金悬赏: allies' crit chance +25% for 6 s |
 
 ### Enemies
 
-Generic enemy types per era (混混, 打手, 顶门, 头目) reuse the role kits with palette swaps. **Bosses** are story characters with 2 phases: at 50% HP they power up and play a short cut-in.
+Generic enemy types per era (混混, 打手, 胖子, 头目) reuse the role kits with palette swaps. **Bosses** are story characters with 2 phases: at 50% HP they power up and play a short cut-in.
 
 ### Formulas
 
@@ -188,7 +188,7 @@ There are 15 story chapters in v1 (`ch01`–`ch15`, about 5 per era). Each chapt
 ```
 business upgrade cost(L) = b × 1.12^L                     (b = base cost)
 business income(L)       = r × L × (1 + 0.25 × floor(L/5)) × (1 + M)
-                           (r = base income; M = 0.5 for a 账房 manager, 0.15 for other roles)
+                           (r = base income; M = 0.5 for a 会计 manager, 0.15 for other roles)
 兄弟 level-up cost(L)     = 50 × e × 1.15^L                (e = era multiplier: 1, 8, 60)
 enemy power at node k    = P0 × 1.08^k                    (k counted across the whole map)
 ```

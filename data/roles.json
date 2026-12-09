@@ -1,5 +1,5 @@
 {
-  "_note": "Systems > 兄弟 and Battle system > Skills. Breakthroughs at levels 10 and 20 need a story or boss item; unlockEra follows the 'What each era unlocks' table.",
+  "_note": "Role display names are 东北 street names; eraNames overrides them from that era on (era 3 = company titles after going legit). Systems > 兄弟 and Battle system > Skills. Breakthroughs at levels 10 and 20 need a story or boss item; unlockEra follows the 'What each era unlocks' table.",
   "stats": [
     { "id": "attack", "name": "武力", "description": "Attack" },
     { "id": "vitality", "name": "体魄", "description": "HP and defense" },
@@ -7,11 +7,11 @@
     { "id": "wisdom", "name": "智谋", "description": "Skill power, business and scheme bonus" }
   ],
   "roles": [
-    { "id": "dingMen", "name": "顶门", "preferredRow": "front", "activeSkill": "tiebi", "ultimate": "yifu_dangguan", "managerBonus": "small", "description": "Tank" },
-    { "id": "daShou", "name": "打手", "preferredRow": "front", "activeSkill": "lianhuan_quan", "ultimate": "banzhuan_paixia", "managerBonus": "small", "description": "Melee damage" },
-    { "id": "shenShou", "name": "身手", "preferredRow": "any", "activeSkill": "tujin", "ultimate": "jifeng_lianji", "managerBonus": "small", "description": "Fast hits and crits" },
-    { "id": "junShi", "name": "军师", "preferredRow": "back", "activeSkill": "shengdong_xijin", "ultimate": "yunchou_weiwo", "managerBonus": "small", "description": "Buffs and debuffs; bonus to patron favors" },
-    { "id": "zhangFang", "name": "账房", "preferredRow": "back", "activeSkill": "sa_qian", "ultimate": "zhongjin_xuanshang", "managerBonus": "large", "description": "Business income; weak in fights" }
+    { "id": "dingMen", "name": "胖子", "eraNames": { "3": "保安部长" }, "preferredRow": "front", "activeSkill": "tiebi", "ultimate": "yifu_dangguan", "managerBonus": "small", "description": "Tank" },
+    { "id": "daShou", "name": "打手", "eraNames": { "3": "业务经理" }, "preferredRow": "front", "activeSkill": "lianhuan_quan", "ultimate": "banzhuan_paixia", "managerBonus": "small", "description": "Melee damage" },
+    { "id": "shenShou", "name": "快刀", "eraNames": { "3": "外联主管" }, "preferredRow": "any", "activeSkill": "tujin", "ultimate": "jifeng_lianji", "managerBonus": "small", "description": "Fast hits and crits" },
+    { "id": "junShi", "name": "参谋", "eraNames": { "3": "副总" }, "preferredRow": "back", "activeSkill": "shengdong_xijin", "ultimate": "yunchou_weiwo", "managerBonus": "small", "description": "Buffs and debuffs; bonus to patron favors" },
+    { "id": "zhangFang", "name": "会计", "eraNames": { "3": "财务总监" }, "preferredRow": "back", "activeSkill": "sa_qian", "ultimate": "zhongjin_xuanshang", "managerBonus": "large", "description": "Business income; weak in fights" }
   ],
   "levelCap": 30,
   "breakthroughs": [

@@ -31,18 +31,18 @@ IDs match the asset manifest. Looks are for portrait and sprite prompts.
 ### 兄弟
 | ID | Name | Role | Joins | Look | Arc |
 | --- | --- | --- | --- | --- | --- |
-| char_01 | 大刘 (刘铁柱) | 顶门 | ch01 | Huge, round face, laid-off steelworker coat, ushanka hat | Childhood friend. Simple, brave, loyal to the bone. Always at {player}'s side. In ch14 he may sacrifice his freedom for {player}. 绝技: 钢厂铁拳 |
-| char_02 | 小六 (陈六) | 身手 | ch02 | Skinny 19-year-old, bleached fringe, oversized tracksuit | Street kid who runs errands at the 录像厅. Cheeky and fast, hot-headed. His impulsiveness nearly gets him killed in ch09. 绝技: 六连踢 |
-| char_03 | 老猫 (毛建国) | 军师 | ch04 | 50s, thick glasses, grey cardigan, always smoking | Former union clerk at the steel plant who knows everyone's secrets and debts. Dry humor. The schemer who finds levers on enemies. 绝技: 釜底抽薪 |
+| char_01 | 大刘 (刘铁柱) | 胖子 | ch01 | Huge, round face, laid-off steelworker coat, ushanka hat | Childhood friend. Simple, brave, loyal to the bone. Always at {player}'s side. In ch14 he may sacrifice his freedom for {player}. 绝技: 钢厂铁拳 |
+| char_02 | 小六 (陈六) | 快刀 | ch02 | Skinny 19-year-old, bleached fringe, oversized tracksuit | Street kid who runs errands at the 录像厅. Cheeky and fast, hot-headed. His impulsiveness nearly gets him killed in ch09. 绝技: 六连踢 |
+| char_03 | 老猫 (毛建国) | 参谋 | ch04 | 50s, thick glasses, grey cardigan, always smoking | Former union clerk at the steel plant who knows everyone's secrets and debts. Dry humor. The schemer who finds levers on enemies. 绝技: 釜底抽薪 |
 | char_04 | 黑子 (赵黑) | 打手 | ch05 | Dark-skinned, broken nose, boxing tape on his hands | Ex-sports-school boxer who fought for 炮哥 to pay debts. Joins after {player} beats and spares him. Quiet, deadly, intensely grateful. 绝技: 重拳出击 |
-| char_05 | 周姐 (周婉) | 账房 | ch03 | Early 30s, sharp eyes, perm, red scarf, abacus | Kept the books at the 台球厅. Practical, unsentimental, the only one who scolds {player}. Runs all the money. 绝技: 精打细算 |
-| char_06 | 韩冬 | 打手 / 身手 | ch07 | Tall, handsome, army crew cut, old army jacket worn open | {player}'s comrade from the same unit. Brilliant fighter and ambitious. He wants more, faster. 冯世昌 quietly buys him in era 3. In ch15 he either betrays {player} or sacrifices himself, depending on his 义气. 绝技: 侦察兵突袭 |
+| char_05 | 周姐 (周婉) | 会计 | ch03 | Early 30s, sharp eyes, perm, red scarf, abacus | Kept the books at the 台球厅. Practical, unsentimental, the only one who scolds {player}. Runs all the money. 绝技: 精打细算 |
+| char_06 | 韩冬 | 打手 / 快刀 | ch07 | Tall, handsome, army crew cut, old army jacket worn open | {player}'s comrade from the same unit. Brilliant fighter and ambitious. He wants more, faster. 冯世昌 quietly buys him in era 3. In ch15 he either betrays {player} or sacrifices himself, depending on his 义气. 绝技: 侦察兵突袭 |
 
 ### Rivals and bosses
 | ID | Name | Era | Look | Role |
 | --- | --- | --- | --- | --- |
 | char_07 | 炮哥 (孙大炮) | 1 boss | Fat, gold chain, leather jacket over a bare chest even in winter, loud | Runs the 老厂区 and 北站 streets; extorts stalls. Loan shark's cousin. Bully who's secretly in debt to 金四爷. Boss fight ch05; flees 寒川 afterward. |
-| char_08 | 金四爷 (金万山) | 2 boss | 60s, silver hair, Tang jacket, walking cane, calm | Old-school 社团 big brother of the south side and nightlife. Has a code. Boss fight ch10 (phase 2: fights with his cane). Yields with dignity, retires, and warns {player} about the men in suits. |
+| char_08 | 金四爷 (金万山) | 2 boss | 60s, silver hair, Tang jacket, walking cane, calm | Old-school 江湖 big brother of the south side and nightlife. Has a code. Boss fight ch10 (phase 2: fights with his cane). Yields with dignity, retires, and warns {player} about the men in suits. |
 | char_09 | 冯总 (冯世昌) | 3 villain | 40s, slicked hair, gold-rimmed glasses, expensive suit, smiling | Real-estate developer, 拆迁 king, backed by 杨副市长. Secretly runs drug sales at his 夜总会 皇朝. The main villain of part one. Frames {player} in ch14. Survives v1. |
 | char_10 | 阿彪 | 3 boss | Shaved head, scar across the neck, black suit, butterfly knife | 冯's enforcer. Boss fight ch13. Found dead in ch14 (killed on 冯's orders to frame {player}). |
 
@@ -99,7 +99,7 @@ Format: gate (milestone that unlocks it) → beats → choice/flags → battle �
 - Narration: "那一年，北站的人开始叫他'哥'。"
 - Unlocks: Era 2.
 
-### Era 2 · 社团 (1999)
+### Era 2 · 江湖 (1999)
 
 **ch06 立棍** — gate: era 2 start
 - {player} formally founds his crew. **Choice of name** (cosmetic, used in dialogue via `{gang}`): 北站帮 / 寒川兄弟会 / 铁北会.
@@ -132,7 +132,7 @@ Format: gate (milestone that unlocks it) → beats → choice/flags → battle �
 - Narration: "1999年的最后一场雪，整个寒川的夜，都是他的了。"
 - Unlocks: Era 3.
 
-### Era 3 · 商会 (2000–2001)
+### Era 3 · 公司 (2000–2001)
 
 **ch11 洗白** — gate: era 3 start
 - {player} registers a company (name uses `{gang}`). Suits, an office, contracts. 周姐 runs it.

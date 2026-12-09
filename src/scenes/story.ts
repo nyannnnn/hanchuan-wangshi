@@ -295,7 +295,7 @@ export function playStory(opts: StoryOptions): Promise<void> {
     if (ev.business) notice(t('story.gotBusiness', { name: businessName(data, ev.business) }));
     if (ev.brother) {
       const role = data.storyBrothers.brothers.find((b) => b.id === ev.brother)?.role;
-      notice(t('story.gotBrother', { name: `${characterName(ev.brother, state, data) ?? ev.brother}${role ? `（${roleName(data, role)}）` : ''}` }));
+      notice(t('story.gotBrother', { name: `${characterName(ev.brother, state, data) ?? ev.brother}${role ? `（${roleName(data, role, state)}）` : ''}` }));
     }
     if (ev.item) notice(t('story.gotItem', { n: ev.count ?? 1 }));
   }

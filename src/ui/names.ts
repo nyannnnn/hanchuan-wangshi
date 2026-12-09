@@ -5,9 +5,14 @@ import { formatMoney } from '../systems/format';
 import { t } from './i18n';
 import { PLAYER_ID } from '../systems/newGame';
 import { storyBrotherName } from '../systems/story';
+import { currentEraNumber } from '../systems/era';
+import { roleTitle } from '../systems/roles';
 
-export function roleName(data: GameData, roleId: string): string {
-  return data.roles.roles.find((r) => r.id === roleId)?.name ?? roleId;
+/** Role display name for the current era (pass state; without it the era-1 name). */
+export function roleName(data: GameData, roleId: string, state?: GameState): string {
+  const role = data.roles.roles.find((r) => r.id === roleId);
+  if (!role) return roleId;
+  return roleTitle(role, state ? currentEraNumber(state, data) : 1);
 }
 
 export function businessName(data: GameData, id: string): string {
@@ -25,7 +30,7 @@ export function brotherName(state: GameState, b: BrotherState, data: GameData): 
   if (storyName) return storyName;
   if (b.kind === 'story') return t('brothers.nameStory', { id: b.id });
   const sameRole = state.brothers.filter((o) => o.kind === 'recruit' && o.role === b.role);
-  return t('brothers.name', { role: roleName(data, b.role), n: sameRole.indexOf(b) + 1 });
+  return t('brothers.name', { role: roleName(data, b.role, state), n: sameRole.indexOf(b) + 1 });
 }
 
 /** "2小时5分钟" from seconds. */

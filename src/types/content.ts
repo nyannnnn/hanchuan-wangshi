@@ -99,6 +99,8 @@ export interface BreakthroughDef {
 export interface RoleDef {
   id: string; // 'dingMen' | 'daShou' | 'shenShou' | 'junShi' | 'zhangFang'
   name: string;
+  /** Display name from a given era on (keys are era numbers), e.g. company titles once the crew goes legit. */
+  eraNames?: Record<string, string>;
   /** 'front' | 'back' | 'any' (where the role acts best in formation). */
   preferredRow: string;
   /** Id of the active skill in skills.json. */
