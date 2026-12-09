@@ -78,6 +78,44 @@ export function installPress(): void {
   );
 }
 
+/** Where the last finger went down (page coordinates), so a purchase burst can appear under the tap. */
+let lastTap = { x: 195, y: 560 };
+document.addEventListener('pointerdown', (e) => (lastTap = { x: e.clientX, y: e.clientY }), { capture: true, passive: true });
+
+const BURST_COLORS = ['#e0a030', '#ffd23f', '#fff4cf', '#ffffff'];
+
+/**
+ * Purchase feedback: buy sound, a short amber flash over the screen and a burst of pixel squares at the last tap.
+ * Pure DOM + Web Animations, so it works on every tab and inside sheets. Skipped motion when reduced-motion is on.
+ */
+export function buyFx(): void {
+  playSfx('buy');
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const host = document.querySelector('.shell') ?? document.body;
+  const layer = h('div', 'buy-fx');
+  const flash = h('div', 'buy-flash');
+  layer.append(flash);
+  flash.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' });
+  const rect = host.getBoundingClientRect();
+  for (let i = 0; i < 16; i++) {
+    const sq = h('i', 'buy-sq');
+    const size = 3 + Math.floor(Math.random() * 3);
+    sq.style.cssText = `width:${size}px;height:${size}px;left:${lastTap.x - rect.left}px;top:${lastTap.y - rect.top}px;background:${BURST_COLORS[i % BURST_COLORS.length]}`;
+    const a = Math.random() * Math.PI * 2;
+    const d = 34 + Math.random() * 46;
+    layer.append(sq);
+    sq.animate(
+      [
+        { transform: 'translate(0,0)', opacity: 1 },
+        { transform: `translate(${Math.round(Math.cos(a) * d)}px,${Math.round(Math.sin(a) * d - 14)}px)`, opacity: 0 },
+      ],
+      { duration: 420 + Math.random() * 220, easing: 'cubic-bezier(.2,.7,.4,1)' },
+    );
+  }
+  host.append(layer);
+  window.setTimeout(() => layer.remove(), 800);
+}
+
 /** True while a finger is down or a text field has focus: panels must not re-render now. */
 export function isInteracting(): boolean {
   if (document.body.dataset.down) return true;

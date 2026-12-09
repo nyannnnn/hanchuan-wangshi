@@ -236,3 +236,8 @@
 .note, .empty, .row-sub, .credit-line, .notice-text, .hint-text, .codebox, .hero-line.sub {
   font-family: var(--font-text);
 }
+
+/* purchase feedback (buyFx in dom.ts) */
+.buy-fx { position: absolute; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.buy-flash { position: absolute; inset: 0; background: #e0a030; opacity: 0; }
+.buy-sq { position: absolute; margin: -2px 0 0 -2px; image-rendering: pixelated; }

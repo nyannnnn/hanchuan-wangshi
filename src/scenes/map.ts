@@ -56,6 +56,7 @@ export function createMap(game: Game, onNode: (nodeId: string) => void, viewH = 
   let sig = '';
   let time = 0;
   const pulses: { g: Graphics; kind: NodeStatus }[] = [];
+  const nodeGfx = new Map<string, Graphics>();
 
   function signature(): string {
     const s = game.state;
@@ -71,6 +72,7 @@ export function createMap(game: Game, onNode: (nodeId: string) => void, viewH = 
     dynamic.removeChildren().forEach((c) => c.destroy({ children: true }));
     centres.length = 0;
     pulses.length = 0;
+    nodeGfx.clear();
     const { data, state } = game;
     const eraNow = currentEraNumber(state, data);
     const districts = [...data.turf.districts].sort((a, b) => a.order - b.order);
@@ -131,6 +133,7 @@ export function createMap(game: Game, onNode: (nodeId: string) => void, viewH = 
         if (p.n.eraBoss) rect(ng, p.x - 3, p.y - 3, 6, 6, COLORS.ink);
         dynamic.addChild(ng);
         pulses.push({ g: ng, kind: st });
+        nodeGfx.set(p.n.id, ng);
         const idxText = label(String(p.n.index), 12, st === 'locked' ? 0x8a90a8 : 0x0e0e1a, { stroke: { color: 0x000000, width: 0 } });
         idxText.anchor.set(0.5);
         idxText.x = p.x;
@@ -157,6 +160,12 @@ export function createMap(game: Game, onNode: (nodeId: string) => void, viewH = 
     }
     if (best) {
       playSfx('click');
+      // press feedback: the node square dips 2 px for ~2 frames
+      const g = nodeGfx.get(best.id);
+      if (g) {
+        g.y += 2;
+        window.setTimeout(() => (g.y -= 2), 70);
+      }
       onNode(best.id);
     }
   });

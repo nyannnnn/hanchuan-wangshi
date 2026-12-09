@@ -6,10 +6,9 @@ import {
 import { formatCnNumber, formatMoney } from '../../systems/format';
 import type { EventEffect, GameState } from '../../types';
 import type { Ui } from '../context';
-import { btn, failText, h, toast, refuse } from '../dom';
+import { btn, buyFx, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
 import { durationText } from '../names';
-import { playSfx } from '../sound';
 
 function kv(k: string, v: string): HTMLElement {
   return h('div', 'kv', h('span', 'k', k), h('span', 'v', v));
@@ -57,7 +56,7 @@ export function renderJianghu(ui: Ui): HTMLElement {
       btn(t('jianghu.bribeBtn', { n: pts }), () => {
         const r = bribe(state, pts, data);
         if (!r.ok) return refuse(failText(r.reason));
-        playSfx('buy');
+        buyFx();
         toast(t('jianghu.bribed'));
         game.changed();
         ui.refresh();
