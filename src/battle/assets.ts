@@ -36,6 +36,8 @@ export interface BattleAssets {
   boss: Sheet;
   /** far, mid, near */
   backdrop: Texture[];
+  /** hit-spark frames (vfx_spark_a) */
+  spark: Texture[];
   portraitUrl: string;
   storyPortrait: Texture;
 }
@@ -70,6 +72,7 @@ export async function loadBattleAssets(roles: string[], district: string): Promi
     unitSheets.set(r, e ? await load(e) : generic);
   }
   const boss = await load(required('boss_generic_a'));
+  const spark = await load(required('vfx_spark_a'));
   const layers: Texture[] = [];
   for (const layer of ['far', 'mid', 'near']) {
     const e = find(`bg_battle_${district}_${layer}`) ?? required(`bg_battle_laochang_${layer}`);
@@ -80,8 +83,36 @@ export async function loadBattleAssets(roles: string[], district: string): Promi
   return {
     unit: (role) => unitSheets.get(role) ?? generic,
     boss,
+    spark: spark.frames,
     backdrop: layers,
     portraitUrl: urls[`/assets/${portrait.path}`],
     storyPortrait: story.frames[0],
   };
+}
+
+const silCache = new WeakMap<Sheet, Texture[]>();
+
+/** Every frame of a sheet as a flat white silhouette (same frame rectangles). Rim light, afterimages and ghosts tint it. */
+export function silhouettes(sheet: Sheet): Texture[] {
+  const hit = silCache.get(sheet);
+  if (hit) return hit;
+  const src = sheet.frames[0].source;
+  const res = src.resource as CanvasImageSource;
+  const c = document.createElement('canvas');
+  c.width = src.pixelWidth;
+  c.height = src.pixelHeight;
+  const g = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+  g.drawImage(res, 0, 0);
+  const img = g.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const on = img.data[i + 3] > 24;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+    img.data[i + 3] = on ? 255 : 0;
+  }
+  g.putImageData(img, 0, 0);
+  const tex = Texture.from(c);
+  tex.source.scaleMode = 'nearest';
+  const out = sheet.frames.map((f) => new Texture({ source: tex.source, frame: f.frame.clone() }));
+  silCache.set(sheet, out);
+  return out;
 }

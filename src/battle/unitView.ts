@@ -1,7 +1,16 @@
 // One fighter on screen: sprite, shadow, HP/energy bars, role badge, name, status pips. Render-only.
 import { ColorMatrixFilter, Container, Sprite, Text, Texture } from 'pixi.js';
 import type { BattleUnitView } from './sim';
-import type { Sheet } from './assets';
+import { silhouettes, type Sheet } from './assets';
+import { ringFrames } from './fx/textures';
+import { quantScale } from './squash';
+
+export interface UnitOpts {
+  /** whole-body scale (the protagonist is drawn bigger) */
+  scale?: number;
+  /** colour of the scene light that rims the unit (0 = no rim) */
+  rim?: number;
+}
 
 export const BAR_W = 32;
 const BAR_H = 4;
@@ -50,8 +59,18 @@ export class UnitView {
   readonly root = new Container();
   readonly maxHp: number;
   readonly sheet: Sheet;
+  /** drawn height in pixels (sheet height x body scale) */
+  readonly heightPx: number;
   private readonly body = new Container();
   private readonly sprite: Sprite;
+  private readonly rimSprite: Sprite | null = null;
+  private readonly shadow = new Container();
+  private readonly shadowW: number;
+  private readonly heroRing: Sprite | null = null;
+  private readonly sil: Texture[];
+  private readonly scale: number;
+  private readonly dirSign: number;
+  private frameIdx = 0;
   private readonly hpFill: Sprite;
   private readonly hpTrail: Sprite;
   private readonly enBar: Sprite | null = null;
@@ -71,6 +90,10 @@ export class UnitView {
   hx = 0; hy = 0; ox = 0; oy = 0; kx = 0;
   /** extra vertical offset for hops and falls */
   hop = 0;
+  /** squash (x wide, y flat) multipliers around the feet; 1 = rest. Tweened by the view */
+  sqx = 1; sqy = 1;
+  /** the rage aura has fired once for this unit */
+  raged = false;
   zBoost = 0;
   /** sprite opacity (KO blink and fade) */
   fade = 1;
@@ -84,20 +107,25 @@ export class UnitView {
   /** status name -> game time at which it ends */
   readonly status = new Map<string, number>();
 
-  constructor(v: BattleUnitView, sheet: Sheet, roleName: string, x: number, y: number) {
+  constructor(v: BattleUnitView, sheet: Sheet, roleName: string, x: number, y: number, opts: UnitOpts = {}) {
     this.id = v.id;
     this.side = v.side;
     this.role = v.role;
     this.boss = v.boss;
     this.sheet = sheet;
+    this.scale = opts.scale ?? 1;
+    this.heightPx = Math.round(sheet.height * this.scale);
+    this.dirSign = v.side === 'enemy' ? -1 : 1;
+    this.sil = silhouettes(sheet);
     this.ranged = v.role === 'junShi' || v.role === 'zhangFang';
     this.maxHp = v.maxHp;
     this.hp = this.trailHp = v.maxHp;
     this.hx = x;
     this.hy = y;
 
-    const shadowW = v.boss ? 46 : 36;
-    const shadow = new Container();
+    const shadowW = Math.round((v.boss ? 46 : 36) * this.scale);
+    this.shadowW = shadowW;
+    const shadow = this.shadow;
     const sh1 = rect(0x05050c, shadowW - 8, 2);
     sh1.position.set(-(shadowW - 8) / 2, -5);
     const sh2 = rect(0x05050c, shadowW - 8, 2);
@@ -107,18 +135,39 @@ export class UnitView {
     shadow.addChild(sh0, sh1, sh2);
     shadow.alpha = 0.45;
     this.root.addChild(shadow);
+    if (v.id === 'player') {
+      // the protagonist stands on a slow gold ring so the eye finds them first
+      const r = new Sprite(ringFrames(1, 0.34)[4]);
+      r.anchor.set(0.5);
+      r.tint = 0xf9c22b;
+      r.blendMode = 'add';
+      r.alpha = 0.5;
+      r.position.set(0, -2);
+      this.root.addChild(r);
+      this.heroRing = r;
+    }
 
+    if (opts.rim) {
+      // 1 px rim of the scene's light colour on the lit edge: a tinted white silhouette one pixel behind the body
+      const rs = new Sprite(this.sil[0]);
+      rs.anchor.set(0.5, 1);
+      rs.x = -1;
+      rs.tint = opts.rim;
+      rs.alpha = 0.55;
+      this.rimSprite = rs;
+      this.body.addChild(rs);
+    }
     this.sprite = new Sprite(sheet.frames[0]);
     this.sprite.anchor.set(0.5, 1);
     // real art carries its own colours; only placeholder sheets get the role tint
     this.baseTint = sheet.anims ? 0xffffff : this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
     this.sprite.tint = this.baseTint;
     this.body.addChild(this.sprite);
-    if (this.side === 'enemy') this.body.scale.x = -1; // sheets face right; enemies are mirrored
+    this.body.scale.set(this.dirSign * this.scale, this.scale); // sheets face right; enemies are mirrored
     this.root.addChild(this.body);
 
     // bars sit above the head, never mirrored
-    const top = -sheet.height - 11;
+    const top = -this.heightPx - 11;
     this.bars.position.set(0, top);
     const bg = rect(0x0b0a14, BAR_W + 2, BAR_H + 2);
     bg.position.set(-BAR_W / 2 - 1, -1);
@@ -157,8 +206,11 @@ export class UnitView {
 
   /** Chest height point in stage coordinates (hit sparks, numbers). */
   get cx(): number { return this.root.x; }
-  get cy(): number { return this.root.y - this.sheet.height * 0.55; }
-  get headY(): number { return this.root.y - this.sheet.height - 16; }
+  get cy(): number { return this.root.y - this.heightPx * 0.55; }
+  get headY(): number { return this.root.y - this.heightPx - 16; }
+  /** the current frame as a white silhouette (afterimages) */
+  get silTex(): Texture { return this.sil[this.frameIdx] ?? this.sil[0]; }
+  get flipped(): boolean { return this.dirSign < 0; }
 
   /** Pose ids from the battle view: 0 idle, 2 attack, 3 hit (or KO once dead). Rigged sheets play the matching animation. */
   setPose(frame: number): void {
@@ -173,7 +225,13 @@ export class UnitView {
     }
     if (frame === this.poseFrame) return;
     this.poseFrame = frame;
-    this.sprite.texture = this.sheet.frames[Math.min(frame, this.sheet.frames.length - 1)];
+    this.setFrame(Math.min(frame, this.sheet.frames.length - 1));
+  }
+
+  private setFrame(i: number): void {
+    this.frameIdx = i;
+    this.sprite.texture = this.sheet.frames[i];
+    if (this.rimSprite) this.rimSprite.texture = this.sil[i];
   }
 
   /** Start a rigged animation by name (idle, walk, attack, hit, ko, skill), optionally skipping its first frames. */
@@ -190,7 +248,7 @@ export class UnitView {
     if (!a) return;
     const f = Math.max(0, Math.floor((this.now - this.animT0) * a.fps));
     const i = a.loop ? f % a.count : Math.min(f, a.count - 1);
-    this.sprite.texture = this.sheet.frames[a.start + i];
+    this.setFrame(a.start + i);
   }
 
   flash(): void {
@@ -244,6 +302,12 @@ export class UnitView {
     // 1 px idle bob, pixel-snapped (placeholder sheets only: the rig has real idle frames)
     const bob = !this.sheet.anims && this.alive && this.poseFrame === 0 && this.hop === 0 ? ((time * 2.2 + this.phase) % 2 < 1 ? 0 : -1) : 0;
     this.body.y = bob + this.hop;
+    // the shadow shrinks and fades while the unit is in the air (three whole-pixel steps)
+    const lift = Math.max(0, -this.hop);
+    const sk = lift > 18 ? 0.6 : lift > 8 ? 0.8 : 1;
+    this.shadow.scale.x = Math.round(this.shadowW * sk * (1 + (this.sqx - 1) * 0.5)) / this.shadowW;
+    this.shadow.alpha = 0.45 * (lift > 18 ? 0.55 : lift > 8 ? 0.75 : 1);
+    if (this.heroRing) this.heroRing.alpha = 0.38 + 0.18 * Math.sin(time * 4);
     this.layout();
   }
 
@@ -262,6 +326,10 @@ export class UnitView {
     this.root.x = Math.round(this.hx + this.ox + this.kx);
     this.root.y = Math.round(this.hy + this.oy);
     this.root.zIndex = this.root.y + this.zBoost;
+    // squash and stretch around the feet, snapped so the drawn size is a whole number of pixels
+    const w = this.sheet.width;
+    const h = this.sheet.height;
+    this.body.scale.set(this.dirSign * quantScale(w, this.scale * this.sqx), quantScale(h, this.scale * this.sqy));
   }
 
   setBarsVisible(v: boolean): void {

@@ -42,6 +42,7 @@ const num = (o: FxOp, k: string, d: number): number => (typeof o[k] === 'number'
 const str = (o: FxOp, k: string, d: string): string => (typeof o[k] === 'string' ? (o[k] as string) : d);
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 const GROUND_Y = 432;
+const TONES_COL: Record<string, number> = { white: C.white, gold: C.gold, ice: C.ice, red: C.red };
 const FONT = '"HC Title","PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif';
 
 export class FxDirector {
@@ -53,6 +54,8 @@ export class FxDirector {
   private wallAcc = 0;
   private wallFlash = 0;
   private stamp: Container | null = null;
+  /** vfx_spark_a frames (set by the view once the assets are loaded) */
+  spark: Texture[] | null = null;
 
   constructor(private readonly host: FxHost, private readonly recipes: Record<string, FxRecipe>, readonly stageFx: Container) {
     this.layer = new FxLayer(fxQuality.low ? 30 : 64);
@@ -247,11 +250,10 @@ export class FxDirector {
     }
   }
 
+  /** One afterimage: the unit's current pose as a flat tinted silhouette. Skipped when the pool is busy, so hits never starve. */
   private ghost(u: UnitView, x: number, y: number, tint: number, life: number, alpha = 0.55): void {
-    const frames = u.sheet.frames;
-    this.layer.spawn({
-      tex: frames[Math.min(2, frames.length - 1)], x, y, life, tint, additive: true, alpha, anchor: [0.5, 1], flipX: u.side === 'enemy', fadeOut: 1,
-    });
+    if (this.layer.count > 44) return;
+    this.layer.spawn({ tex: u.silTex, x, y, life, tint, additive: true, alpha: alpha * 0.6, anchor: [0.5, 1], flipX: u.flipped, fadeOut: 1 });
   }
 
   private afterimages(u: UnitView, count: number, gap: number, life: number, tint: number, dir: number): void {
@@ -275,7 +277,9 @@ export class FxDirector {
     const { x, y } = o;
     const tone = o.crit ? 'gold' : 'white';
     this.layer.spawn({ tex: T.popFrames(), x, y, life: 0.12, scale: o.heavy ? 2 : 1, tint: o.crit ? C.gold : C.white, additive: true, fadeOut: 0.3 });
+    if (this.spark) this.layer.spawn({ tex: this.spark, x, y, life: o.heavy ? 0.24 : 0.18, scale: o.heavy ? 2 : 1, tint: o.crit ? C.cream : 0xffffff, additive: true, fadeOut: 0.3 });
     if (o.melee) {
+      this.smear(x - o.dir * 4, y, o.dir, tone, o.heavy ? 4 : 2);
       const ang = (o.dir > 0 ? 180 : 0) + (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 25);
       this.layer.spawn({ tex: T.crescent(ang, tone, o.heavy), x: x - o.dir * 6, y, life: 0.12, additive: true, fadeOut: 0.6, scaleEnd: 1 });
     }
@@ -291,6 +295,26 @@ export class FxDirector {
       this.layer.spawn({ tex: T.ringFrames(2, 0.34).slice(0, 5), x: o.x, y: o.footY - 2, life: 0.3, tint: C.white, additive: true, fadeOut: 0.5, ground: true });
       this.kick(o.x, o.footY - 2, o.dir, true);
     } else if (Math.random() < 0.4) this.kick(o.x, o.footY - 2, o.dir, false);
+  }
+
+  /** Streaks along the blow's direction (smear on a swing): thin additive lines that trail off behind it. */
+  smear(x: number, y: number, dir: number, toneName: string, n: number): void {
+    if (this.layer.count > 52) return;
+    const col = TONES_COL[toneName] ?? C.white;
+    const k = fxQuality.low ? Math.max(1, n >> 1) : n;
+    for (let i = 0; i < k; i++) {
+      const w = Math.round(rnd(22, 44));
+      this.layer.spawn({
+        tex: Texture.WHITE, rect: [w, i % 2 ? 1 : 2], x: x - dir * rnd(2, 10), y: y + (i - (k - 1) / 2) * 5 + rnd(-2, 2), vx: -dir * rnd(60, 160), life: 0.13,
+        tint: col, additive: true, alpha: 0.9, fadeOut: 0.7, anchor: [dir > 0 ? 1 : 0, 0.5],
+      });
+    }
+  }
+
+  /** 绝技 landing: a coloured ground ring and a tall flat ring, so the blow reads as a shockwave in the role's colour. */
+  impactRing(x: number, footY: number, colour: number): void {
+    this.layer.spawn({ tex: T.ringFrames(3, 0.34), x, y: footY - 2, life: 0.5, tint: colour, additive: true, scale: 2, fadeOut: 0.5, ground: true });
+    this.layer.spawn({ tex: T.ringFrames(2, 1), x, y: footY - 28, life: 0.32, tint: colour, additive: true, scale: 1, fadeOut: 0.5 });
   }
 
   /** Snow/slush kicked up at the feet; dashes, landings and knockbacks use it. */
