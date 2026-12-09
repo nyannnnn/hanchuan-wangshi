@@ -56,8 +56,9 @@ describe('battle formulas (PLAN > Battle system > Formulas)', () => {
   it('crit chance = 5% + 身法/20 percent, capped at 50%; crits do ×1.5', () => {
     const c = D.battle.crit;
     expect(critChance(0, c)).toBeCloseTo(0.05);
-    expect(critChance(40, c)).toBeCloseTo(0.07);
-    expect(critChance(100, c)).toBeCloseTo(0.1);
+    expect(critChance(40, c)).toBeCloseTo(0.25);
+    expect(critChance(80, c)).toBeCloseTo(0.45);
+    expect(critChance(100, c)).toBe(0.5);
     expect(critChance(1e6, c)).toBe(0.5);
     expect(critChance(0, c, 0.25)).toBeCloseTo(0.3);
     expect(critChance(1e6, c, 0.25)).toBeCloseTo(0.75);

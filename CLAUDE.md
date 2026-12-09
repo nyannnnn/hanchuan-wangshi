@@ -24,7 +24,7 @@ TypeScript + Vite · PixiJS v8 + pixi-filters · GSAP · Howler.js · vite-plugi
 - `tools/` scripts; `tests/` Vitest
 
 ## Code rules
-- Small, readable modules. Types for every data file (`src/types.ts`).
+- Small, readable modules. Types for every data file (`src/types/`, one file per area, imported via `src/types/index.ts`).
 - Content is data: adding a business, unit, node, event or chapter must not require code changes.
 - Use relative asset paths (`base: './'`); hosting may be GitHub Pages or Cloudflare Pages.
 - Pixel scenes render at 360×640 virtual resolution, integer-scaled, nearest-neighbor, `roundPixels: true`.

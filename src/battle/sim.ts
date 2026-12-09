@@ -385,7 +385,7 @@ export class Battle {
 
 /** Crit chance with an optional flat bonus: min(cap, base + 身法 × perAgility / 100) + bonus, at most 1. */
 export function critChance(agility: number, crit: { base: number; perAgility: number; cap: number }, bonus = 0): number {
-  return Math.min(1, Math.min(crit.cap, crit.base + (agility * crit.perAgility) / 100) + bonus);
+  return Math.min(1, Math.min(crit.cap, crit.base + agility * crit.perAgility) + bonus);
 }
 
 /** damage = 武力 × m_skill × 100 / (100 + 体魄_target) × variance × crit multiplier (pure helper, no RNG). */

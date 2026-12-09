@@ -1,0 +1,125 @@
+// Save state types.
+
+// ---------------------------------------------------------------------------
+// Save state (task S2). Systems (S3+) read and write this object; add fields via a save migration.
+// ---------------------------------------------------------------------------
+
+export type BrotherAssignment =
+  | { kind: 'idle' }
+  | { kind: 'squad' }
+  | { kind: 'manager'; businessId: string }
+  | { kind: 'guard'; nodeId: string }
+  /** Away on a patron's timed favor. */
+  | { kind: 'favor'; patronId: string };
+
+/** The four stats (武力, 体魄, 身法, 智谋). */
+export interface Stats {
+  attack: number;
+  vitality: number;
+  agility: number;
+  wisdom: number;
+}
+
+export interface BrotherState {
+  /** Data id (story 兄弟 use their char_xx id; 小弟 get generated ids). */
+  id: string;
+  /** 'story' (joined through a chapter) or 'recruit' (generic 小弟). */
+  kind: 'story' | 'recruit';
+  /** Role id from roles.json. */
+  role: string;
+  /** Level-1 stats; current stats come from systems/brothers.ts. */
+  baseStats: Stats;
+  /** Levels at which a 突破 has been done (10, 20). */
+  breakthroughs: number[];
+  level: number;
+  /** 义气, 0-100. */
+  loyalty: number;
+  assignment: BrotherAssignment;
+  /** Equipped gear item ids by slot. */
+  gear: { weapon?: string; clothes?: string; accessory?: string };
+}
+
+export interface BusinessState {
+  level: number;
+}
+
+export interface TurfNodeState {
+  owned: boolean;
+  cleared: boolean;
+}
+
+export interface PatronState {
+  /** 人情 balance. */
+  favor: number;
+  /** Epoch ms at which the running favor timer ends, if any. */
+  timerEndsAt?: number;
+  /** Request being carried out (timed favor), if any. */
+  activeRequest?: string;
+}
+
+export interface HeatState {
+  /** A crackdown is on until heat falls below the end threshold. */
+  crackdown: boolean;
+  /** Businesses closed by the current crackdown. */
+  crackdownClosed: string[];
+  /** Businesses closed by a raid: id -> epoch ms when they reopen. */
+  raidClosedUntil: Record<string, number>;
+}
+
+export interface Settings {
+  musicVolume: number; // 0-1
+  sfxVolume: number; // 0-1
+  textSpeed: number; // 1 = normal
+  autoUltimate: boolean;
+}
+
+export interface GameState {
+  /** Schema version of this object; see SAVE_VERSION in src/core/save.ts. */
+  version: number;
+  player: { name: string; look: number };
+  /** 钱 (¥). */
+  money: number;
+  /** 名声 points. */
+  fame: number;
+  /** 热度, 0-100. */
+  heat: number;
+  businesses: Record<string, BusinessState>;
+  brothers: BrotherState[];
+  turf: Record<string, TurfNodeState>;
+  patrons: Record<string, PatronState>;
+  /** Story flags and choices. */
+  flags: Record<string, string | number | boolean>;
+  /** Completed chapter ids. */
+  chapters: string[];
+  settings: Settings;
+  /** Current seeded-RNG state (mulberry32), so saves are reproducible. */
+  rngState: number;
+  clock: {
+    /** Epoch ms of the last tick or save; the offline window starts here. */
+    lastSeenAt: number;
+    /** Seconds of active play. */
+    playSeconds: number;
+  };
+  stats: { totalMoneyEarned: number; battlesWon: number; recruited: number };
+  /** Inventory: gear items "<slot>_t<tier>" and breakthrough items "breakthrough_<level>" -> count. */
+  items: Record<string, number>;
+  heatState: HeatState;
+  /** Owned nodes whose counterattack is waiting for a defense battle. */
+  pendingDefense: string[];
+  /** Random events: ids waiting for a choice, and when the next one may appear (play seconds). */
+  events: { active: string[]; nextAtPlaySec: number };
+}
+
+/** What the "while you were away" modal shows. */
+export interface OfflineSummary {
+  /** Real time passed, ms (can be negative if the clock moved back). */
+  rawElapsedMs: number;
+  /** Seconds actually credited: clamped to 0..cap. */
+  creditedSeconds: number;
+  capped: boolean;
+  moneyEarned: number;
+  heatBefore: number;
+  heatAfter: number;
+  /** Results of automatic counterattacks on guarded nodes, as i18n-key strings or ids. */
+  counterattacks: string[];
+}

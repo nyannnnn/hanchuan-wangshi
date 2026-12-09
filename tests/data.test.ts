@@ -32,7 +32,7 @@ const enemies: EnemiesFile = enemiesJson;
 const patrons: PatronsFile = patronsJson;
 const battle: BattleFile = battleJson;
 const economy: EconomyFile = economyJson;
-const events: EventsFile = eventsJson;
+const events = eventsJson as EventsFile;
 
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
 const unique = (xs: string[]) => new Set(xs).size === xs.length;

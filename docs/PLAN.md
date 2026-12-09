@@ -150,7 +150,7 @@ Generic enemy types per era (混混, 打手, 顶门, 头目) reuse the role kits
 damage = 武力 × m_skill × 100 / (100 + 体魄_target) × U(0.9, 1.1) × c
 ```
 
-c = 1.5 on a crit, else 1. Crit chance = 5% + 身法 / 20 (capped at 50%). HP = 10 × 体魄 + 5 × level.
+c = 1.5 on a crit, else 1. Crit chance = 5% + 0.5% × 身法 (capped at 50%). HP = 10 × 体魄 + 5 × level.
 
 ```
 power = 武力 + 0.2 × HP + 2 × 身法 + 0.8 × 智谋

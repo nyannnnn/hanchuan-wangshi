@@ -20,8 +20,13 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
   - H1 ✅ all tables as data; many starting numbers invented (marked `_note`), H6 tunes them.
   - H2 ⚠️ fonts-under-1 MB unverified: OFL font files not in repo yet (`fonts-src/` is gitignored; `npm run fonts`).
   - Lead fixes: merge conflicts (types/package.json/.gitignore), gear slot `trinket`→`accessory` (save state now matches data), skill id `fengxing_lianji`→`jifeng_lianji`.
-- ▶️ Assigned: Sonnet S3 → S5 · Haiku H3
-- Next after that: Sonnet S6, S7 · then S8/S9, O4, H4, H5, S10/H6, S11
+- ✅ Review 2 (2026-12-09): S3, S5, H3 merged into main. 128 tests + 7 tool tests, build passes.
+  - S3 ✅ every PLAN formula tested; open constants in `data/systems.json` (starting values); save migration v2.
+  - S5 ✅ same seed → same events; sweep runs the sim. Gauge: fills at (1 + 身法/50)/2 s⁻¹.
+  - H3 ✅ 30 generic events (checked: no story content).
+  - Lead fixes: H3 events converted to S3's `RandomEventDef` schema (agents had built two schemas); added `requires.businessId` so business-specific events only fire if owned; crit formula changed to 5% + 0.5% × 身法 (PLAN updated; the literal 身法/20 either capped at 身法 9 or gave ~6%); `src/types.ts` split into `src/types/{assets,content,state,systems}.ts`.
+- ▶️ Assigned (lead-run sessions): Sonnet A S6 · Sonnet B S7 · Haiku H2 fonts via npm
+- Next after that: S8, then S9 (+ lead writes `data/story/patrons.json`), O4, H5 (after S7), H4 (after style-lock PNGs), S10/H6, S11
 
 ## Review notes / conventions
 - Agents push to their own `claude/*` branch; lead merges into main at review. Agents start each batch from latest `main`.
@@ -37,7 +42,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - Art: cinematic pixel art (Max's pick). Units 48×64, bosses 64×80, virtual res 360×640, Resurrect 64 palette.
 - Repo is PUBLIC (nyannnnn/hanchuan-wangshi); GitHub Pages via Actions (Max must set Settings → Pages → Source: GitHub Actions).
 - Max must not see the story: he avoids `docs/story/` and `data/story/`.
-- Workflow change (agreed 2026-12-09), starting after the current S3/S5 + H3 chats finish: the lead creates and prompts agent sessions itself (create_session/send_message), a fresh session per batch; add a second Sonnet for S7 in parallel with S5→S6; split `src/types.ts` per domain first to avoid merge conflicts.
+- Workflow (agreed 2026-12-09, active from review 2): the lead creates and prompts agent sessions itself (create_session/send_message), a fresh session per batch; add a second Sonnet for S7 in parallel with S5→S6; types are split per area in `src/types/`.
 
 ## Open items for Max
 1. Pick the protagonist portrait: A (job 77ba742e…) or B (job 2ffa187a…) — see `docs/style-lock/README.md`.

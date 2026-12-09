@@ -526,7 +526,7 @@ const ED = withData({ events: { events: FIXTURE_EVENTS } });
 describe('random events (fixtures)', () => {
   it('eligibility follows era and requirements; an empty event list is fine', () => {
     const s = newState();
-    expect(S.pickEvent(s, new Rng(1), D)).toBeNull();
+    expect(S.pickEvent(s, new Rng(1), { ...D, events: { events: [] } })).toBeNull();
     expect(S.pickEvent(s, new Rng(1), ED)).toBeNull();
     s.businesses.bbq_stall = { level: 1 };
     expect(S.pickEvent(s, new Rng(1), ED)?.id).toBe('fx_trouble');
