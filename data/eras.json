@@ -1,0 +1,8 @@
+{
+  "_note": "Systems > What each era unlocks. costMultiplier is e in 兄弟 level-up cost = 50 × e × 1.15^L.",
+  "eras": [
+    { "era": 1, "name": "街头", "costMultiplier": 1, "districts": ["laochang", "beizhan"], "maxGearTier": 2, "recruiting": true, "patrons": false, "raids": false, "contracts": false },
+    { "era": 2, "name": "社团", "costMultiplier": 8, "districts": ["nanshichang", "heyan"], "maxGearTier": 3, "recruiting": true, "patrons": true, "raids": true, "contracts": false },
+    { "era": 3, "name": "商会", "costMultiplier": 60, "districts": ["xinqu", "kaifaqu"], "maxGearTier": 4, "recruiting": true, "patrons": true, "raids": true, "contracts": true }
+  ]
+}

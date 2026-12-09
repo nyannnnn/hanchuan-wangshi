@@ -1,0 +1,17 @@
+{
+  "_note": "Systems > Resources. Reputation rank thresholds are starting values.",
+  "resources": [
+    { "id": "money", "name": "钱", "description": "Money (¥)", "min": 0, "max": null, "start": 0 },
+    { "id": "reputation", "name": "名声", "description": "Reputation", "min": 0, "max": null, "start": 0 },
+    { "id": "heat", "name": "热度", "description": "Police attention", "min": 0, "max": 100, "start": 0 },
+    { "id": "loyalty", "name": "义气", "description": "Loyalty per 兄弟", "min": 0, "max": 100, "start": 50 },
+    { "id": "favor", "name": "人情", "description": "Favor balance per patron", "min": 0, "max": 100, "start": 0 }
+  ],
+  "reputationRanks": [
+    { "id": "nobody", "name": "无名小卒", "min": 0 },
+    { "id": "minor", "name": "小有名气", "min": 100 },
+    { "id": "big_brother", "name": "一方大哥", "min": 1000 },
+    { "id": "figure", "name": "江湖人物", "min": 10000 },
+    { "id": "overlord", "name": "寒川一霸", "min": 100000 }
+  ]
+}

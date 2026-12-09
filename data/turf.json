@@ -1,0 +1,313 @@
+{
+  "_note": "Placeholder district and node names (generic street, venue, market). Node index k counts across the map in district order. eraBoss marks the last node of each era. Each node opens one business slot.",
+  "districts": [
+    {
+      "id": "laochang",
+      "name": "老厂区",
+      "order": 1,
+      "era": 1
+    },
+    {
+      "id": "beizhan",
+      "name": "北站",
+      "order": 2,
+      "era": 1
+    },
+    {
+      "id": "nanshichang",
+      "name": "南市场",
+      "order": 3,
+      "era": 2
+    },
+    {
+      "id": "heyan",
+      "name": "河沿",
+      "order": 4,
+      "era": 2
+    },
+    {
+      "id": "xinqu",
+      "name": "新区",
+      "order": 5,
+      "era": 3
+    },
+    {
+      "id": "kaifaqu",
+      "name": "开发区",
+      "order": 6,
+      "era": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "laochang_street1",
+      "district": "laochang",
+      "name": "老厂区·街道1",
+      "kind": "street",
+      "index": 1,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "laochang_venue1",
+      "district": "laochang",
+      "name": "老厂区·场子1",
+      "kind": "venue",
+      "index": 2,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "laochang_market1",
+      "district": "laochang",
+      "name": "老厂区·市场1",
+      "kind": "market",
+      "index": 3,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "laochang_street2",
+      "district": "laochang",
+      "name": "老厂区·街道2",
+      "kind": "street",
+      "index": 4,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "laochang_venue2",
+      "district": "laochang",
+      "name": "老厂区·场子2",
+      "kind": "venue",
+      "index": 5,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "beizhan_street1",
+      "district": "beizhan",
+      "name": "北站·街道1",
+      "kind": "street",
+      "index": 6,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "beizhan_venue1",
+      "district": "beizhan",
+      "name": "北站·场子1",
+      "kind": "venue",
+      "index": 7,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "beizhan_market1",
+      "district": "beizhan",
+      "name": "北站·市场1",
+      "kind": "market",
+      "index": 8,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "beizhan_street2",
+      "district": "beizhan",
+      "name": "北站·街道2",
+      "kind": "street",
+      "index": 9,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "beizhan_venue2",
+      "district": "beizhan",
+      "name": "北站·场子2",
+      "kind": "venue",
+      "index": 10,
+      "businessSlots": 1,
+      "eraBoss": true
+    },
+    {
+      "id": "nanshichang_street1",
+      "district": "nanshichang",
+      "name": "南市场·街道1",
+      "kind": "street",
+      "index": 11,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "nanshichang_venue1",
+      "district": "nanshichang",
+      "name": "南市场·场子1",
+      "kind": "venue",
+      "index": 12,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "nanshichang_market1",
+      "district": "nanshichang",
+      "name": "南市场·市场1",
+      "kind": "market",
+      "index": 13,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "nanshichang_street2",
+      "district": "nanshichang",
+      "name": "南市场·街道2",
+      "kind": "street",
+      "index": 14,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "nanshichang_venue2",
+      "district": "nanshichang",
+      "name": "南市场·场子2",
+      "kind": "venue",
+      "index": 15,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "heyan_street1",
+      "district": "heyan",
+      "name": "河沿·街道1",
+      "kind": "street",
+      "index": 16,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "heyan_venue1",
+      "district": "heyan",
+      "name": "河沿·场子1",
+      "kind": "venue",
+      "index": 17,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "heyan_market1",
+      "district": "heyan",
+      "name": "河沿·市场1",
+      "kind": "market",
+      "index": 18,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "heyan_street2",
+      "district": "heyan",
+      "name": "河沿·街道2",
+      "kind": "street",
+      "index": 19,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "heyan_venue2",
+      "district": "heyan",
+      "name": "河沿·场子2",
+      "kind": "venue",
+      "index": 20,
+      "businessSlots": 1,
+      "eraBoss": true
+    },
+    {
+      "id": "xinqu_street1",
+      "district": "xinqu",
+      "name": "新区·街道1",
+      "kind": "street",
+      "index": 21,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "xinqu_venue1",
+      "district": "xinqu",
+      "name": "新区·场子1",
+      "kind": "venue",
+      "index": 22,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "xinqu_market1",
+      "district": "xinqu",
+      "name": "新区·市场1",
+      "kind": "market",
+      "index": 23,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "xinqu_street2",
+      "district": "xinqu",
+      "name": "新区·街道2",
+      "kind": "street",
+      "index": 24,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "xinqu_venue2",
+      "district": "xinqu",
+      "name": "新区·场子2",
+      "kind": "venue",
+      "index": 25,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "kaifaqu_street1",
+      "district": "kaifaqu",
+      "name": "开发区·街道1",
+      "kind": "street",
+      "index": 26,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "kaifaqu_venue1",
+      "district": "kaifaqu",
+      "name": "开发区·场子1",
+      "kind": "venue",
+      "index": 27,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "kaifaqu_market1",
+      "district": "kaifaqu",
+      "name": "开发区·市场1",
+      "kind": "market",
+      "index": 28,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "kaifaqu_street2",
+      "district": "kaifaqu",
+      "name": "开发区·街道2",
+      "kind": "street",
+      "index": 29,
+      "businessSlots": 1,
+      "eraBoss": false
+    },
+    {
+      "id": "kaifaqu_venue2",
+      "district": "kaifaqu",
+      "name": "开发区·场子2",
+      "kind": "venue",
+      "index": 30,
+      "businessSlots": 1,
+      "eraBoss": true
+    }
+  ]
+}
