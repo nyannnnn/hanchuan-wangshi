@@ -2,8 +2,8 @@
 import { Rng, saveGame, type StorageLike } from '../core';
 import type { GameState, UiHooks } from '../types';
 import {
-  defaultData, earn, incomeOf, resolveCounterattacks, rollDepartures, tickEvents, tickHeat, tickPatrons,
-  turfFamePerHour, turfIncomePerSec, type GameData,
+  defaultData, earn, hustleExtraPerSec, incomeOf, resolveCounterattacks, rollDepartures, tickEvents, tickHeat, tickHustle, tickPatrons,
+  turfFamePerHour, turfIncomePerSec, type GameData, type HustleEvents,
 } from '../systems';
 
 export interface Game {
@@ -22,6 +22,10 @@ export interface Game {
   onChange(fn: () => void): () => void;
   /** Seconds accumulated towards the next hourly counterattack roll. */
   counterAccum: number;
+  /** True while the hub tab is showing: street walkers and brawl offers only count down then. */
+  hubOpen: boolean;
+  /** Hustle timers and boosts run only when true (the balance sim turns it off for the casual profile). */
+  hustleEnabled: boolean;
 }
 
 export function incomeAt(state: GameState, data: GameData, now: number): number {
@@ -33,7 +37,7 @@ export function incomeAt(state: GameState, data: GameData, now: number): number 
 export function createGame(state: GameState, store: StorageLike, hooks: UiHooks = {}, data: GameData = defaultData): Game {
   const listeners = new Set<() => void>();
   const game: Game = {
-    state, data, hooks, store, counterAccum: 0,
+    state, data, hooks, store, counterAccum: 0, hubOpen: false, hustleEnabled: true,
     now: () => Date.now(),
     withRng(fn) {
       const rng = new Rng(game.state.rngState);
@@ -65,15 +69,16 @@ export interface StepNotes {
   newEvent: boolean;
   counterattacks: string[];
   departed: number;
+  hustle: HustleEvents;
 }
 
 /** One fixed simulation step while the app is open: income, 名声, heat, events, patrons, counterattacks. */
 export function stepGame(game: Game, dtSec: number): StepNotes {
   const { state, data } = game;
   const now = game.now();
-  earn(state, incomeAt(state, data, now) * dtSec);
+  earn(state, (incomeAt(state, data, now) + (game.hustleEnabled ? hustleExtraPerSec(state, now, data) : 0)) * dtSec);
   state.fame += (turfFamePerHour(state, data) * dtSec) / 3600;
-  const notes: StepNotes = { newEvent: false, counterattacks: [], departed: 0 };
+  const notes: StepNotes = { newEvent: false, counterattacks: [], departed: 0, hustle: {} };
   game.withRng((rng) => {
     tickHeat(state, dtSec, now, rng, data);
     notes.newEvent = tickEvents(state, rng, data) !== null;
@@ -83,6 +88,7 @@ export function stepGame(game: Game, dtSec: number): StepNotes {
       notes.counterattacks = resolveCounterattacks(state, 1, rng, data, false);
     }
     notes.departed = rollDepartures(state, dtSec / 3600, rng, data).length;
+    if (game.hustleEnabled) notes.hustle = tickHustle(state, dtSec, { now, hubOpen: game.hubOpen }, rng, data);
   });
   tickPatrons(state, now, data);
   state.clock.playSeconds += dtSec;

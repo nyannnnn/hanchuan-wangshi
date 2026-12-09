@@ -1,5 +1,5 @@
 // Save/load: localStorage with a backup copy, schema migrations, and text export/import.
-import { SAVE_VERSION, isGameState } from './state';
+import { SAVE_VERSION, createHustleState, isGameState } from './state';
 import type { GameState } from '../types';
 
 export const SAVE_KEY = 'hcws.save';
@@ -41,6 +41,8 @@ export const MIGRATIONS: Migrations = {
   },
   // v2 -> v3 (S8): story progress (current chapter position and read lines).
   2: (old) => ({ ...old, story: { current: null, read: {} } }),
+  // v3 -> v4 (S14): hub active play (tap bank, combo, rush, walkers, brawls, night market).
+  3: (old) => ({ ...old, hustle: createHustleState() }),
 };
 
 function renameTrinket(gear: unknown): unknown {

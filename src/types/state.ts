@@ -1,4 +1,5 @@
 // Save state types.
+import type { HustleState } from './hustle';
 import type { StoryState } from './story';
 
 // ---------------------------------------------------------------------------
@@ -113,6 +114,8 @@ export interface GameState {
   pendingDefense: string[];
   /** Random events: ids waiting for a choice, and when the next one may appear (play seconds). */
   events: { active: string[]; nextAtPlaySec: number };
+  /** Hub active play (task S14): tap bank, combo, rush, street walkers, daily brawls, night market. */
+  hustle: HustleState;
 }
 
 /** What the "while you were away" modal shows. */

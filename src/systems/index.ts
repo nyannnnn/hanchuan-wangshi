@@ -6,6 +6,7 @@ export * from './patrons';
 export * from './brothers';
 export * from './turf';
 export * from './heat';
+export * from './hustle';
 export * from './businesses';
 export * from './events';
 export * from './offline';
