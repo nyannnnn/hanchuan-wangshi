@@ -30,9 +30,14 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
   - S7 ✅ all tab screens at 390×844; script-checked tap targets ≥44 px and text ≥15 px.
   - H2 ✅ fonts 332 KB, but lead's prompt mislabelled the title font (got ZCOOL QingKe HuangYou); being replaced by Noto Sans SC Black (站酷高端黑 isn't OFL).
   - Lead: wired S6 `startBattleScene` into `src/ui/battleLauncher.ts` (instant-sim fallback on error).
-- ▶️ Assigned (lead-run, started 04:55 UTC): S8 `session_01RNZ1PFQwozvBnGidmCYvip` · S10 `session_01RNZ1PEqB4DmqsAYgwvnJj8` · Haiku fonts fix + H5 `session_01RNZ1PHNBR4uk8Cz9GV4EUG`.
-  - Decisions in these prompts: protagonist is a squad unit (id `player`, role 打手) from `data/start.json`; first 兄弟/business come from ch01 `give`; story 兄弟 names/stats live in `data/story/brothers.json` (S7 had put a lookup in zh.json — moved, zh.json must never hold story names); CSS font families `HC Title` / `HC Pixel` / `HC Text`.
-- Next: S9 chapters (+ patrons in data/story/), O4, H6 tuning (after S10), H4 art (after style-lock PNGs + portrait pick), S11.
+- ✅ Review 4 (2026-12-09): S8, S10, H2 font fix, H5 audio merged. 171 tests, build passes; title/creation/story screens checked.
+  - S8 ✅ sample script plays every command; title → creation → hub works. S10 ✅ pacing table prints.
+  - H5 ⚠️ 7 sounds never triggered (coin, buy, close, error, win, lose, defeat) → fixing. Audio is generated placeholders; precache now 3.2 MB.
+  - Fonts ⚠️ subsets predate new strings (fallback glyphs) → moving subsetting into the build.
+  - Lead: resolved app/battleLauncher conflicts (audio + S8 boot), wired the story scene's music/sfx hooks to the audio manager.
+  - 🔴 Balance: casual beats all 3 bosses in ~0.6 days (targets 3/8/11), active in hours. Far beyond ±30%, so H6 is expanded into a structural rebalance (Sonnet).
+- ▶️ Assigned (lead-run, started 05:17 UTC): S9 `session_01RNZ1PFsKZJke6o74cfcSsW` (SPOILERS: Max must not open it) · rebalance `session_01RNZ1PHmcKGXwTGaTFwTnJ5` · fonts pipeline + sounds `session_01RNZ1PHZRLp1UMma91a77XB` · H4 art batch 1 (≤25 credits) `session_01RNZ1PK6JVnAHy4XfYsWmCM`.
+- Next: O4 story review (lead) after S9, art batches 2+ after batch-1 review, S11 polish.
 - Lead process: after starting sessions, schedule a check-in (send_later) so finished work is reviewed without waiting for Max.
 
 ## Review notes / conventions
