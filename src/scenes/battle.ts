@@ -3,6 +3,7 @@
 import { Application, Texture } from 'pixi.js';
 import { roleTitle } from '../systems/roles';
 import { currentEraNumber } from '../systems/era';
+import { PLAYER_ID } from '../systems/newGame';
 import zh from '../../i18n/zh.json';
 import { Battle, buildAllies, buildEnemySquad, type BattleConfig, type BattleUnit } from '../battle';
 import { loadBattleAssets } from '../battle/assets';
@@ -91,7 +92,7 @@ export async function startBattleScene(
   hud = new BattleHud({
     strings,
     portraitUrl: assets.portraitUrl,
-    allies: start.units.filter((u) => u.side === 'ally').map((u) => ({ id: u.id, roleName: roleNameFor(u.role) })),
+    allies: start.units.filter((u) => u.side === 'ally').map((u) => ({ id: u.id, roleName: u.id === PLAYER_ID ? zh.brothers.protagonist : roleNameFor(u.role) })),
     canSkip: cleared,
     autoDefault: !!cfg.autoUltimate,
     onTap: (id) => view.requestUltimate(id),

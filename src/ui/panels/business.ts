@@ -7,7 +7,7 @@ import { formatMoney } from '../../systems/format';
 import { btn, buyFx, failText, h, toast, refuse } from '../dom';
 import type { Ui } from '../context';
 import { t } from '../i18n';
-import { brotherName, durationText, formatRate, roleName } from '../names';
+import { brotherName, durationText, formatRate, brotherTitle } from '../names';
 import { sheetHeader } from '../shell';
 
 function kv(k: string, v: string | HTMLElement): HTMLElement {
@@ -43,7 +43,7 @@ export function openBusinessSheet(ui: Ui, id: string): void {
       kv(t('hub.income'), t('hub.incomeShort', { amount: formatRate(incomeOf(game.state, id, game.now(), data)) })),
       kv(t('hub.nextIncome'), atMax ? t('hub.maxLevel') : t('hub.incomeShort', { amount: formatRate(next) })),
       kv(t('hub.stage'), `${visualStage(level, data) + 1}/${Math.floor(data.businesses.maxLevel / data.economy.businessIncomeStepEvery) + 1}`),
-      kv(t('hub.manager'), mgr ? `${brotherName(game.state, mgr, data)} (${roleName(data, mgr.role, game.state)})` : t('hub.noManager')),
+      kv(t('hub.manager'), mgr ? `${brotherName(game.state, mgr, data)} (${brotherTitle(data, mgr, game.state)})` : t('hub.noManager')),
       h('div', 'btn-row',
         atMax
           ? btn(t('hub.maxLevel'), () => {}, { disabled: true, wide: true })
@@ -81,7 +81,7 @@ function openManagerPicker(ui: Ui, id: string, back: () => void): void {
     body.append(
       h('div', 'row',
         h('div', 'row-main', h('div', 'row-title', brotherName(game.state, b, data)),
-          h('div', 'row-sub', `${roleName(data, b.role, game.state)} · ${t('hub.level', { n: b.level })} · ${t('brothers.power')} ${Math.round(brotherPower(b, data))}${bonusKind === 'large' ? ' ★' : ''}`)),
+          h('div', 'row-sub', `${brotherTitle(data, b, game.state)} · ${t('hub.level', { n: b.level })} · ${t('brothers.power')} ${Math.round(brotherPower(b, data))}${bonusKind === 'large' ? ' ★' : ''}`)),
         btn(t('brothers.manager'), () => {
           const r = assign(game.state, b.id, { kind: 'manager', businessId: id }, data);
           if (!r.ok) return refuse(failText(r.reason));

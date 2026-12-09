@@ -15,6 +15,11 @@ export function roleName(data: GameData, roleId: string, state?: GameState): str
   return roleTitle(role, state ? currentEraNumber(state, data) : 1);
 }
 
+/** Title shown next to a 兄弟: the protagonist is 主角, everyone else their role's era title. */
+export function brotherTitle(data: GameData, b: BrotherState, state?: GameState): string {
+  return b.id === PLAYER_ID ? t('brothers.protagonist') : roleName(data, b.role, state);
+}
+
 export function businessName(data: GameData, id: string): string {
   return data.businesses.businesses.find((b) => b.id === id)?.name ?? id;
 }
