@@ -13,26 +13,66 @@
     "nightMarketComboFactor": 2
   },
   "walkers": {
-    "intervalSec": [60, 120],
+    "intervalSec": [
+      60,
+      120
+    ],
     "crossSec": 11,
     "kinds": [
-      { "id": "customer", "weight": 5, "outcomes": { "tip": 70, "fame": 30 } },
-      { "id": "oddjob", "weight": 3, "outcomes": { "tip": 50, "fame": 20, "heatDown": 30 } },
-      { "id": "punk", "weight": 2, "outcomes": { "tip": 40, "fame": 25, "heatUp": 35 } }
+      {
+        "id": "customer",
+        "weight": 5,
+        "outcomes": {
+          "tip": 70,
+          "fame": 30,
+          "smokes": 8
+        }
+      },
+      {
+        "id": "oddjob",
+        "weight": 3,
+        "outcomes": {
+          "tip": 50,
+          "fame": 20,
+          "heatDown": 30,
+          "smokes": 10
+        }
+      },
+      {
+        "id": "punk",
+        "weight": 2,
+        "outcomes": {
+          "tip": 40,
+          "fame": 25,
+          "heatUp": 35,
+          "smokes": 6
+        }
+      }
     ],
-    "tipIncomeSeconds": [15, 40],
+    "tipIncomeSeconds": [
+      15,
+      40
+    ],
     "tipMinMoney": 4,
     "fameFractionOfNextRank": 0.004,
     "fameMin": 0.5,
     "heatDown": 4,
-    "heatUp": 3
+    "heatUp": 3,
+    "smokes": 1
   },
   "brawl": {
     "perDay": 3,
-    "intervalSec": [240, 420],
+    "intervalSec": [
+      240,
+      420
+    ],
     "offerSec": 30,
     "durationSec": 7,
-    "enemyHpByEra": [22, 26, 30],
+    "enemyHpByEra": [
+      22,
+      26,
+      30
+    ],
     "damagePerTap": 1,
     "critChance": 0.12,
     "critFactor": 2,
@@ -40,7 +80,8 @@
     "rewardMinMoney": 20,
     "rewardFameFractionOfNextRank": 0.01,
     "rewardFameMin": 2,
-    "heatOnWin": 1
+    "heatOnWin": 1,
+    "rewardSmokes": 2
   },
   "nightMarket": {
     "everyPlaySec": 14400,

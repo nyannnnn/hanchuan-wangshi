@@ -1,6 +1,7 @@
 // Hub active play (task S14): tap-to-hustle, combo and rush, street walkers, daily brawls, night market.
 // Pure logic on the state object (no DOM, no Pixi). Every number comes from data/hustle.json.
 // All timers run on play time (stepGame), so none of this accrues offline and offline earnings never see it.
+import { grantSmokes } from './smokes';
 import type { Rng } from '../core/rng';
 import type { GameState, HustleState } from '../types';
 import type { GameData } from './data';
@@ -105,7 +106,7 @@ export function tapBusiness(state: GameState, businessId: string, now: number, d
 
 // --- street walkers ----------------------------------------------------------------------------
 
-export type WalkerOutcomeKind = 'tip' | 'fame' | 'heatDown' | 'heatUp';
+export type WalkerOutcomeKind = 'tip' | 'fame' | 'heatDown' | 'heatUp' | 'smokes';
 export interface WalkerOutcome { kind: WalkerOutcomeKind; amount: number }
 
 function pickWeighted<T>(items: [T, number][], rng: Rng): T {
@@ -135,6 +136,8 @@ export function claimWalker(state: GameState, kindId: string, now: number, rng: 
   } else if (outcome === 'fame') {
     amount = Math.max(w.fameMin, nextRankFame(state, data) * w.fameFractionOfNextRank);
     state.fame += amount;
+  } else if (outcome === 'smokes') {
+    amount = grantSmokes(state, w.smokes ?? 1, 'brawl');
   } else if (outcome === 'heatDown') {
     amount = Math.min(w.heatDown, state.heat);
     addHeat(state, -w.heatDown, data);
@@ -197,7 +200,7 @@ export function brawlTick(brawl: Brawl, dtSec: number): void {
 }
 
 /** Pays the reward of a won brawl (a few minutes of income + 名声). Losing pays nothing and costs nothing. */
-export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: GameData): { money: number; fame: number } | null {
+export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: GameData): { money: number; fame: number; smokes: number } | null {
   if (brawl.result !== 'win') return null;
   const b = data.hustle.brawl;
   const money = Math.max(b.rewardMinMoney * currentEra(state, data).costMultiplier, b.rewardIncomeSeconds * baseIncomePerSec(state, now, data));
@@ -205,7 +208,8 @@ export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: G
   earn(state, money);
   state.fame += fame;
   addHeat(state, b.heatOnWin, data);
-  return { money, fame };
+  const smokes = grantSmokes(state, b.rewardSmokes ?? 0, 'brawl');
+  return { money, fame, smokes };
 }
 
 // --- night market ----------------------------------------------------------------------------

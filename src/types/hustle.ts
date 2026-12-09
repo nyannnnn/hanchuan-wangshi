@@ -34,6 +34,8 @@ export interface HustleFile extends DataNote {
     kinds: WalkerKindDef[];
     tipIncomeSeconds: number[];
     tipMinMoney: number;
+    /** 好烟 from a walker whose outcome is "smokes". */
+    smokes?: number;
     fameFractionOfNextRank: number;
     fameMin: number;
     heatDown: number;
@@ -52,6 +54,8 @@ export interface HustleFile extends DataNote {
     rewardMinMoney: number;
     rewardFameFractionOfNextRank: number;
     rewardFameMin: number;
+    /** 好烟 paid for a won brawl. */
+    rewardSmokes?: number;
     heatOnWin: number;
   };
   nightMarket: { everyPlaySec: number; durationSec: number; incomeMultiplier: number };

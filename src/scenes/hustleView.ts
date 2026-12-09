@@ -278,7 +278,7 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
   }
   function outcomePop(o: WalkerOutcome, x: number, y: number): void {
     const n = o.kind === 'tip' ? formatMoney(o.amount) : String(Math.max(1, Math.round(o.amount * 10) / 10));
-    const color = o.kind === 'tip' ? GOLD : o.kind === 'fame' ? 0xb0ffb0 : o.kind === 'heatDown' ? 0x80e0ff : 0xff7060;
+    const color = o.kind === 'tip' ? GOLD : o.kind === 'fame' ? 0xb0ffb0 : o.kind === 'heatDown' ? 0x80e0ff : o.kind === 'smokes' ? 0xffb040 : 0xff7060;
     pop(t(`hustle.${o.kind}`, { n }), x, y, color, 18, 1.3);
   }
   function updateWalkers(dt: number): void {
@@ -495,7 +495,7 @@ export function createHustleView(game: Game, env: HustleEnv): HustleView {
       const rw = finishBrawl(game.state, f.b, game.now(), game.data);
       if (rw) {
         f.reward.visible = true;
-        f.reward.text = t('hustle.brawlReward', { money: formatMoney(rw.money), fame: Math.max(1, Math.round(rw.fame * 10) / 10) });
+        f.reward.text = t('hustle.brawlReward', { money: formatMoney(rw.money), fame: Math.max(1, Math.round(rw.fame * 10) / 10), smokes: rw.smokes });
         playSfx('win');
         playSfx('coin');
         f.fx.burst(VIRTUAL_W / 2, f.floorY - 120, GOLD, 30);
