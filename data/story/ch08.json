@@ -1,0 +1,579 @@
+{
+ "id": "ch08",
+ "gate": {
+  "node": "nanshichang_venue1"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s09"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "南市场的两个点刚拿下，第三天夜里，KTV的玻璃被人砸了。"
+  },
+  {
+   "op": "say",
+   "text": "一块砖，附带一张纸条：“过界不打招呼，就是不给面子。”"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "欺人太甚！金四爷的人，要跟咱们撕破脸！"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我们过界了吗？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "没有。那两个点，本来是几个小头目占着，和金四爷没直接关系。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "那他还砸？这就是打脸！"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "也许是下面的人自作主张。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "自作主张？砖头都扔到咱门口了！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "老猫，你怎么看？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "四爷是个守规矩的人。这种事，不太像他的作风。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，别犹豫。今晚我带人，把他们的货场端了。快刀斩乱麻！"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "端了，就是战争。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "战争怎么了？我们怕过吗？"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我不怕，我怕的是账上亏。仗一打起来，一天赔多少，你们算过吗？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "都别吵。我来定。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "夜袭。先下手，一次拿下两个点。",
+     "set": {
+      "ch08_raid": true
+     },
+     "goto": "raid"
+    },
+    {
+     "text": "谈判。先找金四爷当面问清楚。",
+     "set": {
+      "ch08_talk": true
+     },
+     "goto": "talk"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "raid"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "今晚。韩冬带路，小六断后。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "好！这才像话！"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我也去！"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我守着摊子。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "……班长，这一步，不好回头。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我知道。"
+  },
+  {
+   "op": "loyalty",
+   "who": "char06",
+   "amount": 10
+  },
+  {
+   "op": "give",
+   "heat": 30
+  },
+  {
+   "op": "say",
+   "text": "夜里十一点，南市场没有一盏路灯是亮的。"
+  },
+  {
+   "op": "say",
+   "text": "两道人影贴着墙根，无声无息地摸向货场的后门。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "say",
+   "text": "守夜的人刚点着烟，就被一只手捂住了嘴。"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 14,
+      "power": 100
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 14,
+      "power": 100
+     },
+     {
+      "role": "dingMen",
+      "name": "看场的",
+      "level": 14,
+      "power": 100
+     }
+    ],
+    "district": "nanshichang"
+   },
+   "clear": "nanshichang_market1",
+   "win": "wonr",
+   "lose": "lostr"
+  },
+  {
+   "op": "label",
+   "name": "wonr"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "不到一刻钟，第一座货场的灯，全灭了。"
+  },
+  {
+   "op": "jump",
+   "to": "raid2"
+  },
+  {
+   "op": "label",
+   "name": "lostr"
+  },
+  {
+   "op": "say",
+   "text": "守夜的比想象中多。有人摸起铁棍，把退路堵住了。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，走！我断后！"
+  },
+  {
+   "op": "say",
+   "text": "他一个人，硬是在门口撑了两分钟，才让所有人撤出来。"
+  },
+  {
+   "op": "label",
+   "name": "raid2"
+  },
+  {
+   "op": "say",
+   "text": "没有停。韩冬咬着烟，指了指隔壁街的另一座仓库。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "趁热。"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 15,
+      "power": 95
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 15,
+      "power": 95
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 15,
+      "power": 95
+     }
+    ],
+    "district": "nanshichang"
+   },
+   "clear": "nanshichang_street2",
+   "win": "wonr2",
+   "lose": "lostr2"
+  },
+  {
+   "op": "label",
+   "name": "wonr2"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "痛快！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "动静太大了。撤。"
+  },
+  {
+   "op": "jump",
+   "to": "merged"
+  },
+  {
+   "op": "label",
+   "name": "lostr2"
+  },
+  {
+   "op": "say",
+   "text": "这一仗打得很狼狈。可到天亮的时候，那座仓库，还是换了锁。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "下次，不这样了。"
+  },
+  {
+   "op": "jump",
+   "to": "merged"
+  },
+  {
+   "op": "label",
+   "name": "talk"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "老猫，你去约四爷的人。我去谈。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，你太软了！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "软，不等于怂。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "……随你。"
+  },
+  {
+   "op": "loyalty",
+   "who": "char03",
+   "amount": 10
+  },
+  {
+   "op": "give",
+   "fame": 300
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s14"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "茶楼，南市场的老字号。"
+  },
+  {
+   "op": "say",
+   "text": "约好的人迟迟不来，窗外的人越来越多。"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "say",
+   "text": "茶馆的门被踢开了。五六个人，抄着钢管，冲了进来。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "看来，有人不想让我们谈成。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不是四爷的人。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "对。他们的口音，不是南市场的。"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 14,
+      "power": 100
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 14,
+      "power": 100
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 14,
+      "power": 100
+     }
+    ],
+    "district": "nanshichang"
+   },
+   "win": "wont",
+   "lose": "lostt"
+  },
+  {
+   "op": "label",
+   "name": "wont"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "三个人躺在地上，捂着腿，叫得很凄惨。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，你一个人，就把他们打趴下了？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不是一个人。"
+  },
+  {
+   "op": "say",
+   "text": "他看了看老猫，老猫正用茶壶盖，敲晕了一个想爬起来的人。"
+  },
+  {
+   "op": "jump",
+   "to": "merged"
+  },
+  {
+   "op": "label",
+   "name": "lostt"
+  },
+  {
+   "op": "say",
+   "text": "钢管砸在桌子上，茶碗碎了一地。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬从窗外跳进来，一脚踢飞了最近的人。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，我就知道你需要我！"
+  },
+  {
+   "op": "jump",
+   "to": "merged"
+  },
+  {
+   "op": "label",
+   "name": "merged"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s09"
+  },
+  {
+   "op": "music",
+   "id": "hub_era2"
+  },
+  {
+   "op": "say",
+   "text": "那天夜里，对方没有报复，也没有露面。"
+  },
+  {
+   "op": "say",
+   "text": "老猫翻着南市场的账册，眉头越皱越紧。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "有点怪。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "什么？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "砸玻璃的人，不是金四爷的。夜里被我们拿下的人，也不是。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "那是谁？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "现在还说不准。有人在背后拨弄火。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "管他是谁，反正我们赢了。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "赢，不等于对。"
+  },
+  {
+   "op": "say",
+   "text": "两个人对视着，没有再说话。"
+  },
+  {
+   "op": "give",
+   "business": "disco"
+  },
+  {
+   "op": "give",
+   "business": "freight_yard"
+  },
+  {
+   "op": "give",
+   "money": 8000
+  },
+  {
+   "op": "flag",
+   "key": "ch08_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

@@ -1,0 +1,529 @@
+{
+ "id": "ch06",
+ "gate": {
+  "boss": "beizhan_venue2"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s06"
+  },
+  {
+   "op": "music",
+   "id": "hub_era2"
+  },
+  {
+   "op": "say",
+   "text": "1999年开春，寒川的雪化了一半，露出底下黑乎乎的泥。"
+  },
+  {
+   "op": "say",
+   "text": "北站的台球厅里，烟比往常更浓。二十多个人，挤在一起，谁也没出声。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "人都齐了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "都坐下。"
+  },
+  {
+   "op": "say",
+   "text": "大刘搬来了一箱散啤酒，小六蹲在桌子上，周姐在角落里拨着算盘，噼啪作响。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "北站的人说，炮哥走了，北站没主了。几个小头目，在暗地里嘀咕。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "你要是不立个名号，立个规矩，他们就会自己立。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "立什么？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "立棍。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "立棍是啥？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "老话。江湖里，立一根棍，意思是：这一片，我说了算，出了事，我担着。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "那得有个响亮的名字！"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "名字是门面。要好记，要压得住场。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你们说。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "北站帮",
+     "set": {
+      "gang_name": "北站帮"
+     },
+     "goto": "n1"
+    },
+    {
+     "text": "寒川兄弟会",
+     "set": {
+      "gang_name": "寒川兄弟会"
+     },
+     "goto": "n2"
+    },
+    {
+     "text": "铁北会",
+     "set": {
+      "gang_name": "铁北会"
+     },
+     "goto": "n3"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "n1"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "北站帮！简单，一听就是咱们！"
+  },
+  {
+   "op": "jump",
+   "to": "named"
+  },
+  {
+   "op": "label",
+   "name": "n2"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "兄弟会，好！咱们都是兄弟！"
+  },
+  {
+   "op": "jump",
+   "to": "named"
+  },
+  {
+   "op": "label",
+   "name": "n3"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "铁北。钢厂的铁，北站的北。有意思。"
+  },
+  {
+   "op": "label",
+   "name": "named"
+  },
+  {
+   "op": "say",
+   "text": "名字定下来的那一刻，没有人欢呼。"
+  },
+  {
+   "op": "say",
+   "text": "周婉在账簿的第一页，用钢笔写下了三个字，墨迹很深。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "从今天起，咱们叫{gang}。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "记在账上了。"
+  },
+  {
+   "op": "sfx",
+   "id": "bass_hit"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "规矩只有三条。不碰白面儿，不欺负老实人，兄弟有难，大家扛。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "就这三条？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "够了。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "听见没有！谁破了规矩，我先削他！"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "你先管好你自己的嘴。"
+  },
+  {
+   "op": "say",
+   "text": "屋子里响起一阵笑声。烟雾里，二十多张脸，红通通的。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "第二天上午，一辆黑色的桑塔纳停在台球厅门口。"
+  },
+  {
+   "op": "say",
+   "text": "下来一个穿唐装的年轻人，双手捧着一张红纸请帖，恭恭敬敬。"
+  },
+  {
+   "op": "show",
+   "who": "extra06",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra06",
+   "text": "金四爷请{player}哥，今晚洗浴中心，喝茶。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "只请我一个？"
+  },
+  {
+   "op": "say",
+   "who": "extra06",
+   "text": "四爷说，您愿意带谁，就带谁。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "去，不去，都是话。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "去。但是带上老猫。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "text": "年轻人鞠了一躬，转身上车。桑塔纳尾灯一闪，驶进街角。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s08"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "南市场，金四爷的洗浴中心。"
+  },
+  {
+   "op": "say",
+   "text": "大堂里水汽氤氲，地上铺着旧式的水磨石，墙边摆着盆景。几个穿白褂的搓澡师傅低着头，没人抬眼看他。"
+  },
+  {
+   "op": "say",
+   "text": "二楼的雅间，窗户半开，热气一缕一缕往外冒。"
+  },
+  {
+   "op": "show",
+   "who": "char08",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "来了。坐。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "金四爷。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "年纪大了，不喜欢站着说话。你也坐。"
+  },
+  {
+   "op": "say",
+   "text": "他六十出头，头发全白，一身深色唐装，手里拄着一根乌木拐杖。那双眼睛，平静得像一口深井。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "听说，你拿下了北站。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "炮哥自己走的。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "他走，是因为他怕。怕的是你。这就是本事。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "孙大炮欠我一笔账，他跑了，这笔账，我也不找你要。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谢四爷。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "不用谢。我有话要说。"
+  },
+  {
+   "op": "say",
+   "text": "他倒了一杯茶，推到{player}面前。茶汤很烫，叶子浮在上头。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "北边的事，我不管。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "南边的规矩，你得守。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "第一，南市场的摊贩，我收的管理费，不涨，也不许你降。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "第二，我这里，三样东西不碰。白面儿。孩子。工人的工钱。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我也不碰。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "我知道。所以今天请你来。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "第三，你的人过了界，先来打个招呼。不打招呼，就是不给我面子。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我记下了。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "年轻人，我活了六十多年，见过很多人崛起，也见过很多人倒下。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "倒下的人，都有一个共同点。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "什么？"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "贪。"
+  },
+  {
+   "op": "say",
+   "text": "他看着窗外，南市场的灯，一盏一盏亮起来。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "你现在，还不贪。我希望你一直这样。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "四爷的话，我们记着。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "毛师傅，你也在。你们钢厂的人，肯在南边坐一坐，我很高兴。"
+  },
+  {
+   "op": "say",
+   "text": "老猫推了推眼镜，没说话。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s06"
+  },
+  {
+   "op": "music",
+   "id": "hub_era2"
+  },
+  {
+   "op": "say",
+   "text": "回去的路上，老猫一直在抽烟。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "这个人，不简单。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "怎么说？"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他把话说得很软，规矩立得很硬。他不求你，他只是告诉你，你站在哪里。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他说得对。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "对，是对。但你想过没有，这种人，为什么要请你？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "因为他怕了。他怕北边有个人起来，把他的位子占了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我没打算占他的位子。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他不知道。所以他请你喝茶，也是请你看看，他的茶，有多烫。"
+  },
+  {
+   "op": "say",
+   "text": "{player}没再说话。夜风从巷口灌进来，吹得他衣领猎猎作响。"
+  },
+  {
+   "op": "give",
+   "business": "ktv"
+  },
+  {
+   "op": "give",
+   "business": "bathhouse"
+  },
+  {
+   "op": "give",
+   "money": 6000
+  },
+  {
+   "op": "flag",
+   "key": "ch06_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

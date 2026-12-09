@@ -1,0 +1,663 @@
+{
+ "id": "ch10",
+ "gate": {
+  "node": "heyan_street2"
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s08"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "南边的战事，一天比一天紧。"
+  },
+  {
+   "op": "say",
+   "text": "金四爷的人和{gang}的人，在街头碰了十几回，各有伤亡，谁也没占到便宜。"
+  },
+  {
+   "op": "show",
+   "who": "char03",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "四爷的洗浴中心，今晚戒严了。他把所有能打的人，都叫回来了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他要在那里，了结这件事。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "对。老人家，要用他自己的方式，收场。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，我带人冲进去！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不。我一个人进去。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你疯了？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他请我，不是请你们。"
+  },
+  {
+   "op": "say",
+   "who": "char03",
+   "text": "他请了，就没打算让我们进去。但我们可以在外头守着。"
+  },
+  {
+   "op": "say",
+   "who": "char05",
+   "text": "我也去，守在门口。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "好。"
+  },
+  {
+   "op": "say",
+   "text": "他整了整衣领。那件旧军绿大衣，已经洗得发白，他仍然穿着。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "say",
+   "text": "洗浴中心的大堂里，水汽比平日更重。"
+  },
+  {
+   "op": "say",
+   "text": "每一张长椅上，都坐着人。沉默，不动，像一排蜡像。"
+  },
+  {
+   "op": "say",
+   "text": "他从他们中间走过去。没有人拦他，每一道目光，都像钉子。"
+  },
+  {
+   "op": "say",
+   "text": "二楼的雅间，门虚掩着。"
+  },
+  {
+   "op": "show",
+   "who": "char08",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "来了。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "四爷。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "你一个人来，很有胆量。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我是来说话的。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "说话之前，先得打一场。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为什么？"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "因为我手下的人，需要一个交代。他们死了几个兄弟，伤了十几个。你不接他们一拳，他们的火，没地方撒。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……好。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "不是我逼你。是这条路上，有规矩。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "say",
+   "text": "大堂里，三个壮汉站起身来，一言不发。"
+  },
+  {
+   "op": "say",
+   "text": "他们是金四爷手下最能打的三个人，跟了他二十年。"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "金家打手",
+      "level": 19,
+      "power": 150
+     },
+     {
+      "role": "shenShou",
+      "name": "金家打手",
+      "level": 19,
+      "power": 140
+     },
+     {
+      "role": "dingMen",
+      "name": "金家顶门",
+      "level": 19,
+      "power": 150
+     }
+    ],
+    "district": "heyan"
+   },
+   "win": "won10a",
+   "lose": "lost10a"
+  },
+  {
+   "op": "label",
+   "name": "won10a"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "最后一个人倒下时，没有人欢呼。大堂里，只有粗重的喘气声。"
+  },
+  {
+   "op": "jump",
+   "to": "scene2"
+  },
+  {
+   "op": "label",
+   "name": "lost10a"
+  },
+  {
+   "op": "say",
+   "text": "他被一记重拳打得靠在墙上。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬和大刘，终于撞开了大门。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "够了！"
+  },
+  {
+   "op": "say",
+   "text": "可是那三个人，却同时往后退了一步，让开了路。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "让他们进来。"
+  },
+  {
+   "op": "label",
+   "name": "scene2"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s08"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "say",
+   "text": "雅间的门，缓缓拉开。"
+  },
+  {
+   "op": "show",
+   "who": "char08",
+   "side": "left",
+   "expr": "cold"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "好身手。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "四爷。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "他们是我的人，我不能让他们白白躺下。现在，轮到我了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你的腿……"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "老了，腿不行了。但手，还行。"
+  },
+  {
+   "op": "say",
+   "text": "他握着那根乌木拐杖，慢慢地站起身。灯光下，他的背，依然挺得笔直。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "这根拐杖，跟了我三十年。年轻时，用它收过账，也用它砸过人。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "今天，让你见识一下。"
+  },
+  {
+   "op": "sfx",
+   "id": "whoosh"
+  },
+  {
+   "op": "music",
+   "id": "boss"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "junShi",
+      "name": "金四爷",
+      "level": 20,
+      "power": 490,
+      "boss": true,
+      "ultimateId": "jin_guaizhang"
+     },
+     {
+      "role": "daShou",
+      "name": "金家打手",
+      "level": 20,
+      "power": 105
+     },
+     {
+      "role": "shenShou",
+      "name": "金家打手",
+      "level": 20,
+      "power": 104
+     }
+    ],
+    "district": "heyan"
+   },
+   "clear": "heyan_venue2",
+   "win": "won10b",
+   "lose": "lost10b"
+  },
+  {
+   "op": "label",
+   "name": "lost10b"
+  },
+  {
+   "op": "sfx",
+   "id": "lose"
+  },
+  {
+   "op": "say",
+   "text": "拐杖点中他的肩，酸麻一路蹿到指尖。"
+  },
+  {
+   "op": "say",
+   "text": "他半跪在地上，抬起头。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "年轻人，你的心，不够狠。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……我不想杀人。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "这就是你和他们的不同。"
+  },
+  {
+   "op": "say",
+   "text": "金四爷放下拐杖，叹了口气。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "今天，到此为止。"
+  },
+  {
+   "op": "jump",
+   "to": "yields"
+  },
+  {
+   "op": "label",
+   "name": "won10b"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "拐杖在半空中，被他一把抓住。"
+  },
+  {
+   "op": "say",
+   "text": "金四爷看着自己被攥住的手，没有挣扎。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "……好。"
+  },
+  {
+   "op": "label",
+   "name": "yields"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "show",
+   "who": "char08",
+   "side": "left",
+   "expr": "neutral"
+  },
+  {
+   "op": "say",
+   "text": "雅间里，只剩下他们两个人。茶，已经凉了。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "江湖老了，我也老了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "四爷。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "我这一辈子，守着一个规矩，守了三十年。守到最后，守出了一个对手，守出了一个对手的敬意。这，值了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "您为什么不……"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "我累了。我想回去，种两盆花，养一只鸟。"
+  },
+  {
+   "op": "say",
+   "text": "他笑了笑，笑意很淡，像水面上的一圈涟漪。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "南边的买卖，我交给你。我的人，愿意跟你的，你收下。不愿意的，让他们走。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我会好好待他们。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "我信你。"
+  },
+  {
+   "op": "say",
+   "text": "他走到窗前，看着外头冷清的街道。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "年轻人，我送你一句话。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "您说。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "真正吃人的，不是江湖。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "是穿西装的。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "江湖人，有规矩，有血性。可那些穿西装的，没有。他们用法律，用合同，用笑脸，吃人不吐骨头。"
+  },
+  {
+   "op": "say",
+   "text": "他回过头，目光，像一把很旧的刀，钝，却很深。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "小心他们。"
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "小六的事，你让人带来的话，我听了。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "冯世昌。这个人，我在省城见过。他笑的时候，眼睛不动。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "你要盯紧他。他要的，不是南市场，是整个寒川。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我会盯着。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "text": "他从抽屉里，取出一副磨得发白的旧拳套，放在桌上。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char08",
+   "text": "你有个兄弟，是打拳的吧？这副拳套，是我年轻时的。给他。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "谢谢四爷。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "give",
+   "item": "breakthrough_10",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "loyalty",
+   "who": "char04",
+   "amount": 10,
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "text": "他望着窗外，没有再提这件事。",
+   "if": {
+    "flag": "ch09_used_war"
+   }
+  },
+  {
+   "op": "say",
+   "text": "窗外，有人在放鞭炮，零零落落的，像是年关的声音。",
+   "if": {
+    "flag": "ch09_used_war"
+   }
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s11"
+  },
+  {
+   "op": "music",
+   "id": "hub_era2"
+  },
+  {
+   "op": "say",
+   "text": "那天夜里，雪又下起来了。"
+  },
+  {
+   "op": "say",
+   "text": "金四爷的洗浴中心，灯一盏一盏熄了。他的人，有的走了，有的留下，站在门口，等{player}。"
+  },
+  {
+   "op": "say",
+   "text": "南市场、河沿，所有的灯，都在这一夜，换了主人。"
+  },
+  {
+   "op": "say",
+   "text": "1999年的最后一场雪，整个寒川的夜，都是他的了。"
+  },
+  {
+   "op": "give",
+   "item": "breakthrough_20"
+  },
+  {
+   "op": "give",
+   "money": 25000
+  },
+  {
+   "op": "flag",
+   "key": "ch10_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}
