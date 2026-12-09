@@ -53,7 +53,7 @@ S4 (`tools/pixelize.py`) tests units at both 48×64 and 32×48 on the style-lock
 ## 7. UI
 - Panels look like worn shop signboards, paper notices and metal plates, with thin pixel borders (nine-slice). No generic rounded mobile cards, no glassmorphism.
 - Colors: near-black blue background (#1a1a2e range from the palette), paper off-white for text panels, amber for primary actions, red for danger/heat, teal for info.
-- Fonts: 站酷高端黑 (titles, cut-ins) · 缝合像素字体 Fusion Pixel at 2× (labels, numbers, buttons) · 霞鹜文楷 LXGW WenKai (dialogue and long text). All OFL, subset to used characters.
+- Fonts (all OFL, subset to used characters): 思源黑体 Noto Sans SC Black (titles, cut-ins; `HC Title`) · 缝合像素字体 Fusion Pixel at 2× (labels, numbers, buttons; `HC Pixel`) · 霞鹜文楷 LXGW WenKai (dialogue and long text; `HC Text`). 站酷高端黑 was dropped: its license is not OFL.
 - Body text ≥ 15 px, tap targets ≥ 44×44 pt, safe-area insets respected.
 
 ## 8. Generation prompts (Higgsfield)

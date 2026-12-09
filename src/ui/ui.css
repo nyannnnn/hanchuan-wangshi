@@ -16,7 +16,10 @@
   --good: #2c7a3c;
   --grey: #7a8099;
   --text: #f2e6c4;
-  --font: "Fusion Pixel", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  /* Families are declared in fonts.css. Each one falls back to the system Chinese fonts. */
+  --font-pixel: "HC Pixel", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-text: "HC Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-title: "HC Title", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
 }
 
 #app { padding-top: var(--safe-top); }
@@ -29,7 +32,7 @@
   flex-direction: column;
   background: var(--night);
   color: var(--text);
-  font-family: var(--font);
+  font-family: var(--font-pixel);
   font-size: 16px;
   line-height: 1.35;
 }
@@ -224,3 +227,12 @@
 .hub-overlay > * { pointer-events: auto; }
 .hint { padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; max-width: 300px; text-align: center; }
 .hint-text { font-size: 16px; }
+
+/* --- font roles: headings use HC Title, long text uses HC Text, labels/numbers/buttons stay on HC Pixel --- */
+.page-title, .block-title, .sheet-title, .modal-title, .rank-big, .notice-title {
+  font-family: var(--font-title);
+  font-weight: 900;
+}
+.note, .empty, .row-sub, .credit-line, .notice-text, .hint-text, .codebox, .hero-line.sub {
+  font-family: var(--font-text);
+}

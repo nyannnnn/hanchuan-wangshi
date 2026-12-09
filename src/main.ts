@@ -1,5 +1,6 @@
 // Entry point: boots the asset viewer (?debug=assets) or the game (hub with a new or loaded save).
 import { registerSW } from 'virtual:pwa-register';
+import './ui/fonts.css';
 import './ui/ui.css';
 
 registerSW({ immediate: true });
