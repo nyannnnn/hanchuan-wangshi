@@ -14,7 +14,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 ## Status (2026-12-09)
 - ✅ O1 story bible · O2 style lock (portrait pick pending) · O3 CLAUDE.md
 - ✅ S1 scaffold (Vite/TS/Pixi/PWA, placeholders, `?debug=assets`, Pages workflow)
-- ✅ Review 1 (2026-12-09): S2, S4, H1, H2 merged (branch `claude/practical-rubin-mtnc3a`). 45 tests + 7 tool tests pass, build passes.
+- ✅ Review 1 (2026-12-09): S2, S4, H1, H2 merged into main. 45 tests + 7 tool tests pass, build passes.
   - S2 ✅ saves/backup/migrations/export, offline clamp tested.
   - S4 ⚠️ works on a synthetic image only; re-verify on real style-lock PNGs (incl. the 48×64 vs 32×48 test in STYLE §3) once they're in `docs/style-lock/`.
   - H1 ✅ all tables as data; many starting numbers invented (marked `_note`), H6 tunes them.
@@ -41,7 +41,8 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 ## Open items for Max
 1. Pick the protagonist portrait: A (job 77ba742e…) or B (job 2ffa187a…) — see `docs/style-lock/README.md`.
 2. Download the approved style-lock PNGs into `docs/style-lock/` (Higgsfield URLs can't be fetched from the cloud workspace).
-3. Enable GitHub Pages (Source: GitHub Actions).
+3. ✅ GitHub Pages on (Source: GitHub Actions, no custom domain): https://nyannnnn.github.io/hanchuan-wangshi/
+4. Put the OFL fonts (站酷高端黑, Fusion Pixel, LXGW WenKai) in `fonts-src/` for `npm run fonts`.
 
 ## Higgsfield
 - Connector is on Max's claude.ai account. ~720 credits left after the style lock (0.75 credits per image with the default model).
