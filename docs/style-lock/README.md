@@ -1,6 +1,6 @@
 # Style-lock references
 
-These Higgsfield generations define the approved look. Download each PNG into this folder with the file name shown (Max: drop them in when you have a moment). Higgsfield job IDs can be passed directly as reference media in later generations.
+These Higgsfield generations define the approved look. All PNGs are downloaded into this folder (fetched by the lead from Higgsfield, 2026-12-09). Higgsfield job IDs can be passed directly as reference media in later generations.
 
 | File | Higgsfield job ID | Status | Notes |
 | --- | --- | --- | --- |
