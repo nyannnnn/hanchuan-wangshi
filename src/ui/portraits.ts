@@ -43,6 +43,18 @@ export function recruitPortrait(data: GameData, recruit: RecruitDef, cls = 'port
     el.append(img);
     return el;
   }
+  // fallback: one of the 3 role portraits, picked deterministically from the recruit id
+  const variant = 'abc'[[...recruit.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 3];
+  const roleUrl = assetUrl(`portrait_role_${recruit.role}_${variant}`);
+  if (roleUrl) {
+    const el = h('div', `${cls} has-art role-art`);
+    const img = h('img', 'portrait-img');
+    img.src = roleUrl;
+    img.alt = '';
+    img.draggable = false;
+    el.append(img);
+    return el;
+  }
   const idx = data.roles.roles.findIndex((r) => r.id === recruit.role);
   return h('div', `${cls} role-${idx}`, h('span', 'portrait-glyph', roleName(data, recruit.role).slice(0, 1)));
 }

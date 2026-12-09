@@ -80,7 +80,7 @@ function rollRarity(rng: Rng, pityCounter: number, data: GameData, minRarity?: s
 /** Level-1 stats of a new recruit: the current 名声 rank's mid quality x rarity multiplier x the role's stat weights. */
 export function recruitBaseStats(state: GameState, recruit: RecruitDef, data: GameData): Stats {
   const [lo, hi] = data.systems.recruit.rankQuality[reputationRank(state.fame, data).id];
-  const q = ((lo + hi) / 2) * rarityOf(data, recruit.rarity).statMult;
+  const q = ((lo + hi) / 2) * data.gacha.qualityScale * rarityOf(data, recruit.rarity).statMult;
   const w = data.systems.recruit.roleStatWeights[recruit.role];
   const r = (x: number) => Math.max(1, Math.round(q * x));
   return { attack: r(w.attack), vitality: r(w.vitality), agility: r(w.agility), wisdom: r(w.wisdom) };

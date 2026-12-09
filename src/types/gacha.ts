@@ -60,6 +60,8 @@ export interface GachaFile extends DataNote {
     softStep: number;
   };
   /** Stars: 1..maxStars; each duplicate adds one; each star above 1 adds this fraction of the base stats. */
+  /** Scales every recruit's stat roll against an average hired 小弟 (free recruits must not skip the money wall). */
+  qualityScale: number;
   maxStars: number;
   starStatBonus: number;
   /** 好烟 for the first clear of a turf node. */

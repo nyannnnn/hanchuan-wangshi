@@ -244,7 +244,9 @@ export function runProfile(opts: RunOptions): RunResult {
     const fighters = free.filter((b) => b.role !== 'zhangFang').sort((a, b) => brotherPower(b, data) - brotherPower(a, data));
     for (const b of fighters.slice(0, data.battle.squadMax)) assign(state, b.id, { kind: 'squad' }, data);
     const bizByIncome = Object.keys(state.businesses).sort((a, b) => income1(b) - income1(a));
-    const mgrs = [...free.filter((b) => b.role === 'zhangFang'), ...fighters.slice(data.battle.squadMax)];
+    // gacha 兄弟 only manage if the bot has no other idle hand: they are a squad resource, and keeping them out of the
+    // manager pool keeps this model of the gacha from silently adding income through the +15 % manager bonus
+    const mgrs = [...free.filter((b) => b.role === 'zhangFang' && b.kind !== 'gacha'), ...fighters.slice(data.battle.squadMax).filter((b) => b.kind !== 'gacha')];
     mgrs.forEach((b, i) => { if (bizByIncome[i]) assign(state, b.id, { kind: 'manager', businessId: bizByIncome[i] }, data); });
   }
   const income1 = (id: string) => {
@@ -435,6 +437,7 @@ export function runProfile(opts: RunOptions): RunResult {
 
   // --- 好烟: daily goals, achievements and gacha pulls (S16) ------------------------------------------------
   /** Claims every finished daily goal and achievement, then spends 好烟 on 10-pulls (the bot never waits for a better moment). */
+  const gachaRng = new Rng((seed * 7919 + 13) >>> 0); // own stream: pulling must not reshuffle the battle seeds of the main RNG
   function smokeRound(): void {
     if (!P.gacha) return;
     refreshDaily(state, T0 + clock.ms, data);
@@ -443,7 +446,7 @@ export function runProfile(opts: RunOptions): RunResult {
       if (!achievementClaimed(state, a.id) && achievementDone(state, a) && claimAchievement(state, a.id, data).ok) res.gacha.achievementsClaimed += 1;
     }
     while (state.smokes >= pullCost(10, data)) {
-      const out = rng((r) => pull(state, 10, r, data));
+      const out = pull(state, 10, gachaRng, data);
       if (!out.ok) break;
       for (const r of out.results) res.gacha.byRarity[r.rarity.id] = (res.gacha.byRarity[r.rarity.id] ?? 0) + 1;
     }

@@ -389,8 +389,18 @@ Opus does the work that needs taste and holds the story; Sonnet builds the syste
 | 5 | H5 | Haiku | Source and wire SFX and music from the audio list | S7 | Every sound in the list plays in the right place |
 | 6 | S10 | Sonnet | `tools/balance-sim.mjs`: simulates a casual and an active player with the real systems and battle sim | S5, S3 | Prints the pacing table |
 | 6 | H6 | Haiku | Run the simulator and tune numbers (only within ±30%) until the pacing targets are met | S10 | Targets met, or a note on what can't be met |
+| 6 | S16 | Sonnet | 好烟 currency, 递烟招人 gacha (pity, 10-pull guarantee, 星级), daily goals + achievements, free-asset icon pipeline (`tools/fetch_icons.py`), credits | S7, S10 | Tests for rates, pity, 10-pull, duplicates, daily reset, achievements once-only, migration; screenshots of pull, results, goals, credits; casual boss days within ±15% (`docs/S16-balance-*.txt`) |
 | 7 | S11 | Sonnet | Polish pass: juice checklist on every screen, audio mix, performance on iPhone, final deploy | All | Testing checklist passes |
 | 8 | — | Max | Play it | S11 | — |
+
+### S16 design: 好烟 and 递烟招人
+
+- **好烟** (cigarette pack icon) is a second currency, never bought with ¥. Sources: first clear of each turf node (8, era boss 30), daily goals, achievements, and `grantSmokes(state, n, reason)` for later street brawls and customers. Shown in the top bar next to money.
+- **Pull:** 10 好烟 single, 100 for ten. Rarity 普通/精良/稀有/传说 at 70/22/7/1 %; 传说 soft pity from pull 45 (+6 % per pull), guaranteed on pull 60; a 10-pull has at least one 精良. Pool: 16 generic 东北 外号 recruits across the 5 roles in `data/gacha.json`. Duplicates add a star (max 5, +12 % base stats each); a duplicate at 5★ refunds 好烟.
+- **Recruits** join as 兄弟 of kind `gacha`. Stats = current 名声-rank quality × `qualityScale` (0.7) × rarity multiplier; passives are data (`stat`, `crit`, `lifesteal`, `firstStrike`, `ultimate` variant skills in `data/skills.json`). Battle-only passives need the wiring in `docs/S16-battle-wiring.md`.
+- **Goals:** 3 daily goals from `data/goals.json`, new set at 04:00 local (unclaimed ones are lost); progress is a counter delta, so nothing else has to report events. Achievements: `data/achievements.json`, paid once.
+- **Balance:** `qualityScale` is a cliff: free level-1 recruits at 0.8+ skip the money wall (casual era 1/2/3 boss days 2.0/3.4/8.0 fall to 0.4/1.0/1.6). At 0.7 casual stays at 2.0/3.4/9.0 days (seed 1).
+- **Assets:** third-party icons come from game-icons.net (CC BY 3.0) via `tools/fetch_icons.py`; every one is listed in `data/credits.json` and shown in Settings > 制作与鸣谢.
 
 ### Handoff prompt
 
