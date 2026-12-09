@@ -1,0 +1,17 @@
+{
+  "_note": "Battle system > Format and Formulas. Values from the plan. hp.perLevel, power weights and crit fields are as written in the formulas; gauge speed is not in the plan and is left to S5.",
+  "squadMax": 5,
+  "enemiesMax": 6,
+  "formation": { "front": 3, "back": 2 },
+  "speeds": [1, 2],
+  "energyMax": 100,
+  "sweepPowerRatio": 1.2,
+  "crit": { "base": 0.05, "perAgility": 0.05, "cap": 0.5, "multiplier": 1.5 },
+  "damageVariance": { "min": 0.9, "max": 1.1 },
+  "hp": { "perVitality": 10, "perLevel": 5 },
+  "power": { "attack": 1, "hp": 0.2, "agility": 2, "wisdom": 0.8 },
+  "bossPhaseHpShare": 0.5,
+  "hitStopMs": { "min": 60, "max": 80 },
+  "knockbackPx": { "min": 4, "max": 8 },
+  "finishingSlowMoSeconds": 0.6
+}
