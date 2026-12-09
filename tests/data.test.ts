@@ -47,7 +47,7 @@ describe('systems data', () => {
   });
 
   it('has 3 eras with 5 businesses each, 15 in total', () => {
-    expect(eras.eras.map((e) => e.costMultiplier)).toEqual([1, 8, 60]);
+    expect(eras.eras.map((e) => e.costMultiplier)).toEqual([1, 10, 4]);
     expect(businesses.businesses).toHaveLength(15);
     for (const era of [1, 2, 3]) {
       expect(businesses.businesses.filter((b) => b.era === era)).toHaveLength(5);
@@ -151,11 +151,12 @@ describe('systems data', () => {
   });
 
   it('has the economy constants from the plan', () => {
-    expect(economy.businessUpgradeGrowth).toBe(1.12);
-    expect(economy.brotherLevelUpGrowth).toBe(1.15);
-    expect(economy.brotherLevelUpBaseCost).toBe(50);
-    expect(economy.nodePowerGrowth).toBe(1.08);
-    expect(economy.bossPowerFactor).toBe(1.5);
+    expect(economy.businessUpgradeGrowth).toBe(1.5);
+    expect(economy.brotherLevelUpGrowth).toBe(1.45);
+    expect(economy.brotherLevelUpBaseCost).toBe(100);
+    expect(economy.nodePowerGrowth).toBe(1.08); // rewards and passive income
+    expect(economy.enemyGrowthByEra).toEqual([1.167, 1.05, 1.01]);
+    expect(economy.bossPowerFactor).toBe(1.3);
     expect(economy.offlineCapHours).toBe(8);
     expect(economy.managerBonus).toEqual({ large: 0.5, small: 0.15 });
   });

@@ -84,3 +84,10 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 ## Environment notes
 - Cloud workspace: npm/pip work, most other sites are blocked. `npx playwright install` is blocked; use system `/usr/bin/google-chrome` with Playwright for screenshots.
 - Push with `git -c push.negotiate=true push`.
+
+## Review 7 — H6 rebalance merged
+- Merged H6 (business growth 1.5, level/gear/sweep/fame constants, era 2/3 income, battle maxSeconds 150).
+- H6's branch rewrote PLAN.md wholesale (dropped sections, reverted role names). Kept our PLAN and replaced only the formula block and boss paragraph.
+- Found a soft-lock: at era-1 growth 1.18 a maxed era-1 squad (≈623) could not beat the era-1 boss (≈680), and breakthroughs need that boss. Era-1 growth lowered to 1.167 (boss ≈609).
+- Story boss powers (bosses.json + boss battles in three chapters) rescaled in place to nodePower × bossPowerFactor; boss test un-skipped.
+- Sim at 1.167, seeds 1–3: casual bosses at ~1–2 / 2–6 / 5–12 days, finish 8–12 days (target 12–14). Active finishes ≥ day 6.6 but beats early bosses faster than the day-1/3/4 minimums. No stalls. Acceptable for v1; retune after Max's playtest.

@@ -4,7 +4,7 @@
     "growthPerLevel": 0.08,
     "gearSlotStats": { "weapon": ["attack"], "clothes": ["vitality"], "accessory": ["agility", "wisdom"] }
   },
-  "gear": { "baseCost": 300, "tierGrowth": 4 },
+  "gear": { "baseCost": 200000, "tierGrowth": 3 },
   "recruit": {
     "baseCost": 150,
     "rankQuality": {
@@ -28,8 +28,8 @@
     "rewardMoneyBase": 60,
     "rewardFameBase": 8,
     "incomePerSecBase": 0.2,
-    "famePerHourBase": 0.4,
-    "sweepRewardFactor": 0.5,
+    "famePerHourBase": 1,
+    "sweepRewardFactor": 0.01,
     "heatPerNodeTaken": 4,
     "heatPerBattle": 1,
     "counterattack": { "chancePerHourPerNode": 0.03, "powerFactor": 0.8, "maxTrialsPerNode": 8 }

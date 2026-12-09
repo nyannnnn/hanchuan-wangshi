@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rng, createInitialState } from '../src/core';
 import type { BrotherState, GameState, Stats } from '../src/types';
-import { defaultData as D, type GameData, squadPower, unitPower } from '../src/systems';
+import { defaultData as D, type GameData, bossPower, nodePower, squadPower, unitPower } from '../src/systems';
 import {
   Battle, buildAllies, buildEnemySquad, canSweep, critChance, damageFormula, finishNodeBattle, runBattle, squadUnitPower,
   sweepNode, type BattleConfig, type BattleEvent, type BattleUnit,
@@ -333,10 +333,10 @@ describe('boss, KO and end', () => {
 });
 
 describe('enemy squads match the node power formula', () => {
-  it('generic nodes: total power ≈ P0 × 1.08^k, 3–6 enemies, era types', () => {
+  it('generic nodes: total power ≈ nodePower(k), 3–6 enemies, era types', () => {
     for (const node of D.turf.nodes.filter((x) => !x.eraBoss)) {
       const squad = buildEnemySquad(node, D);
-      expect(squadUnitPower(squad, D)).toBeCloseTo(100 * 1.08 ** node.index, 5);
+      expect(squadUnitPower(squad, D)).toBeCloseTo(nodePower(node.index, D), 5);
       expect(squad.length).toBeGreaterThanOrEqual(3);
       expect(squad.length).toBeLessThanOrEqual(6);
       expect(squad.filter((u) => u.row === 'front').length).toBeLessThanOrEqual(3);
@@ -346,10 +346,10 @@ describe('enemy squads match the node power formula', () => {
     expect(buildEnemySquad(D.turf.nodes[17], D).length).toBe(6);
   });
 
-  it('era boss nodes: 1.5× power, one boss with 60% of it, plus adds', () => {
+  it('era boss nodes: bossPowerFactor× power, one boss with 60% of it, plus adds', () => {
     for (const node of D.turf.nodes.filter((x) => x.eraBoss)) {
       const squad = buildEnemySquad(node, D);
-      const total = 1.5 * 100 * 1.08 ** node.index;
+      const total = bossPower(node.index, D);
       expect(squadUnitPower(squad, D)).toBeCloseTo(total, 5);
       const bosses = squad.filter((u) => u.boss);
       expect(bosses).toHaveLength(1);
@@ -385,7 +385,7 @@ describe('sweep uses the simulator', () => {
 
   it('needs a cleared node, a squad, and power ≥ 1.2 × enemy power', () => {
     const s = sweepState(10);
-    const enemy = 100 * 1.08 ** node.index;
+    const enemy = nodePower(node.index, D);
     expect(canSweep(s, 'nowhere', D).ok).toBe(false);
     expect(canSweep(s, D.turf.nodes[10].id, D)).toEqual({ ok: false, reason: 'node not cleared' });
     const empty = sweepState(10, 0);
@@ -410,7 +410,7 @@ describe('sweep uses the simulator', () => {
     const r2 = sweepNode(s2, node.id, D);
     expect(r1).toEqual(r2);
     expect(r1.ok && r1.won).toBe(true);
-    expect(r1.money).toBeCloseTo(60 * 1.08 ** node.index * 0.5);
+    expect(r1.money).toBeCloseTo(D.systems.turf.rewardMoneyBase * D.economy.nodePowerGrowth ** node.index * D.systems.turf.sweepRewardFactor);
     expect(s1.money).toBeCloseTo(r1.money!);
     expect(s1.rngState).not.toBe(before);
     expect(s1.stats.battlesWon).toBe(1);

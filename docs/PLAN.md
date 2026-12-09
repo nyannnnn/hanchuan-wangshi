@@ -186,14 +186,16 @@ There are 15 story chapters in v1 (`ch01`–`ch15`, about 5 per era). Each chapt
 ### Formulas
 
 ```
-business upgrade cost(L) = b × 1.12^L                     (b = base cost)
+business upgrade cost(L) = b × 1.5^L                      (b = base cost; growth in economy.json)
 business income(L)       = r × L × (1 + 0.25 × floor(L/5)) × (1 + M)
                            (r = base income; M = 0.5 for a 会计 manager, 0.15 for other roles)
-兄弟 level-up cost(L)     = 50 × e × 1.15^L                (e = era multiplier: 1, 8, 60)
-enemy power at node k    = P0 × 1.08^k                    (k counted across the whole map)
+兄弟 level-up cost(L)     = 100 × e × 1.45^L               (e = era multiplier: 1, 10, 4)
+gear price(tier)         = 200000 × 3^(tier-1) × e
+enemy power at node k    = P0 × Π g(era of j), j = 1..k   (P0 = 100; g = 1.167, 1.05, 1.01 for eras 1, 2, 3)
+turf rewards / passive   = base × 1.08^k                  (unchanged shape; independent of the enemy curve)
 ```
 
-Boss power is about 1.5× the last node of its era, so beating a boss needs a deliberate push: levels, gear and the right 绝技.
+Boss power is 1.3× the last node of its era. The enemy curve is steep in era 1 and nearly flat later on purpose: a squad's power is capped by levels (10 / 20 / 30 per era, behind 突破) and gear tier (2 / 3 / 4), so each boss sits just under what a fully levelled and geared squad of that era can reach, and money (levels, gear), not a sprint, is the wall. Fights also get slower as stats grow, so `battle.maxSeconds` is 150. (Tuned by H6; see LEAD.md review 7.)
 
 ### Offline progress
 
