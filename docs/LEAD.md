@@ -54,14 +54,14 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 
 ## Open items for Max
 1. Pick the protagonist portrait: A (job 77ba742e…) or B (job 2ffa187a…) — see `docs/style-lock/README.md`.
-2. Download the approved style-lock PNGs into `docs/style-lock/` (Higgsfield URLs can't be fetched from the cloud workspace).
+2. ✅ Style-lock PNGs downloaded by the lead (Higgsfield CDN downloads work from the cloud now).
 3. ✅ GitHub Pages on (Source: GitHub Actions, no custom domain): https://nyannnnn.github.io/hanchuan-wangshi/
 4. Put the OFL fonts (站酷高端黑, Fusion Pixel, LXGW WenKai) in `fonts-src/` for `npm run fonts`.
 
 ## Higgsfield
 - Connector is on Max's claude.ai account. ~720 credits left after the style lock (0.75 credits per image with the default model).
 - Always attach style-lock job IDs as references; budget ~270 credits for v1 art (see PLAN → Credit budget).
-- Downloads of Higgsfield URLs are blocked in the cloud workspace; Max downloads, or generation results are used via job IDs.
+- Higgsfield result URLs (d8j0ntlcm91z4.cloudfront.net) download fine from the cloud workspace as of 2026-12-09.
 
 ## Environment notes
 - Cloud workspace: npm/pip work, most other sites are blocked. `npx playwright install` is blocked; use system `/usr/bin/google-chrome` with Playwright for screenshots.
