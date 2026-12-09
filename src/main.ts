@@ -1,4 +1,4 @@
-// Entry point: boots the asset viewer (?debug=assets) or the game (hub with a new or loaded save).
+// Entry point: the asset viewer (?debug=assets), battle demo (?debug=battle), story demo (?debug=story) or the game (title -> creation / hub).
 import { registerSW } from 'virtual:pwa-register';
 import './ui/ui.css';
 
@@ -11,6 +11,8 @@ if (params.get('debug') === 'assets') {
   void import('./ui/assetViewer').then((m) => m.mountAssetViewer(root));
 } else if (params.get('debug') === 'battle') {
   void import('./scenes/battleDemo').then((m) => m.runBattleDemo(root, params));
+} else if (params.get('debug') === 'story') {
+  void import('./scenes/storyDemo').then((m) => m.runStoryDemo(root, params));
 } else {
   void import('./ui/app').then((m) => m.bootGame(root, { devKit: params.get('dev') === 'rich' }));
 }

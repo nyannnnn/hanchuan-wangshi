@@ -12,11 +12,13 @@ import patronsMeta from '../../data/patrons.json';
 import resources from '../../data/resources.json';
 import roles from '../../data/roles.json';
 import skills from '../../data/skills.json';
+import start from '../../data/start.json';
+import storyBrothers from '../../data/story/brothers.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
-  BattleFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GearFile, HeatFile, LoyaltyFile,
-  PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, SystemsFile, TurfFile,
+  BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GearFile, HeatFile, LoyaltyFile,
+  PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, SystemsFile, TurfFile,
 } from '../types';
 
 export interface GameData {
@@ -35,13 +37,17 @@ export interface GameData {
   resources: ResourcesFile;
   roles: RolesFile;
   skills: SkillsFile;
+  /** New-game start state (data/start.json). */
+  start: StartFile;
+  /** Story 兄弟 and other speakers (data/story/brothers.json). */
+  storyBrothers: BrothersFile;
   systems: SystemsFile;
   turf: TurfFile;
 }
 
 export const defaultData: GameData = {
   battle, businesses, economy, enemies, eras, events: events as EventsFile, gear, heat, loyalty, patronsMeta,
-  patrons: [], resources, roles, skills, systems, turf,
+  patrons: [], resources, roles, skills, start, storyBrothers, systems, turf,
 };
 
 /** Outcome of a player action. */

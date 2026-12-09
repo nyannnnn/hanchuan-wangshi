@@ -29,6 +29,12 @@ export async function loadAsset(id: string): Promise<Texture> {
   return tex;
 }
 
+/** Base-relative URL of a manifest image (for HTML scenes), or null if the id or file is missing. */
+export function assetUrl(id: string): string | null {
+  const entry = entries.find((e) => e.id === id);
+  return (entry && urls[`/assets/${entry.path}`]) || null;
+}
+
 export function hasAsset(id: string): boolean {
   return entries.some((e) => e.id === id);
 }

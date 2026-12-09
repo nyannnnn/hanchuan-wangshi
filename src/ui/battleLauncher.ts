@@ -1,8 +1,8 @@
 // The single place that launches a battle: fights play in the S6 battle scene, sweeps resolve instantly.
 import { Rng } from '../core';
-import { buildAllies, buildEnemySquad, finishNodeBattle, runBattle, sweepNode } from '../battle';
+import { buildAllies, buildEnemySquad, buildStorySquads, finishNodeBattle, runBattle, sweepNode } from '../battle';
 import { findNode, squadMembers } from '../systems';
-import type { BattleOutcome, BattleReport } from '../types';
+import type { BattleOutcome, BattleReport, ScriptedSquad } from '../types';
 import type { Game } from './game';
 import { startBattleScene } from '../scenes/battle';
 
@@ -55,4 +55,20 @@ export async function launchBattle(host: HTMLElement, game: Game, req: BattleReq
     money: Math.max(0, state.money - before.money),
     fame: Math.max(0, state.fame - before.fame),
   };
+}
+
+/**
+ * A battle inside a story chapter: plays in the battle scene with the node's enemies or a scripted squad.
+ * It only reports win or lose; rewards and turf changes are the chapter script's business (`give`, `flag`).
+ */
+export async function launchStoryBattle(host: HTMLElement, game: Game, spec: { node?: string; squad?: ScriptedSquad }): Promise<boolean> {
+  const { state, data } = game;
+  const squads = buildStorySquads(spec, state, data);
+  const seed = game.withRng((rng: Rng) => rng.int(0, 0x7fffffff));
+  try {
+    return (await startBattleScene(host, { state, data, seed, squads })).won;
+  } catch (err) {
+    console.warn('story battle scene failed, resolving instantly', err);
+    return runBattle({ seed, allies: squads.allies, enemies: squads.enemies, autoUltimate: state.settings.autoUltimate }, data).winner === 'ally';
+  }
 }

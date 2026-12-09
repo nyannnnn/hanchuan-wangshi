@@ -9,3 +9,5 @@ export * from './heat';
 export * from './businesses';
 export * from './events';
 export * from './offline';
+export * from './story';
+export * from './newGame';

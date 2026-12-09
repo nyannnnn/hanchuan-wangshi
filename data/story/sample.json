@@ -1,0 +1,255 @@
+{
+ "id": "sample",
+ "gate": {},
+ "commands": [
+  {
+   "op": "label",
+   "name": "start"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s00"
+  },
+  {
+   "op": "music",
+   "id": "music_sample"
+  },
+  {
+   "op": "say",
+   "text": "这是一段旁白，用来演示打字机效果。点一下屏幕可以立刻显示整句，再点一下翻到下一句。"
+  },
+  {
+   "op": "show",
+   "who": "char00",
+   "expr": "neutral",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "你好，{player}。这是示例台词，没有任何剧情。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "expr": "neutral",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我是{player}。我在测试对话框。"
+  },
+  {
+   "op": "sfx",
+   "id": "sfx_sample"
+  },
+  {
+   "op": "say",
+   "who": "extra00",
+   "text": "路人甲路过，随口说了一句话。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "选项甲",
+     "set": {
+      "sample_pick": "a",
+      "sample_score": 1
+     },
+     "goto": "branch_a"
+    },
+    {
+     "text": "选项乙",
+     "set": {
+      "sample_pick": "b"
+     },
+     "goto": "branch_b"
+    },
+    {
+     "text": "隐藏选项",
+     "if": {
+      "flag": "sample_secret"
+     }
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "name": "branch_a"
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "你选了甲。"
+  },
+  {
+   "op": "flag",
+   "key": "sample_score",
+   "add": 2
+  },
+  {
+   "op": "jump",
+   "to": "merge"
+  },
+  {
+   "op": "label",
+   "name": "branch_b"
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "你选了乙。"
+  },
+  {
+   "op": "flag",
+   "key": "sample_score",
+   "set": 10
+  },
+  {
+   "op": "label",
+   "name": "merge"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s01"
+  },
+  {
+   "op": "say",
+   "text": "分支合流，换了一张背景。"
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "甲分支才会看到这句。",
+   "if": {
+    "flag": "sample_pick",
+    "is": "a"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "乙分支才会看到这句。",
+   "if": {
+    "flag": "sample_pick",
+    "is": "b"
+   }
+  },
+  {
+   "op": "give",
+   "money": 500
+  },
+  {
+   "op": "give",
+   "business": "bbq_stall"
+  },
+  {
+   "op": "give",
+   "brother": "char00"
+  },
+  {
+   "op": "give",
+   "item": "breakthrough_10",
+   "count": 2
+  },
+  {
+   "op": "loyalty",
+   "who": "char00",
+   "amount": 5
+  },
+  {
+   "op": "say",
+   "text": "刚才发放了一些示例奖励。接下来是一场示例战斗。"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "示例对手",
+      "level": 1,
+      "power": 120
+     },
+     {
+      "role": "dingMen",
+      "level": 1,
+      "power": 120
+     }
+    ]
+   },
+   "win": "won",
+   "lose": "lost"
+  },
+  {
+   "op": "label",
+   "name": "won"
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "示例战斗胜利。"
+  },
+  {
+   "op": "flag",
+   "key": "sample_result",
+   "set": "won"
+  },
+  {
+   "op": "jump",
+   "to": "after"
+  },
+  {
+   "op": "label",
+   "name": "lost"
+  },
+  {
+   "op": "say",
+   "who": "char00",
+   "text": "示例战斗失败。"
+  },
+  {
+   "op": "flag",
+   "key": "sample_result",
+   "set": "lost"
+  },
+  {
+   "op": "label",
+   "name": "after"
+  },
+  {
+   "op": "battle",
+   "node": "laochang_street1"
+  },
+  {
+   "op": "wait",
+   "ms": 400
+  },
+  {
+   "op": "hide",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "只剩我一个人了。"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "music",
+   "id": null
+  },
+  {
+   "op": "say",
+   "text": "示例结束。"
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

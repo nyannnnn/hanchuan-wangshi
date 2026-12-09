@@ -6,7 +6,7 @@ import { enemyPowerAt } from '../systems/turf';
 import type { BattleUnit, Row } from './sim';
 
 /** Front roles take the 3 front slots, back roles the back slots (2 for allies, 3 for up to 6 enemies), the rest fill what is free. */
-function placeRows<T extends { role: string }>(units: T[], data: GameData, maxSlots: number = data.battle.squadMax): (T & { row: Row; slot: number })[] {
+export function placeRows<T extends { role: string }>(units: T[], data: GameData, maxSlots: number = data.battle.squadMax): (T & { row: Row; slot: number })[] {
   const pref = (role: string) => data.roles.roles.find((r) => r.id === role)?.preferredRow ?? 'any';
   const cap = { front: data.battle.formation.front, back: maxSlots - data.battle.formation.front };
   const front: T[] = [];
@@ -35,7 +35,7 @@ export function buildAllies(squad: BrotherState[], data: GameData): BattleUnit[]
 }
 
 /** Stats of one enemy so that its power equals `power` at `level` (stat weights from data/enemies.json). */
-function statsForPower(weights: Record<string, number>, level: number, power: number, data: GameData): Stats {
+export function statsForPower(weights: Record<string, number>, level: number, power: number, data: GameData): Stats {
   const w = data.battle.power;
   const hpPer = data.battle.hp.perVitality;
   const k = w.attack * weights.attack + w.hp * hpPer * weights.vitality + w.agility * weights.agility + w.wisdom * weights.wisdom;
