@@ -715,7 +715,8 @@ export class BattleView {
     const steps = [0.25, 1, 0.25, 1, 0.25, 0.7, 0];
     steps.forEach((a, i) => this.sched(this.fx.time + i * 0.07, () => (u.fade = a)));
     this.particles.burst(u.cx, u.root.y - 2, { count: 10, color: 0xb9c3d4, speed: [20, 70], angle: [-Math.PI, 0], life: [0.4, 0.8], size: [3, 5], grow: 5 });
-    playSfx('ko');
+    // a 兄弟 going down is a defeat sting; enemies get the plain KO sound
+    playSfx(u.side === 'ally' ? 'defeat' : 'ko');
     this.hooks.fx?.('ko');
     if (this.alive[u.side] <= 0) this.finishingBlow(u);
   }
@@ -745,7 +746,7 @@ export class BattleView {
       else if (u.side === winnerSide) u.setPose(2);
     }
     for (const u of this.units.values()) if (u.side === 'ally') this.hooks.portrait(u.id, { energy: u.energy / this.data.battle.energyMax, ready: false, alive: u.alive });
-    playSfx(won ? 'victory' : 'defeat');
+    playSfx(won ? 'win' : 'lose');
     this.hooks.fx?.('finish');
     this.dimHolds = 0;
     this.ui.to(this.dim, { alpha: 0 }, 0.2, ease.outQuad, { key: 'dim' });

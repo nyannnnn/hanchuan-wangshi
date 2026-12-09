@@ -28,4 +28,4 @@ export interface UiHooks {
 }
 
 /** Named UI sounds. The audio manager (H5) maps each to a file. */
-export type SfxName = 'click' | 'coin' | 'buy' | 'error' | 'open' | 'close' | 'hit' | 'win' | 'lose';
+export type SfxName = 'click' | 'coin' | 'buy' | 'error' | 'open' | 'close' | 'hit' | 'win' | 'lose' | 'defeat';

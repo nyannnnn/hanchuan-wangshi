@@ -5,8 +5,8 @@
   "type": "module",
   "description": "寒川往事 offline idle RPG (PWA)",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "npm run fonts && vite",
+    "build": "npm run fonts && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -24,8 +24,12 @@
     "pixi.js": "^8.23.0"
   },
   "devDependencies": {
+    "@expo-google-fonts/noto-sans-sc": "^0.4.4",
     "@types/howler": "^2.2.13",
     "@types/node": "^26.6.11",
+    "@vp-tw/cjk-web-fonts-fusion-pixel-font": "^0.0.1",
+    "lxgw-wenkai-subset": "^1.235.2",
+    "subset-font": "^2.10.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

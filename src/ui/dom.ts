@@ -100,6 +100,12 @@ export function toast(text: string): void {
   window.setTimeout(() => el.remove(), 2600);
 }
 
+/** A refused action (not enough money, locked, failed rule): error sound, then the reason as a toast. */
+export function refuse(text: string): void {
+  playSfx('error');
+  toast(text);
+}
+
 /** Maps a systems-layer failure reason (English) to a Chinese toast. */
 export function failText(reason: string): string {
   const key = `reason.${reason}`;

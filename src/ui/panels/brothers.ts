@@ -7,7 +7,7 @@ import {
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
 import type { Ui } from '../context';
-import { btn, failText, h, toast } from '../dom';
+import { btn, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
 import { brotherName, businessName, nodeName, roleName } from '../names';
 import { sheetHeader } from '../shell';
@@ -106,7 +106,7 @@ function openRecruit(ui: Ui): void {
           h('div', 'row-main', h('div', 'row-title', r.name), h('div', 'row-sub', t(`brothers.roleDesc.${r.id}`))),
           btn(t('brothers.recruit'), () => {
             const res = game.withRng((rng) => recruit(state, r.id, rng, data));
-            if (!res.ok) return toast(failText(res.reason));
+            if (!res.ok) return refuse(failText(res.reason));
             playSfx('buy');
             toast(t('brothers.recruited', { role: r.name }));
             game.changed();
@@ -173,7 +173,7 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
       h('div', `note ${low ? 'danger' : high ? 'good' : ''}`, low ? t('brothers.loyaltyEffectLow') : high ? t('brothers.loyaltyEffectHigh') : t('brothers.loyaltyEffectOk')),
       btn(t('brothers.loyaltyPay'), () => {
         const r = payBrother(state, b.id, 5, data);
-        if (!r.ok) return toast(failText(r.reason));
+        if (!r.ok) return refuse(failText(r.reason));
         done(t('brothers.paid'));
       }, {
         sub: formatMoney(5 * data.systems.loyalty.moneyPerPoint * currentEra(state, data).costMultiplier),
@@ -193,13 +193,14 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
     lvlBtns.push(h('div', 'note', t('brothers.needBreakthrough', { name: block })));
     lvlBtns.push(btn(t('brothers.breakthrough'), () => {
       const r = breakthrough(state, b.id, data);
-      if (!r.ok) return toast(failText(r.reason));
+      if (!r.ok) return refuse(failText(r.reason));
+      playSfx('buy');
       done(t('brothers.breakthroughDone'));
     }, { wide: true, disabled: (state.items[key] ?? 0) < 1, reason: t('brothers.breakthroughNeed') }));
   } else {
     lvlBtns.push(btn(t('brothers.levelUp'), () => {
       const r = levelUp(state, b.id, data);
-      if (!r.ok) return toast(failText(r.reason));
+      if (!r.ok) return refuse(failText(r.reason));
       playSfx('buy');
       done(t('brothers.levelUpDone', { n: b.level }));
     }, { kind: 'primary', wide: true, sub: formatMoney(cost), disabled: state.money < cost, reason: t('toast.noMoney') }));
@@ -218,7 +219,7 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
     for (const [item, n] of inv) {
       actions.append(btn(`${t('brothers.equip')} ${gearName(data, item)}${n > 1 ? ` ×${n}` : ''}`, () => {
         const r = equipGear(state, b.id, item, data);
-        if (!r.ok) return toast(failText(r.reason));
+        if (!r.ok) return refuse(failText(r.reason));
         done();
       }));
     }
@@ -226,7 +227,7 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
     const buyName = gearName(data, gearItemId(slot, tierMax));
     actions.append(btn(t('brothers.buy', { name: buyName, cost: formatMoney(price) }), () => {
       const r = buyGear(state, slot, tierMax, data);
-      if (!r.ok) return toast(failText(r.reason));
+      if (!r.ok) return refuse(failText(r.reason));
       playSfx('buy');
       done();
     }, { disabled: state.money < price, reason: t('toast.noMoney') }));
@@ -238,8 +239,8 @@ function renderDetail(ui: Ui, id: string): HTMLElement {
   // assignment
   const away = b.assignment.kind === 'favor';
   const kinds: { label: string; active: boolean; run: () => void }[] = [
-    { label: t('brothers.idle'), active: b.assignment.kind === 'idle', run: () => { const r = assign(state, b.id, { kind: 'idle' }, data); r.ok ? done(t('brothers.assigned')) : toast(failText(r.reason)); } },
-    { label: t('brothers.squad'), active: b.assignment.kind === 'squad', run: () => { const r = assign(state, b.id, { kind: 'squad' }, data); r.ok ? done(t('brothers.assigned')) : toast(failText(r.reason)); } },
+    { label: t('brothers.idle'), active: b.assignment.kind === 'idle', run: () => { const r = assign(state, b.id, { kind: 'idle' }, data); r.ok ? done(t('brothers.assigned')) : refuse(failText(r.reason)); } },
+    { label: t('brothers.squad'), active: b.assignment.kind === 'squad', run: () => { const r = assign(state, b.id, { kind: 'squad' }, data); r.ok ? done(t('brothers.assigned')) : refuse(failText(r.reason)); } },
     { label: t('brothers.manager'), active: b.assignment.kind === 'manager', run: () => openPicker(ui, b, 'manager', done) },
     { label: t('brothers.guard'), active: b.assignment.kind === 'guard', run: () => openPicker(ui, b, 'guard', done) },
   ];
@@ -263,7 +264,7 @@ function openPicker(ui: Ui, b: BrotherState, kind: 'manager' | 'guard', done: (m
     body.append(h('div', 'row', h('div', 'row-main', h('div', 'row-title', o.name)),
       btn(t('common.ok'), () => {
         const r = assign(state, b.id, kind === 'manager' ? { kind: 'manager', businessId: o.id } : { kind: 'guard', nodeId: o.id }, data);
-        if (!r.ok) return toast(failText(r.reason));
+        if (!r.ok) return refuse(failText(r.reason));
         shell.closeSheet();
         done(t('brothers.assigned'));
       })));

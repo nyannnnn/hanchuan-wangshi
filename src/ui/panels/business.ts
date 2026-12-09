@@ -4,7 +4,7 @@ import {
   managerBonus, upgradeBusiness, upgradeCost, visualStage, assign,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
-import { btn, failText, h, toast } from '../dom';
+import { btn, failText, h, toast, refuse } from '../dom';
 import type { Ui } from '../context';
 import { t } from '../i18n';
 import { brotherName, durationText, formatRate, roleName } from '../names';
@@ -50,7 +50,7 @@ export function openBusinessSheet(ui: Ui, id: string): void {
           ? btn(t('hub.maxLevel'), () => {}, { disabled: true, wide: true })
           : btn(t('common.upgrade'), () => {
               const r = upgradeBusiness(game.state, id, data);
-              if (!r.ok) return toast(failText(r.reason));
+              if (!r.ok) return refuse(failText(r.reason));
               playSfx('buy');
               ui.celebrate(id);
               toast(t('toast.upgraded', { name: def.name, n: game.state.businesses[id].level }));
@@ -85,7 +85,7 @@ function openManagerPicker(ui: Ui, id: string, back: () => void): void {
           h('div', 'row-sub', `${roleName(data, b.role)} · ${t('hub.level', { n: b.level })} · ${t('brothers.power')} ${Math.round(brotherPower(b, data))}${bonusKind === 'large' ? ' ★' : ''}`)),
         btn(t('brothers.manager'), () => {
           const r = assign(game.state, b.id, { kind: 'manager', businessId: id }, data);
-          if (!r.ok) return toast(failText(r.reason));
+          if (!r.ok) return refuse(failText(r.reason));
           game.changed();
           back();
         }),
@@ -110,7 +110,7 @@ export function openBuildSheet(ui: Ui): void {
           h('div', 'row-sub', `${t('hub.income')} ${t('hub.incomeShort', { amount: formatRate(businessIncome(def, 1, 0, data)) })}`)),
         btn(t('hub.build'), () => {
           const r = upgradeBusiness(state, def.id, data);
-          if (!r.ok) return toast(failText(r.reason));
+          if (!r.ok) return refuse(failText(r.reason));
           playSfx('buy');
           toast(t('toast.built', { name: def.name }));
           game.changed();

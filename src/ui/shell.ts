@@ -114,21 +114,20 @@ export function createShell(game: Game): Shell {
 
   // --- sheets (bottom panels over the content area) ---
   let sheetClose: (() => void) | null = null;
-  function closeSheet(): void {
+  /** Closes the open sheet. Plays the close sound when a sheet was actually open (not when one is swapped for another). */
+  function closeSheet(swap = false): void {
     const cb = sheetClose;
+    if (swap !== true && sheetLayer.classList.contains('open')) playSfx('close');
     sheetClose = null;
     clear(sheetLayer);
     sheetLayer.classList.remove('open');
     cb?.();
   }
   function openSheet(content: HTMLElement, onClose?: () => void): () => void {
-    closeSheet();
+    closeSheet(true);
     sheetClose = onClose ?? null;
     const backdrop = h('div', 'sheet-backdrop');
-    backdrop.addEventListener('click', () => {
-      playSfx('close');
-      closeSheet();
-    });
+    backdrop.addEventListener('click', () => closeSheet());
     const sheet = h('div', 'sheet paper', content);
     sheetLayer.append(backdrop, sheet);
     sheetLayer.classList.add('open');
@@ -142,7 +141,9 @@ export function createShell(game: Game): Shell {
     const box = h('div', 'modal paper', content);
     const wrap = h('div', 'modal-wrap', backdrop, box);
     const close = () => {
+      if (!wrap.isConnected) return;
       wrap.remove();
+      playSfx('close');
       if (!modalLayer.firstChild) modalLayer.classList.remove('open');
     };
     if (opts.dismissable) backdrop.addEventListener('click', close);
