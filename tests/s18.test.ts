@@ -273,8 +273,9 @@ describe('battle HUD labels and CC0 effect assets', () => {
       expect(c.ms).toBeGreaterThan(0);
     }
     expect(Object.keys(info).sort()).toEqual([
-      'axe_smear', 'berserk', 'crit_hit', 'dust_puff', 'ground_slam', 'knockback_trail', 'landing_dust', 'power_up_aura',
-      'punch_hit', 'quickdraw_slash', 'shockwave_ring', 'skid_dust', 'speed_lines', 'uppercut',
+      'axe_smear', 'berserk', 'coin_pickup', 'combo_flash', 'crit_hit', 'dust_puff', 'ground_slam', 'knockback_trail', 'landing_dust',
+      'lantern_glow', 'level_up', 'power_up_aura', 'punch_hit', 'quickdraw_slash', 'shockwave_ring', 'skid_dust', 'speed_lines',
+      'star_burst_pickup', 'uppercut',
     ]);
   });
 

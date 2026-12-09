@@ -3,7 +3,7 @@
 import { pull, pullCost, rarityOf, ownedRecruitIds, gachaCard, type PullCount, type PullResult } from '../../systems';
 import type { RecruitDef } from '../../types';
 import type { Ui } from '../context';
-import { btn, failText, h, refuse } from '../dom';
+import { numSpan, btn, failText, h, refuse } from '../dom';
 import { t } from '../i18n';
 import { roleName } from '../names';
 import { iconImg, rarityStyle, recruitPortrait, starsEl } from '../portraits';
@@ -28,7 +28,7 @@ export function renderRecruitSection(ui: Ui): HTMLElement {
   const canTen = state.smokes >= g.cost.ten;
   wrap.append(
     h('div', 'paper block gacha-banner',
-      h('div', 'gacha-smokes', iconImg('icon_smoke', 'icon-img big'), h('div', 'gacha-smokes-n', String(state.smokes)), h('div', 'gacha-smokes-k', t('gacha.smokes'))),
+      h('div', 'gacha-smokes', iconImg('icon_smoke', 'icon-img big'), h('div', 'gacha-smokes-n', numSpan('smokes', state.smokes)), h('div', 'gacha-smokes-k', t('gacha.smokes'))),
       h('div', 'note', t('gacha.sub')),
       h('div', 'kv', h('span', 'k', t('gacha.pity', { n: pity, max: g.pity.hard })), h('span', 'v', t('gacha.pityHint', { left }))),
       h('div', 'bar big pity-bar', pityFill),

@@ -2,7 +2,7 @@
 import { claimableCount, reputationRank } from '../systems';
 import { formatMoney } from '../systems/format';
 import { TAB_ORDER, type TabId } from '../types';
-import { btn, clear, h } from './dom';
+import { btn, clear, closeAnimated, h, pop, stagger } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
 import { formatRate } from './names';
@@ -85,9 +85,7 @@ export function createShell(game: Game): Shell {
     const gain = game.state.money - lastMoney;
     if (gain > Math.max(5, game.incomePerSec() * 2)) {
       playSfx('coin');
-      money.classList.remove('flash');
-      void money.offsetWidth; // restart the animation
-      money.classList.add('flash');
+      pop(money);
     }
     lastMoney = game.state.money;
   });
@@ -98,9 +96,7 @@ export function createShell(game: Game): Shell {
   game.onChange(() => {
     if (game.state.smokes > lastSmokes) {
       playSfx('coin');
-      smokeChip.classList.remove('flash');
-      void smokeChip.offsetWidth;
-      smokeChip.classList.add('flash');
+      pop(smokeChip);
     }
     lastSmokes = game.state.smokes;
   });
@@ -160,8 +156,20 @@ export function createShell(game: Game): Shell {
     const cb = sheetClose;
     if (swap !== true && sheetLayer.classList.contains('open')) playSfx('close');
     sheetClose = null;
-    clear(sheetLayer);
-    sheetLayer.classList.remove('open');
+    const finish = () => {
+      sheetLayer.classList.remove('closing');
+      if (sheetLayer.querySelector('.sheet:not(.closing)')) return; // a new sheet opened meanwhile; it owns the layer now
+      clear(sheetLayer);
+      sheetLayer.classList.remove('open');
+    };
+    if (swap === true || !sheetLayer.firstChild) {
+      clear(sheetLayer);
+      sheetLayer.classList.remove('open', 'closing');
+    } else {
+      // keep the layer blocking taps while the sheet slides away
+      for (const c of Array.from(sheetLayer.children)) c.classList.add('closing');
+      closeAnimated(sheetLayer, 160, finish);
+    }
     cb?.();
   }
   function openSheet(content: HTMLElement, onClose?: () => void): () => void {
@@ -173,6 +181,7 @@ export function createShell(game: Game): Shell {
     sheetLayer.append(backdrop, sheet);
     sheetLayer.classList.add('open');
     playSfx('open');
+    stagger(sheet, '.row, .goal-row, .gi-row, .block, .trait, .pool-cell', 8);
     return closeSheet;
   }
 
@@ -182,10 +191,13 @@ export function createShell(game: Game): Shell {
     const box = h('div', 'modal paper', content);
     const wrap = h('div', 'modal-wrap', backdrop, box);
     const close = () => {
-      if (!wrap.isConnected) return;
-      wrap.remove();
+      if (!wrap.isConnected || wrap.classList.contains('closing')) return;
       playSfx('close');
-      if (!modalLayer.firstChild) modalLayer.classList.remove('open');
+      closeAnimated(wrap, 140, () => {
+        wrap.remove();
+        if (!modalLayer.firstChild) modalLayer.classList.remove('open');
+      });
+      for (const c of Array.from(wrap.children)) c.classList.add('closing');
     };
     if (opts.dismissable) backdrop.addEventListener('click', close);
     modalLayer.append(wrap);

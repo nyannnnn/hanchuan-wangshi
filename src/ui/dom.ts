@@ -157,3 +157,80 @@ export function failText(reason: string): string {
 export function clear(el: HTMLElement): void {
   while (el.firstChild) el.firstChild.remove();
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// S19 motion helpers. Everything here is a no-op under prefers-reduced-motion.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** False when the player asked for reduced motion: transitions land instantly, loops stop. */
+export function motionOk(): boolean {
+  return !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
+/** Screen/tab transition: the new content fades and slides 16 px in from the direction of travel (200 ms). */
+export function enterAnim(el: HTMLElement, dir: 1 | -1 = 1): void {
+  if (!motionOk()) return;
+  el.animate(
+    [{ opacity: 0, transform: `translateX(${16 * dir}px)` }, { opacity: 1, transform: 'none' }],
+    { duration: 200, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
+  );
+}
+
+/** List items stagger in: the first `max` matches of `sel` rise and fade in 40 ms apart (180 ms each). */
+export function stagger(root: HTMLElement, sel = '.block, .bcard, .row, .goal-row, .gi-row, .pool-cell, .notice', max = 10): void {
+  if (!motionOk()) return;
+  const items = Array.from(root.querySelectorAll<HTMLElement>(sel)).slice(0, max);
+  items.forEach((el, i) => {
+    el.animate(
+      [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 180, delay: i * 40, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)', fill: 'backwards' },
+    );
+  });
+}
+
+/** Last value shown per key, so a re-rendered panel can count from what the player saw to the new number. */
+const lastNum = new Map<string, number>();
+
+/**
+ * A number that counts to its value and pops when it changes. `key` ties it to the same number across re-renders
+ * (panels rebuild their DOM about once a second): the first time a key is seen it just shows the value.
+ */
+export function numSpan(key: string, value: number, fmt: (n: number) => string = (n) => String(Math.round(n)), cls = ''): HTMLSpanElement {
+  const el = h('span', `num${cls ? ` ${cls}` : ''}`, fmt(value));
+  const prev = lastNum.get(key);
+  lastNum.set(key, value);
+  if (prev === undefined || prev === value || !motionOk()) return el;
+  el.textContent = fmt(prev);
+  el.classList.add('num-pop');
+  if (value < prev) el.classList.add('num-down');
+  const t0 = performance.now();
+  const dur = 420;
+  const tick = (now: number) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - (1 - k) * (1 - k) * (1 - k);
+    if (!el.isConnected && k < 1) {
+      // rebuilt again before it finished: stop, the new span continues from the stored value
+      return;
+    }
+    el.textContent = fmt(prev + (value - prev) * e);
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return el;
+}
+
+/** Retriggers the pop on an element that is updated in place (top bar numbers). */
+export function pop(el: HTMLElement, down = false): void {
+  if (!motionOk()) return;
+  el.classList.remove('num-pop', 'num-down');
+  void el.offsetWidth;
+  el.classList.add('num-pop');
+  if (down) el.classList.add('num-down');
+}
+
+/** Removes an overlay after its closing animation (class `closing` is styled in theme.css). */
+export function closeAnimated(el: Element, ms: number, then: () => void): void {
+  if (!motionOk()) return then();
+  el.classList.add('closing');
+  window.setTimeout(then, ms);
+}

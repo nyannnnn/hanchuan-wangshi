@@ -44,7 +44,7 @@ export function showCreate(root: HTMLElement, initial: Partial<Creation> = {}): 
   nextBtn.classList.add('cr-arrow', 'next');
   prev.setAttribute('aria-label', t('creation.prev'));
   nextBtn.setAttribute('aria-label', t('creation.next'));
-  const card = h('div', 'cr-card', track, h('div', 'cr-dots', ...dots), prev, nextBtn);
+  const card = h('div', 'cr-card sign', track, h('div', 'cr-dots', ...dots), prev, nextBtn);
 
   function paint(): void {
     dots.forEach((d, i) => d.classList.toggle('on', i === look));

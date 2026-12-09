@@ -4,7 +4,7 @@ import {
   goalDef, nextResetAt,
 } from '../../systems';
 import type { Ui } from '../context';
-import { btn, buyFx, clear, failText, h, refuse, toast } from '../dom';
+import { numSpan, btn, buyFx, clear, failText, h, refuse, toast } from '../dom';
 import { t } from '../i18n';
 import { iconImg } from '../portraits';
 import { sheetHeader } from '../shell';
@@ -32,10 +32,11 @@ function goalRow(
   icon: string, title: string, sub: string | null, now: number, max: number, reward: number, state: 'locked' | 'ready' | 'claimed', onClaim: () => void,
 ): HTMLElement {
   const main = h('div', 'row-main', h('div', 'row-title', title), sub ? h('div', 'row-sub', sub) : null,
-    h('div', 'goal-prog', bar(now, max), h('span', 'goal-prog-n', t('goals.progress', { n: Math.floor(now), max }))));
+    h('div', 'goal-prog', bar(now, max), h('span', 'goal-prog-n', numSpan(`goal:${title}`, Math.floor(now)), `/${max}`)));
   const action = state === 'claimed'
     ? btn(t('goals.claimed'), () => {}, { disabled: true })
     : btn(t('goals.claim'), onClaim, { kind: state === 'ready' ? 'primary' : 'plain', disabled: state === 'locked', reason: t('goals.nothing') });
+  if (state === 'ready') action.classList.add('shimmer');
   return h('div', `row goal-row ${state}`, iconImg(icon, 'icon-img goal-icon'), main, h('div', 'goal-side', rewardChip(reward), action));
 }
 

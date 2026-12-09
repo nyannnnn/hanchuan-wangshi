@@ -65,6 +65,8 @@ export interface ViewOptions {
   boss: boolean;
   weather: WeatherKind;
   hooks: ViewHooks;
+  /** Portrait textures for the 绝技 cut-in, keyed by unit id (or `role:<id>` for a role fallback); the stand-in is used for missing ones. */
+  portraits?: Record<string, Texture>;
   /** Switches the sim's auto-绝技 (the scene owns the BattleConfig object the sim reads). */
   setAuto(on: boolean): void;
 }
@@ -110,6 +112,7 @@ export class BattleView {
   private readonly ultIdx = new Map<string, number>();
   private readonly weather: Weather;
   private readonly cutIn: CutIn;
+  private readonly portraits?: Record<string, Texture>;
   private readonly dim = new Sprite(Texture.WHITE);
   private readonly overlay = new Sprite(Texture.WHITE); // full-screen colour flash
   private readonly bgLayers: Sprite[] = [];
@@ -153,6 +156,7 @@ export class BattleView {
     this.eraGrade = GRADES[Math.min(GRADES.length, Math.max(1, o.era)) - 1];
     this.gradeNow = { ...this.eraGrade };
     this.gradeTarget = o.boss ? BOSS_GRADE : this.eraGrade;
+    this.portraits = o.portraits;
     this.cutIn = new CutIn(o.assets.storyPortrait, this.ui);
     this.assets = o.assets;
     this.combo = new ComboCounter(this.s.combo ?? '');
@@ -867,10 +871,11 @@ export class BattleView {
     this.radial.start(a.cx, a.cy, col.core, 1.15);
     a.play('skill');
     this.sched(this.fx.time + 0.02, () => this.dir.cast(skillId, { caster: a }));
+    const cutPortrait = this.portraits?.[a.id] ?? this.portraits?.[`role:${a.role}`];
     this.cutIn.play(a.side, this.skillName(skillId), () => {
       this.flashOverlay(0xffffff, 0.45, 0.1);
       this.hooks.fx?.('ult');
-    });
+    }, cutPortrait);
     // lift the dim after the move, then drop the caster's z boost (goHome clears it)
     this.sched(p.free + 0.1, () => {
       // p.free may still grow while this batch is consumed; wait for the final value

@@ -3,16 +3,18 @@ import { Application, Texture } from 'pixi.js';
 import { Rng, createInitialState, createLoop, loadGame, saveGame, startAutosave, type StorageLike } from '../core';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import { applyVolumes, installAudio, music as storyMusic, playSfx as playAudioSfx, setHomeMusic } from '../audio';
+import { preloadFrames } from '../scenes/common';
 import { createHub, type HubScene } from '../scenes/hub';
 import { createMap, type MapScene } from '../scenes/map';
 import { showCreate } from '../scenes/create';
 import { playStory } from '../scenes/story';
 import { showTitle } from '../scenes/title';
-import type { GameState, MusicId, OfflineSummary, TabId, UiHooks } from '../types';
+import { TAB_ORDER, type GameState, type MusicId, type OfflineSummary, type TabId, type UiHooks } from '../types';
 import { StoryRunner, applyOfflineProgress, refreshDaily, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, pull, addToBag, rollItem, equipItem, resetTransient, startNightMarket, type GameData } from '../systems';
 import { chapters, findChapter } from '../systems/storyData';
 import type { Ui } from './context';
-import { btn, clear, h, installPress, isInteracting, toast } from './dom';
+import { finishBoot, setBootProgress } from './boot';
+import { btn, clear, enterAnim, h, installPress, isInteracting, stagger, toast } from './dom';
 import { launchStoryBattle } from './battleLauncher';
 import { createGame, stepGame, type Game } from './game';
 import { t } from './i18n';
@@ -102,8 +104,18 @@ export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promi
     loaded = null;
   }
   let fresh: GameState | null = null;
+  // fonts first, so the title never flashes fallback glyphs
+  try {
+    await Promise.race([
+      Promise.all(['900 20px "HC Title"', '16px "HC Pixel"', '16px "HC Text"'].map((f) => document.fonts.load(f, t('title')))),
+      new Promise((res) => window.setTimeout(res, 2500)),
+    ]);
+  } catch {
+    /* the fallback fonts are fine */
+  }
+  setBootProgress(0.65);
   if (!opts.devKit && !opts.skipIntro) {
-    const choice = await showTitle(root, { canContinue: !!loaded });
+    const choice = await showTitle(root, { canContinue: !!loaded, onReady: finishBoot });
     if (choice === 'new') {
       const made = await showCreate(root);
       fresh = createNewGame(Date.now(), made.name, made.look, data);
@@ -142,6 +154,7 @@ async function mountGame(
   resetTransient(state); // a rush, night market or brawl offer from the last run does not carry over
 
   // --- shell and stage ---
+  setBootProgress(0.8);
   const shell = createShell(game);
   root.append(shell.root);
   const stage = h('div', 'stage-host');
@@ -194,6 +207,7 @@ async function mountGame(
     hub.setVisible(tab === 'hub');
     map.setVisible(tab === 'turf');
   }
+  await preloadFrames();
   fit();
   mountScenes();
 
@@ -208,12 +222,18 @@ async function mountGame(
       hubOverlay.append(h('div', 'paper hint', h('div', 'hint-text', t('hub.noSlots')), btn(t('hub.goTurf'), () => setTab('turf'), { kind: 'primary' })));
     }
     const ch = game.hooks.chapterReady?.() ?? null;
-    if (ch) hubOverlay.append(btn(t('hub.chapterReady'), () => game.hooks.openChapter?.(ch), { kind: 'primary' }));
+    if (ch) {
+      const cb = btn(t('hub.chapterReady'), () => game.hooks.openChapter?.(ch), { kind: 'primary' });
+      cb.classList.add('shimmer');
+      hubOverlay.append(cb);
+    }
   }
 
   // --- tab routing ---
   const panel = h('div', 'panel');
   shell.panelLayer.append(panel);
+  let enterDir: 1 | -1 = 1;
+  let entering = false; // set by setTab: the next render plays the screen transition
   function render(keepScroll: boolean): void {
     setHomeMusic(hubMusicFor(currentEraNumber(game.state, data)));
     const useStage = tab === 'hub' || tab === 'turf';
@@ -225,17 +245,27 @@ async function mountGame(
     hub.refresh();
     map.refresh();
     drawHubOverlay();
-    if (useStage) return;
+    if (entering) {
+      enterAnim(useStage ? stage : panel, enterDir);
+    }
+    if (useStage) {
+      entering = false;
+      return;
+    }
     const scroll = keepScroll ? panel.scrollTop : 0;
     clear(panel);
     const content = tab === 'brothers' ? renderBrothers(ui) : tab === 'jianghu' ? renderJianghu(ui) : renderSettings(ui);
     panel.append(content);
     panel.scrollTop = scroll;
+    if (entering) stagger(panel);
+    entering = false;
   }
   function setTab(id: TabId): void {
     if (tab !== id) {
       shell.closeSheet();
       playSfx('click');
+      enterDir = TAB_ORDER.indexOf(id) >= TAB_ORDER.indexOf(tab) ? 1 : -1;
+      entering = true;
     }
     tab = id;
     shell.setActiveTab(id);
@@ -322,6 +352,7 @@ async function mountGame(
   shell.setActiveTab(tab);
   render(false);
   loop.start();
+  finishBoot();
   if (pendingSummary && pendingSummary.creditedSeconds >= MIN_OFFLINE_MODAL_SEC) showOfflineSummary(ui, pendingSummary);
   game.saveNow();
   (window as unknown as { __game?: Game }).__game = game; // handy for debugging and screenshot scripts

@@ -118,3 +118,7 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - S18 reported seed 4 stalling at the era-1 boss (squad without 胖子 loses ~94%). Root cause: era bosses sit at ~1.0× a maxed squad, so traits turn them into coin-flips. Fix: era-1 打手 lost 横扫 (era 1 = tutorial, only 迂回), bossPowerFactor 1.3 → 1.2, story bosses rescaled (562 / 916 / 1012).
 - Casual seeds 1/2/4 finish at 14.4 / 7.6 / 13.0 days, no stalls. Seed variance stays high; revisit after Max's playtest.
 - Known leftover: 绝技 cut-in still shows the stand-in portrait for everyone (→ S19).
+
+## Review 13 — S19 premium pass merged
+- 9-slice pixel frames and theme tokens everywhere, motion (transitions, count-ups, staggers), loading bar and title polish, per-brother 绝技 cut-in portraits, CC0 hub effects and layered Kenney sounds for the last placeholders. 313 tests, precache 8.7 MB, no fps regression.
+- The overnight lead loop stalled after the usage limit, so S19 waited unmerged until morning. Pacing still misses the casual targets on some seeds (no stalls); retune after Max's playtest.

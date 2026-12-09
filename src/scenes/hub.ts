@@ -6,7 +6,8 @@ import type { Game } from '../ui/game';
 import { t } from '../ui/i18n';
 import { toast } from '../ui/dom';
 import { playSfx } from '../ui/sound';
-import { COLORS, border, createBursts, createSnow, hasAsset, label, loadAsset, rect } from './common';
+import { createHubFx } from './hubfx';
+import { COLORS, border, panelFrame, createBursts, createSnow, hasAsset, label, loadAsset, rect } from './common';
 import { createHustleView, type HustleView } from './hustleView';
 
 const SLOT_W = 112;
@@ -73,11 +74,12 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
   const barrels: Graphics[] = [];
   const snow = createSnow(46, viewH);
   const bursts = createBursts();
+  const hubFx = createHubFx();
   const slotsLayer = new Container();
   const hit = new Container();
   const squashes = new Map<Sprite, { t: number; bx: number; by: number }>();
   const hustle = createHustleView(game, { viewH, groundY: GROUND_Y, sprite: (id) => sprites.get(id), worldX: () => world.x });
-  root.addChild(sky, far, world, lights, hustle.back, snow.layer, bursts.layer, hit, hustle.front);
+  root.addChild(sky, far, world, lights, hustle.back, snow.layer, bursts.layer, hubFx.root, hit, hustle.front);
   world.addChild(slotsLayer);
 
   // --- static backdrop (screen space) ---
@@ -234,11 +236,7 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
         container.addChild(s);
         newSprites.set(slot.id, s);
         const def = data.businesses.businesses.find((b) => b.id === slot.id);
-        const plate = new Graphics();
-        rect(plate, cx - 50, GROUND_Y + 4, 100, 48, 0x14101c, 0.62);
-        border(plate, cx - 50, GROUND_Y + 4, 100, 48, COLORS.amberDark, 2);
-        rect(plate, cx - 50, GROUND_Y + 50, 100, 2, COLORS.amber);
-        container.addChild(plate);
+        container.addChild(panelFrame('wood', cx - 50, GROUND_Y + 4, 100, 52, 0x3a2a2e, 0.92));
         const name = label(def?.name ?? slot.id, 15);
         name.anchor.set(0.5, 0);
         name.x = cx;
@@ -262,14 +260,11 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
         const w = 84;
         const x = cx - w / 2;
         const y = GROUND_Y - 84;
+        container.addChild(panelFrame(slot.kind === 'free' ? 'gold' : 'plate', x, y, w, 84, 0x000000, 0.3));
         if (slot.kind === 'free') {
-          rect(g, x, y, w, 84, 0x000000, 0.25);
-          border(g, x, y, w, 84, COLORS.amber, 2);
           rect(g, cx - 12, GROUND_Y - 46, 24, 4, COLORS.amber);
           rect(g, cx - 2, GROUND_Y - 56, 4, 24, COLORS.amber);
         } else {
-          rect(g, x, y, w, 84, 0x000000, 0.35);
-          border(g, x, y, w, 84, COLORS.grey, 2);
           rect(g, cx - 8, GROUND_Y - 44, 16, 14, COLORS.grey); // padlock body
           border(g, cx - 5, GROUND_Y - 56, 10, 14, COLORS.grey, 2);
         }
@@ -320,8 +315,9 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
     const s = sprites.get(id);
     const x = s ? s.x + world.x : VIRTUAL_W / 2;
     const y = s ? s.y - 60 : GROUND_Y - 60;
-    bursts.burst(x, y, COLORS.amber, 18);
-    bursts.burst(x, y, 0xffffff, 8);
+    hubFx.play('level_up', x, y + 56, { scale: 1 });
+    hubFx.play('star_burst_pickup', x, y, { scale: 2 });
+    bursts.burst(x, y, COLORS.amber, 8);
     if (s) {
       s.tint = 0xffffff; // white flash for a moment
       window.setTimeout(() => (s.tint = tintFor(id)), 90);
@@ -337,6 +333,7 @@ export function createHub(game: Game, handlers: HubHandlers, viewH = VIRTUAL_H):
       time += dt;
       snow.update(dt);
       bursts.update(dt);
+      hubFx.update(dt);
       // open shops breathe slightly (light flicker)
       barrels.forEach((b, i) => (b.alpha = 0.82 + Math.sin(time * 9 + i * 2) * 0.12 + Math.sin(time * 23 + i) * 0.06));
       for (const s of sprites.values()) if (s.alpha > 0.9) s.alpha = 0.94 + Math.sin(time * 3 + s.x) * 0.06;
