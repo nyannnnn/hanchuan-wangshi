@@ -1,6 +1,6 @@
 // Battle VFX building blocks (task S6): pooled particles, floating numbers, weather, light and vignette textures.
 // Everything here is render-only. Positions are rounded so pixels never land between device pixels.
-import { BitmapText, Container, Sprite, Texture } from 'pixi.js';
+import { BitmapText, Container, Sprite, Texture, TextStyle } from 'pixi.js';
 import type { WeatherKind } from '../types';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
 import { fxQuality } from './fx/quality';
@@ -132,14 +132,26 @@ interface Floater {
   crit: boolean;
 }
 
-const NUM_STYLES = {
+const NUM_STYLE_DEFS = {
   normal: { fontFamily: 'monospace', fontSize: 14, fontWeight: 'bold' as const, fill: 0xffffff, stroke: { color: 0x14101a, width: 3 } },
   crit: { fontFamily: 'monospace', fontSize: 30, fontWeight: 'bold' as const, fill: 0xffd23f, stroke: { color: 0x5a2400, width: 4 } },
   heal: { fontFamily: 'monospace', fontSize: 14, fontWeight: 'bold' as const, fill: 0x8be36b, stroke: { color: 0x10300c, width: 3 } },
   info: { fontFamily: 'sans-serif', fontSize: 12, fontWeight: 'bold' as const, fill: 0xbfe8ff, stroke: { color: 0x0c1a2c, width: 3 } },
   gold: { fontFamily: 'sans-serif', fontSize: 13, fontWeight: 'bold' as const, fill: 0xffd23f, stroke: { color: 0x3a1c00, width: 3 } },
 };
-export type FloatStyle = keyof typeof NUM_STYLES;
+export type FloatStyle = keyof typeof NUM_STYLE_DEFS;
+
+/** Shared TextStyle instances. Pixi keys dynamic bitmap fonts by TextStyle uid, so assigning a plain object per
+ *  spawn built a new font (and a 512x512 GPU page) for every damage number, which ran iOS out of memory in long
+ *  fights. One instance per style keeps it to five fonts. */
+let numStyles: Record<FloatStyle, TextStyle> | null = null;
+function numStyle(k: FloatStyle): TextStyle {
+  if (!numStyles) {
+    numStyles = {} as Record<FloatStyle, TextStyle>;
+    for (const key of Object.keys(NUM_STYLE_DEFS) as FloatStyle[]) numStyles[key] = new TextStyle(NUM_STYLE_DEFS[key]);
+  }
+  return numStyles[k];
+}
 
 /** Pooled BitmapText that pops (scale overshoot), floats up and fades. Runs on game time. */
 export class FloatingNumbers {
@@ -149,7 +161,7 @@ export class FloatingNumbers {
 
   constructor(size = 28) {
     for (let i = 0; i < size; i++) {
-      const t = new BitmapText({ text: '0', style: NUM_STYLES.normal });
+      const t = new BitmapText({ text: '0', style: numStyle('normal') });
       t.anchor.set(0.5);
       t.visible = false;
       this.container.addChild(t);
@@ -160,7 +172,7 @@ export class FloatingNumbers {
   spawn(text: string, x: number, y: number, style: FloatStyle = 'normal'): void {
     const t = this.free.pop();
     if (!t) return;
-    t.style = NUM_STYLES[style];
+    if (t.style !== numStyle(style)) t.style = numStyle(style);
     t.text = text;
     t.visible = true;
     const crit = style === 'crit';
@@ -275,29 +287,48 @@ function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D)
 }
 
 /** Soft radial light blob (white), tinted and added on top as a light sprite. */
+let glowTex: Texture | null = null;
+let vignetteTex: Texture | null = null;
+
+/** Built once per session (canvas textures stay in Pixi's global cache). */
 export function glowTexture(): Texture {
-  return canvasTexture(64, 64, (g) => {
+  if (glowTex) return glowTex;
+  return (glowTex = canvasTexture(64, 64, (g) => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)');
     r.addColorStop(0.35, 'rgba(255,255,255,0.35)');
     r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 64, 64);
-  }, true);
+  }, true));
 }
 
 /** Dark edges, clear middle; stretched over the whole stage. */
 export function vignetteTexture(): Texture {
-  return canvasTexture(72, 128, (g) => {
+  if (vignetteTex) return vignetteTex;
+  return (vignetteTex = canvasTexture(72, 128, (g) => {
     const r = g.createRadialGradient(36, 64, 22, 36, 64, 84);
     r.addColorStop(0, 'rgba(6,6,16,0)');
     r.addColorStop(1, 'rgba(6,6,16,0.78)');
     g.fillStyle = r;
     g.fillRect(0, 0, 72, 128);
-  }, true);
+  }, true));
 }
 
 // --- combo counter ------------------------------------------------------------------------------------
+
+/** Shared across battles for the same reason as numStyle(): a new TextStyle means a new bitmap font that is never freed. */
+let comboStyles: { num: TextStyle; label: TextStyle } | null = null;
+function comboStyle(k: 'num' | 'label'): TextStyle {
+  if (!comboStyles) {
+    const base = { fontFamily: 'monospace', fontWeight: 'bold' as const, stroke: { color: 0x2e222f, width: 4 } };
+    comboStyles = {
+      num: new TextStyle({ ...base, fontSize: 34, fill: 0xf9c22b }),
+      label: new TextStyle({ ...base, fontFamily: 'sans-serif', fontSize: 14, fill: 0xfbff86 }),
+    };
+  }
+  return comboStyles[k];
+}
 
 /** "N 连击" on the right edge, up in the sky band above every unit (y 104), when hits chain within one second. Pops on every hit, fades one second after the last. */
 export class ComboCounter {
@@ -310,9 +341,8 @@ export class ComboCounter {
   private alphaT = 0;
 
   constructor(word: string, private readonly x = VIRTUAL_W - 14, private readonly y = 104) {
-    const base = { fontFamily: 'monospace', fontWeight: 'bold' as const, stroke: { color: 0x2e222f, width: 4 } };
-    this.num = new BitmapText({ text: '0', style: { ...base, fontSize: 34, fill: 0xf9c22b } });
-    this.label = new BitmapText({ text: word, style: { ...base, fontFamily: 'sans-serif', fontSize: 14, fill: 0xfbff86 } });
+    this.num = new BitmapText({ text: '0', style: comboStyle('num') });
+    this.label = new BitmapText({ text: word, style: comboStyle('label') });
     this.num.anchor.set(1, 0.5);
     this.label.anchor.set(1, 0.5);
     this.container.addChild(this.num, this.label);

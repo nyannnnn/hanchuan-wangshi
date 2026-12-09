@@ -49,7 +49,21 @@ function find(id: string): AssetEntry | undefined {
   return entries.find((a) => a.id === id);
 }
 
-async function load(entry: AssetEntry): Promise<Sheet> {
+/** One Sheet object per manifest entry for the whole session. The recolour and silhouette caches key on the Sheet,
+ *  and their canvases sit in Pixi's global texture cache, so a fresh Sheet per battle leaked a set of canvases every fight. */
+const sheetCache = new Map<string, Promise<Sheet>>();
+
+function load(entry: AssetEntry): Promise<Sheet> {
+  let hit = sheetCache.get(entry.id);
+  if (!hit) {
+    hit = loadUncached(entry);
+    sheetCache.set(entry.id, hit);
+    hit.catch(() => sheetCache.delete(entry.id));
+  }
+  return hit;
+}
+
+async function loadUncached(entry: AssetEntry): Promise<Sheet> {
   const tex = (await Assets.load(urls[`/assets/${entry.path}`])) as Texture;
   tex.source.scaleMode = 'nearest';
   const frames: Texture[] = [];
