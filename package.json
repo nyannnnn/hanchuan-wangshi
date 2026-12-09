@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "placeholders": "node tools/placeholders.mjs",
     "icons": "node tools/make-icons.mjs",
-    "fonts": "node tools/subset-fonts.mjs"
+    "fonts": "node tools/subset-fonts.mjs",
+    "test:tools": "python3 -W ignore -m unittest tools.test_pixelize"
   },
   "dependencies": {
     "gsap": "^3.15.1",
