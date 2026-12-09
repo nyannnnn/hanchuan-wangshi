@@ -1,0 +1,18 @@
+{
+  "_note": "S16 daily goals: 3 per day drawn from this pool (seeded by the local date), reset at resetHour local. Progress = metric now - metric when the goal was drawn (counters live in GameState.stats / gacha). Rewards are 好烟.",
+  "perDay": 3,
+  "resetHour": 4,
+  "goals": [
+    { "id": "win3", "text": "打赢 {n} 场仗", "metric": "battlesWon", "target": 3, "reward": 6, "icon": "icon_goal_fight", "minNodes": 1 },
+    { "id": "win6", "text": "打赢 {n} 场仗", "metric": "battlesWon", "target": 6, "reward": 10, "icon": "icon_goal_fight", "minNodes": 1 },
+    { "id": "shop5", "text": "升级店面 {n} 次", "metric": "upgrades", "target": 5, "reward": 6, "icon": "icon_goal_shop", "minBusinesses": 1 },
+    { "id": "shop15", "text": "升级店面 {n} 次", "metric": "upgrades", "target": 15, "reward": 10, "icon": "icon_goal_shop", "minBusinesses": 1 },
+    { "id": "level3", "text": "给兄弟升 {n} 级", "metric": "levelUps", "target": 3, "reward": 6, "icon": "icon_goal_level" },
+    { "id": "level8", "text": "给兄弟升 {n} 级", "metric": "levelUps", "target": 8, "reward": 10, "icon": "icon_goal_level" },
+    { "id": "turf1", "text": "拿下 {n} 块地盘", "metric": "nodesTaken", "target": 1, "reward": 12, "icon": "icon_goal_turf" },
+    { "id": "offline1", "text": "收一次离线收益", "metric": "offlineCollects", "target": 1, "reward": 5, "icon": "icon_goal_offline" },
+    { "id": "pull1", "text": "递烟招人 {n} 次", "metric": "pulls", "target": 1, "reward": 4, "icon": "icon_goal_recruit" },
+    { "id": "pull10", "text": "递烟招人 {n} 次", "metric": "pulls", "target": 10, "reward": 12, "icon": "icon_goal_recruit" },
+    { "id": "recruit2", "text": "花钱招 {n} 个小弟", "metric": "recruited", "target": 2, "reward": 6, "icon": "icon_goal_recruit" }
+  ]
+}

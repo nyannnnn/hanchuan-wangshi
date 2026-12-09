@@ -6,6 +6,7 @@ import { bossPower, earn, nodePower } from './economy';
 import { currentEraNumber } from './era';
 import { brotherPower, loyaltyOutput } from './brothers';
 import { addHeat } from './heat';
+import { grantSmokes } from './smokes';
 
 export function findNode(data: GameData, id: string): TurfNodeDef | undefined {
   return data.turf.nodes.find((n) => n.id === id);
@@ -78,6 +79,8 @@ export function takeNode(state: GameState, nodeId: string, data: GameData): Resu
   earn(state, nodeRewardMoney(node, data));
   state.fame += nodeRewardFame(node, data);
   addHeat(state, data.systems.turf.heatPerNodeTaken, data);
+  state.stats.nodesTaken = (state.stats.nodesTaken ?? 0) + 1;
+  grantSmokes(state, node.eraBoss ? data.gacha.turfFirstClear.boss : data.gacha.turfFirstClear.node, 'turf'); // 好烟 for the first clear
   return OK;
 }
 

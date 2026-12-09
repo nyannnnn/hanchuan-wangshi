@@ -4,6 +4,7 @@ import type { Rng } from '../core/rng';
 import { OK, fail, type GameData, type Result } from './data';
 import { brotherLevelUpCost, spend } from './economy';
 import { currentEra, currentEraNumber, rankIndex, reputationRank } from './era';
+import { gachaStatEffects } from './gacha';
 import { discounted } from './patrons';
 
 const STAT_KEYS: (keyof Stats)[] = ['attack', 'vitality', 'agility', 'wisdom'];
@@ -41,6 +42,7 @@ export function brotherStats(b: BrotherState, data: GameData): Stats {
   const growth = 1 + data.systems.stats.growthPerLevel * (b.level - 1);
   const loy = loyaltyStatMultiplier(b, data);
   const out: Stats = { ...b.baseStats };
+  const gc = b.kind === 'gacha' ? gachaStatEffects(b, data) : null; // 星级 and passive (S16)
   for (const k of STAT_KEYS) {
     let gear = 1;
     for (const [slot, stats] of Object.entries(data.systems.stats.gearSlotStats)) {
@@ -48,7 +50,7 @@ export function brotherStats(b: BrotherState, data: GameData): Stats {
       const tier = data.gear.tiers.find((t) => t.tier === gearTier(b.gear[slot as keyof BrotherState['gear']]));
       if (tier) gear *= tier.statMultiplier;
     }
-    out[k] = b.baseStats[k] * growth * gear * loy;
+    out[k] = b.baseStats[k] * growth * gear * loy * (gc ? gc.mult[k] : 1) + (gc && k === 'agility' ? gc.flatAgility : 0);
   }
   return out;
 }
@@ -96,6 +98,7 @@ export function levelUp(state: GameState, id: string, data: GameData): Result {
   if (breakthroughBlock(b, data)) return fail('needs 突破');
   if (!spend(state, levelUpCost(state, b, data))) return fail('not enough money');
   b.level += 1;
+  state.stats.levelUps = (state.stats.levelUps ?? 0) + 1;
   return OK;
 }
 
@@ -130,7 +133,7 @@ export function rollDepartures(state: GameState, hours: number, rng: Rng, data: 
   const gone: string[] = [];
   const p = 1 - (1 - data.loyalty.leaveChancePerHour) ** Math.max(0, hours);
   for (const b of [...state.brothers]) {
-    if (b.kind === 'story' || b.loyalty >= data.loyalty.lowThreshold) continue; // story 兄弟 stay (story handles them)
+    if (b.kind !== 'recruit' || b.loyalty >= data.loyalty.lowThreshold) continue; // story 兄弟 stay (story handles them); gacha 兄弟 were won over and stay too
     if (rng.chance(p)) gone.push(b.id);
   }
   state.brothers = state.brothers.filter((b) => !gone.includes(b.id));

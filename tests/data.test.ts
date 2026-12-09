@@ -75,15 +75,22 @@ describe('systems data', () => {
     expect(roles.breakthroughs.map((b) => b.level)).toEqual([10, 20]);
   });
 
-  it('has 10 skills (5 active and 5 绝技) with unique ids and matching roles', () => {
-    expect(skills.skills).toHaveLength(10);
+  it('has 10 base skills (5 active and 5 绝技) with unique ids and matching roles, plus S16 gacha variants', () => {
+    const base = skills.skills.filter((s) => !s.variantOf);
+    expect(base).toHaveLength(10);
     expect(unique(ids(skills.skills))).toBe(true);
     const roleIds = new Set(ids(roles.roles));
     for (const s of skills.skills) {
       expect(roleIds.has(s.role)).toBe(true);
     }
-    expect(skills.skills.filter((s) => s.kind === 'active')).toHaveLength(5);
-    expect(skills.skills.filter((s) => s.kind === 'ultimate')).toHaveLength(5);
+    expect(base.filter((s) => s.kind === 'active')).toHaveLength(5);
+    expect(base.filter((s) => s.kind === 'ultimate')).toHaveLength(5);
+    for (const v of skills.skills.filter((s) => s.variantOf)) {
+      const b = base.find((s) => s.id === v.variantOf);
+      expect(b, v.id).toBeDefined();
+      expect(v.role).toBe(b?.role);
+      expect(v.kind).toBe('ultimate');
+    }
   });
 
   it('has 3 gear slots and 4 gear tiers', () => {

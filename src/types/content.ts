@@ -145,6 +145,8 @@ export interface SkillDef {
   mSkill: number;
   /** Number of hits. */
   hits: number;
+  /** Base skill id when this is a stronger variant granted by a gacha passive (S16). */
+  variantOf?: string;
   effect: SkillEffect;
 }
 

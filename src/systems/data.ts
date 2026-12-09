@@ -5,7 +5,10 @@ import economy from '../../data/economy.json';
 import enemies from '../../data/enemies.json';
 import eras from '../../data/eras.json';
 import events from '../../data/events.json';
+import achievements from '../../data/achievements.json';
+import gacha from '../../data/gacha.json';
 import gear from '../../data/gear.json';
+import goals from '../../data/goals.json';
 import heat from '../../data/heat.json';
 import loyalty from '../../data/loyalty.json';
 import patronsMeta from '../../data/patrons.json';
@@ -20,18 +23,21 @@ import storySkills from '../../data/story/skills.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
-  BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GearFile, HeatFile, LoyaltyFile,
+  AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, GachaFile, GearFile, GoalsFile, HeatFile, LoyaltyFile,
   PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SystemsFile, TurfFile,
 } from '../types';
 
 export interface GameData {
+  achievements: AchievementsFile;
   battle: BattleFile;
   businesses: BusinessesFile;
   economy: EconomyFile;
   enemies: EnemiesFile;
   eras: ErasFile;
   events: EventsFile;
+  gacha: GachaFile;
   gear: GearFile;
+  goals: GoalsFile;
   heat: HeatFile;
   loyalty: LoyaltyFile;
   patronsMeta: PatronsFile;
@@ -51,7 +57,8 @@ export interface GameData {
 }
 
 export const defaultData: GameData = {
-  battle, businesses, economy, enemies, eras, events: events as EventsFile, gear, heat, loyalty, patronsMeta,
+  achievements: achievements as AchievementsFile, battle, businesses, economy, enemies, eras, events: events as EventsFile,
+  gacha: gacha as GachaFile, gear, goals: goals as GoalsFile, heat, loyalty, patronsMeta,
   patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
   skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },
