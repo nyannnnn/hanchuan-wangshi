@@ -12,8 +12,9 @@ import enemiesJson from '../data/enemies.json';
 import patronsJson from '../data/patrons.json';
 import battleJson from '../data/battle.json';
 import economyJson from '../data/economy.json';
+import eventsJson from '../data/events.json';
 import type {
-  BattleFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, GearFile,
+  BattleFile, BusinessesFile, EventsFile, EconomyFile, EnemiesFile, ErasFile, GearFile,
   HeatFile, LoyaltyFile, PatronsFile, ResourcesFile, RolesFile, SkillsFile, TurfFile,
 } from '../src/types';
 
@@ -31,6 +32,7 @@ const enemies: EnemiesFile = enemiesJson;
 const patrons: PatronsFile = patronsJson;
 const battle: BattleFile = battleJson;
 const economy: EconomyFile = economyJson;
+const events: EventsFile = eventsJson;
 
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
 const unique = (xs: string[]) => new Set(xs).size === xs.length;
@@ -155,5 +157,43 @@ describe('systems data', () => {
     expect(economy.bossPowerFactor).toBe(1.5);
     expect(economy.offlineCapHours).toBe(8);
     expect(economy.managerBonus).toEqual({ large: 0.5, small: 0.15 });
+  });
+
+  it('has 30 random street events with 1–2 choices each', () => {
+    expect(events.events).toHaveLength(30);
+    expect(unique(ids(events.events))).toBe(true);
+    for (const e of events.events) {
+      expect(e.title.length).toBeGreaterThan(0);
+      expect(e.body.length).toBeGreaterThan(0);
+      expect(e.choices.length).toBeGreaterThanOrEqual(1);
+      expect(e.choices.length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('gives every choice at least one effect, using only valid keys and numbers', () => {
+    const validKeys = new Set(['money', 'heat', 'loyalty', 'reputation']);
+    for (const e of events.events) {
+      for (const c of e.choices) {
+        const keys = Object.keys(c.effects);
+        expect(keys.length, `${e.id}: "${c.label}" has no effect`).toBeGreaterThanOrEqual(1);
+        for (const key of keys) {
+          expect(validKeys.has(key), `${e.id}: bad effect key ${key}`).toBe(true);
+          const value = c.effects[key as keyof typeof c.effects];
+          expect(Number.isFinite(value), `${e.id}: ${key} is not a number`).toBe(true);
+          expect(value).not.toBe(0);
+        }
+      }
+    }
+  });
+
+  it('keeps event effects modest (starting values)', () => {
+    for (const e of events.events) {
+      for (const c of e.choices) {
+        expect(Math.abs(c.effects.money ?? 0)).toBeLessThanOrEqual(600);
+        expect(Math.abs(c.effects.heat ?? 0)).toBeLessThanOrEqual(5);
+        expect(Math.abs(c.effects.loyalty ?? 0)).toBeLessThanOrEqual(6);
+        expect(Math.abs(c.effects.reputation ?? 0)).toBeLessThanOrEqual(4);
+      }
+    }
   });
 });
