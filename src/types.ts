@@ -345,7 +345,7 @@ export interface BrotherState {
   loyalty: number;
   assignment: BrotherAssignment;
   /** Equipped gear item ids by slot. */
-  gear: { weapon?: string; clothes?: string; trinket?: string };
+  gear: { weapon?: string; clothes?: string; accessory?: string };
 }
 
 export interface BusinessState {

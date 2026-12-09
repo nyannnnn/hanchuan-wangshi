@@ -14,8 +14,19 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 ## Status (2026-12-09)
 - ✅ O1 story bible · O2 style lock (portrait pick pending) · O3 CLAUDE.md
 - ✅ S1 scaffold (Vite/TS/Pixi/PWA, placeholders, `?debug=assets`, Pages workflow)
-- ▶️ Assigned: Sonnet S2 → S4 → S3 (S3 waits for H1) · Haiku H1 → H2
-- Next after that: Sonnet S5, S6, S7 · Haiku H3 · then S8/S9, O4, H4, H5, S10/H6, S11
+- ✅ Review 1 (2026-12-09): S2, S4, H1, H2 merged (branch `claude/practical-rubin-mtnc3a`). 45 tests + 7 tool tests pass, build passes.
+  - S2 ✅ saves/backup/migrations/export, offline clamp tested.
+  - S4 ⚠️ works on a synthetic image only; re-verify on real style-lock PNGs (incl. the 48×64 vs 32×48 test in STYLE §3) once they're in `docs/style-lock/`.
+  - H1 ✅ all tables as data; many starting numbers invented (marked `_note`), H6 tunes them.
+  - H2 ⚠️ fonts-under-1 MB unverified: OFL font files not in repo yet (`fonts-src/` is gitignored; `npm run fonts`).
+  - Lead fixes: merge conflicts (types/package.json/.gitignore), gear slot `trinket`→`accessory` (save state now matches data), skill id `fengxing_lianji`→`jifeng_lianji`.
+- ▶️ Assigned: Sonnet S3 → S5 · Haiku H3
+- Next after that: Sonnet S6, S7 · then S8/S9, O4, H4, H5, S10/H6, S11
+
+## Review notes / conventions
+- Agents push to their own `claude/*` branch; lead merges into main at review. Agents start each batch from latest `main`.
+- `src/systems/format.ts` hard-codes 万/亿/万亿 unit characters: accepted (formatting, not UI copy).
+- Patron entries are story content → they go in `data/story/patrons.json` (written in S9 or by the lead), not `data/patrons.json`, which keeps only the generic schema/kinds.
 
 ## Decisions made with Max
 - Title 《寒川往事》, Chinese UI, portrait iPhone PWA, fully offline, no monetization.
