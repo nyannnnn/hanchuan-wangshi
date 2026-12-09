@@ -35,7 +35,8 @@ export type StoryCommand = Cond &
     | { op: 'say'; who?: string; text: string }
     | { op: 'choice'; options: StoryChoiceOption[] }
     | { op: 'flag'; key: string; set?: FlagValue; add?: number }
-    | { op: 'give'; money?: number; fame?: number; heat?: number; business?: string; brother?: string; item?: string; count?: number }
+    /** `patron` + `favor` adds (or removes, if negative) 人情 with a patron. */
+    | { op: 'give'; money?: number; fame?: number; heat?: number; business?: string; brother?: string; item?: string; count?: number; patron?: string; favor?: number }
     /** `who` is a story 兄弟 id, or "all". */
     | { op: 'loyalty'; who: string; amount: number }
     | { op: 'battle'; node?: string; squad?: ScriptedSquad; clear?: string; win?: string; lose?: string }
@@ -124,6 +125,21 @@ export interface BrothersFile {
   characters: StoryCharacterDef[];
 }
 
+// --- story effects (data/story/effects.json) ---------------------------------
+
+/** Multiplies one business's income while a story flag is set and the current era is at most `untilEra`. */
+export interface StoryIncomeModifier {
+  flag: string;
+  businessId: string;
+  mult: number;
+  untilEra: number;
+}
+
+export interface StoryEffectsFile {
+  _note?: string;
+  incomeModifiers: StoryIncomeModifier[];
+}
+
 // --- start state (data/start.json) -------------------------------------------
 
 export interface StartFile {
@@ -172,7 +188,7 @@ export type StoryEvent =
   | { kind: 'sfx'; id: string }
   | { kind: 'show'; who: string; expr: string; side: PortraitSide }
   | { kind: 'hide'; side: PortraitSide | 'all' }
-  | { kind: 'give'; money?: number; fame?: number; heat?: number; business?: string; brother?: string; item?: string; count?: number }
+  | { kind: 'give'; money?: number; fame?: number; heat?: number; business?: string; brother?: string; item?: string; count?: number; patron?: string; favor?: number }
   | { kind: 'loyalty'; who: string; amount: number }
   /** Blocking: show it, then next(). */
   | { kind: 'say'; index: number; who: string | null; name: string | null; text: string; seen: boolean }

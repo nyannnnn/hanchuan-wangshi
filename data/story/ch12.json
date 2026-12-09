@@ -165,6 +165,11 @@
   },
   {
    "op": "give",
+   "patron": "char11",
+   "favor": -20
+  },
+  {
+   "op": "give",
    "money": 80000
   },
   {
@@ -198,6 +203,30 @@
    "op": "say",
    "who": "char12",
    "text": "不过，年轻人，路还长。"
+  },
+  {
+   "op": "give",
+   "patron": "char11",
+   "favor": 10
+  },
+  {
+   "op": "say",
+   "text": "回去的车上，韩冬看了他好几眼。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "送到嘴边的肉都不吃。……班长，你还是那个班长。"
+  },
+  {
+   "op": "loyalty",
+   "who": "all",
+   "amount": 5
+  },
+  {
+   "op": "loyalty",
+   "who": "char06",
+   "amount": 10
   },
   {
    "op": "give",
@@ -416,6 +445,10 @@
   {
    "op": "label",
    "name": "aftr12"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
   },
   {
    "op": "hide",

@@ -8,6 +8,7 @@ import { addLoyalty, findBrother, squadMembers } from './brothers';
 import { findBusiness } from './businesses';
 import { earn, spend } from './economy';
 import { addHeat } from './heat';
+import { addFavor } from './patrons';
 import { rankIndex, reputationRank } from './era';
 import { PLAYER_ID } from './newGame';
 import { takeNode } from './turf';
@@ -126,6 +127,8 @@ export function validateChapter(ch: ChapterFile, data: GameData): string[] {
       if (c.business && !findBusiness(data, c.business)) errs.push(`#${i}: unknown business ${c.business}`);
       if (c.item && c.count !== undefined && !(c.count > 0)) errs.push(`#${i}: bad item count`);
       if (c.brother && !data.storyBrothers.brothers.some((b) => b.id === c.brother)) errs.push(`#${i}: unknown brother ${c.brother}`);
+      if (c.patron && !data.patrons.some((p) => p.id === c.patron)) errs.push(`#${i}: unknown patron ${c.patron}`);
+      if ((c.patron === undefined) !== (c.favor === undefined)) errs.push(`#${i}: patron and favor go together`);
     }
     if (c.op === 'loyalty' && c.who !== 'all' && !data.storyBrothers.brothers.some((b) => b.id === c.who) && c.who !== PLAYER_ID) {
       errs.push(`#${i}: unknown brother ${c.who}`);
@@ -356,6 +359,11 @@ export class StoryRunner {
         });
         ev.brother = def.id;
       }
+    }
+    if (cmd.patron && cmd.favor) {
+      addFavor(st, cmd.patron, cmd.favor, d);
+      ev.patron = cmd.patron;
+      ev.favor = cmd.favor;
     }
     if (cmd.item) {
       const n = cmd.count ?? 1;

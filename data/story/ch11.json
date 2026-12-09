@@ -505,6 +505,143 @@
    "text": "他喝了一口，眯着眼睛，目光落在远处，冯世昌的背影上。"
   },
   {
+   "op": "say",
+   "text": "散场的时候，快半夜了。酒店门口，雪粒子打在脸上。"
+  },
+  {
+   "op": "say",
+   "text": "停车场边上，五六个人靠着一辆面包车抽烟。见他们出来，扔了烟头，围了上来。"
+  },
+  {
+   "op": "show",
+   "who": "extra01",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "哪个是{player}？砂石场换了主，也不来拜拜码头？"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你们老板是谁？"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "这你甭管。新区的砂子，轮不到外人卖。"
+  },
+  {
+   "op": "show",
+   "who": "char06",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "班长，你歇着。这几个，我来。"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 21,
+      "power": 120
+     },
+     {
+      "role": "daShou",
+      "name": "打手",
+      "level": 21,
+      "power": 120
+     },
+     {
+      "role": "shenShou",
+      "name": "打手",
+      "level": 21,
+      "power": 115
+     },
+     {
+      "role": "dingMen",
+      "name": "带头的",
+      "level": 21,
+      "power": 125
+     }
+    ],
+    "district": "xinqu"
+   },
+   "win": "won11",
+   "lose": "lost11"
+  },
+  {
+   "op": "label",
+   "name": "lost11"
+  },
+  {
+   "op": "say",
+   "text": "对方人多，他被逼到车门边上。"
+  },
+  {
+   "op": "say",
+   "text": "韩冬从侧面杀进来，一个人放倒了三个。剩下的拖着同伴，钻进面包车跑了。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr11"
+  },
+  {
+   "op": "label",
+   "name": "won11"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "不到两分钟，几个人全躺在雪里。韩冬甩了甩手腕，大气都没喘。"
+  },
+  {
+   "op": "label",
+   "name": "aftr11"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "功夫没丢。"
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "丢了，还咋跟着你。"
+  },
+  {
+   "op": "loyalty",
+   "who": "char06",
+   "amount": 5
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
    "op": "bg",
    "id": "bg_story_s13"
   },

@@ -1,6 +1,6 @@
 // Hub sheets: upgrade a building, build on an empty slot, pick its manager.
 import {
-  availableBusinesses, businessIncome, businessUpgradeCost, brotherPower, findBusiness, freeSlots, incomeOf, isOpen,
+  availableBusinesses, businessIncome, storyIncomeMultiplier, businessUpgradeCost, brotherPower, findBusiness, freeSlots, incomeOf, isOpen,
   managerBonus, upgradeBusiness, upgradeCost, visualStage, assign,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
@@ -36,7 +36,7 @@ export function openBusinessSheet(ui: Ui, id: string): void {
     const mgr = game.state.brothers.find((b) => b.assignment.kind === 'manager' && b.assignment.businessId === id);
     const bonus = managerBonus(game.state, id, data);
     const atMax = level >= data.businesses.maxLevel;
-    const next = atMax ? 0 : businessIncome(def, level + 1, bonus, data);
+    const next = atMax ? 0 : businessIncome(def, level + 1, bonus, data) * storyIncomeMultiplier(game.state, id, data);
     const cost = upgradeCost(game.state, id, data) ?? 0;
     const body = h('div', 'sheet-body',
       sheetHeader(`${def.name}  ${t('hub.level', { n: level })}`, shell.closeSheet),

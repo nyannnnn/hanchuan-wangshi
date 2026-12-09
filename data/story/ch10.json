@@ -618,6 +618,29 @@
   },
   {
    "op": "say",
+   "text": "下楼的时候，老猫把话学给了守在门外的韩冬。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
+   "who": "char06",
+   "text": "四爷那样的人都服你。班长，这一步走对了。",
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "loyalty",
+   "who": "char06",
+   "amount": 5,
+   "if": {
+    "flag": "ch09_told_jin"
+   }
+  },
+  {
+   "op": "say",
    "text": "他望着窗外，没有再提这件事。",
    "if": {
     "flag": "ch09_used_war"
