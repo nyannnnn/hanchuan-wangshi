@@ -1,0 +1,548 @@
+{
+ "id": "ch02",
+ "gate": {
+  "business": {
+   "id": "bbq_stall",
+   "level": 5
+  }
+ },
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "music",
+   "id": "hub_era1"
+  },
+  {
+   "op": "say",
+   "text": "摊子重新支起来半个月。"
+  },
+  {
+   "op": "say",
+   "text": "烟火气顺着老厂区的巷子飘出去，下夜班的、打牌散场的，慢慢都往这儿凑。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "今儿又卖光了！腰子、板筋，连冻梨都让人抢了！"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "数数钱。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我数不明白，你来。"
+  },
+  {
+   "op": "say",
+   "text": "大刘把一把皱巴巴的毛票塞过来，手指冻得又红又肿。"
+  },
+  {
+   "op": "say",
+   "text": "{player}一张一张捋平，叠成一沓，再数了一遍。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "四百三。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "够不够还他们？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "第一笔，够了。"
+  },
+  {
+   "op": "sfx",
+   "id": "coin"
+  },
+  {
+   "op": "give",
+   "money": 300
+  },
+  {
+   "op": "say",
+   "text": "他把那沓钱压在炭炉边的铁盒下，没吭声。"
+  },
+  {
+   "op": "say",
+   "text": "四万的债，今天还了第一个零头。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "第二天傍晚，他把钱送到了老厂区口的一间小门脸。"
+  },
+  {
+   "op": "say",
+   "text": "门口挂着“信用担保”的红字招牌，里头烟雾缭绕。"
+  },
+  {
+   "op": "show",
+   "who": "extra01",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "哟，退伍兵。这是……送钱来了？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "第一笔，四百。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "四百？你打发要饭的呢？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "欠的是本钱加利钱，我一笔一笔还。不够的，下个月补。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "呵。有种。那你可得盯紧了你那张嘴——炮哥说了，这个月不交管理费，摊子别摆了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "管理费，是跟谁交？"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "跟炮哥交。孙大炮，听说过没？老厂区、北站，这一片的天。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "听说了。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "听说了就好。记住，是天。"
+  },
+  {
+   "op": "say",
+   "text": "他把钱留下，转身出了门。身后的笑声，隔着门帘还在响。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s05"
+  },
+  {
+   "op": "say",
+   "text": "回摊子的路上，他听见一条巷子里有人在叫。"
+  },
+  {
+   "op": "say",
+   "text": "巷子口的录像厅，门帘上挂着“港台新片”的牌子，里头放的是盗版的《英雄本色》。"
+  },
+  {
+   "op": "sfx",
+   "id": "hit"
+  },
+  {
+   "op": "show",
+   "who": "extra01",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "偷！我让你偷！这是第几回了？"
+  },
+  {
+   "op": "say",
+   "text": "一个瘦得像竹竿的小子被按在地上，满头黄毛挂着血，怀里还死死抱着几盘录像带。"
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "right",
+   "expr": "hurt"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我没偷！我是借！我明天就还！"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "借？老板的东西你敢借！给我打！"
+  },
+  {
+   "op": "say",
+   "text": "四个混混围着一个十九岁的少年，拳脚往身上招呼。他缩成一团，没哼一声。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "住手。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "又是你！老厂区的狗腿子——今儿这闲事你管定了是吧？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "他偷多少钱的东西？"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "三盘带子，八十块！"
+  },
+  {
+   "op": "say",
+   "text": "{player}从兜里摸出一百块，丢在地上。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "钱给你。人，我带走。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "钱我要，人也不能走。你拿我们哥几个当什么了？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "那就是不要钱，要打了。"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 2,
+      "power": 27
+     },
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 2,
+      "power": 27
+     },
+     {
+      "role": "daShou",
+      "name": "混混",
+      "level": 2,
+      "power": 28
+     },
+     {
+      "role": "daShou",
+      "name": "混混头目",
+      "level": 2,
+      "power": 30
+     }
+    ]
+   },
+   "win": "won2",
+   "lose": "lost2"
+  },
+  {
+   "op": "label",
+   "name": "lost2"
+  },
+  {
+   "op": "say",
+   "text": "他被人从背后一脚踹倒，脸砸进脏雪里。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "别打他！有种冲我来！"
+  },
+  {
+   "op": "say",
+   "text": "小六抄起一块碎砖，红着眼冲上去，居然把领头的砸了个趔趄。混混们见势不对，丢下一句狠话，退了。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr2"
+  },
+  {
+   "op": "label",
+   "name": "won2"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "四个混混躺了一地，捂着肚子叫唤。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "你……你等着！炮哥不会放过你！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我等着。滚。"
+  },
+  {
+   "op": "label",
+   "name": "aftr2"
+  },
+  {
+   "op": "music",
+   "id": "hub_era1"
+  },
+  {
+   "op": "show",
+   "who": "char02",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "大哥！你叫啥名？你真能打！你教我呗！"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "为什么偷带子？"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我妈病了，三个月了，药一直断。我想把带子倒腾出去，换俩钱……"
+  },
+  {
+   "op": "say",
+   "text": "他说着，鼻子一抽一抽的。想哭，又硬憋着，像头倔驴。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "偷东西，不对。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "我知道……可是除了偷，我也不会别的。我没爸，没人管我。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "以后有人管了。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "啥？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "跟我来。摊子上缺人手。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "真的？我能……我能跟你？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "能。但有规矩：不偷，不抢，不欺负老实人。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "嗯！嗯！我记住了！大哥！你是我亲大哥！"
+  },
+  {
+   "op": "say",
+   "text": "他一蹦三尺高，抱着那几盘带子，又想起什么，赶紧塞回录像厅老板手里。"
+  },
+  {
+   "op": "say",
+   "who": "char02",
+   "text": "还你！我不要了！"
+  },
+  {
+   "op": "give",
+   "brother": "char02"
+  },
+  {
+   "op": "loyalty",
+   "who": "char02",
+   "amount": 5
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "say",
+   "text": "回到摊子，天已经黑透了。"
+  },
+  {
+   "op": "say",
+   "text": "摊子边上多了个人。她系着围裙，扎着马尾，手里端着一个大海碗，热气腾腾。"
+  },
+  {
+   "op": "show",
+   "who": "char15",
+   "side": "left",
+   "expr": "smiling"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "你还认得我吗？"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "晓雨。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "总算没忘。你回来半个月了，也不去我那儿坐坐。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "忙。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "忙着挨打？你脸上的伤，是谁打的？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "……没事。"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "我煮了面。酸菜牛肉的，你小时候最爱吃。"
+  },
+  {
+   "op": "say",
+   "text": "她把碗塞到他手里。热气扑在脸上，眼睛有点涩。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你开的面馆？"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "嗯，老厂区的小店，不挣钱，就是图个热闹。我爸走了以后，一个人守着。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "你一个人，不怕？"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "怕啊。可有人来吃面，就不怕了。"
+  },
+  {
+   "op": "say",
+   "text": "她笑了笑，露出一颗小虎牙，像十年前一样。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "嫂子！"
+  },
+  {
+   "op": "say",
+   "who": "char15",
+   "text": "乱叫什么。大刘你也有份，锅里还有。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "嘿嘿，好嘞！"
+  },
+  {
+   "op": "say",
+   "text": "三个人在摊子边上，一人捧着一碗面。雪下得很安静。"
+  },
+  {
+   "op": "give",
+   "business": "video_hall"
+  },
+  {
+   "op": "flag",
+   "key": "ch02_done",
+   "set": true
+  },
+  {
+   "op": "end"
+  }
+ ]
+}

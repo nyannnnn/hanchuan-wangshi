@@ -14,6 +14,8 @@ import roles from '../../data/roles.json';
 import skills from '../../data/skills.json';
 import start from '../../data/start.json';
 import storyBrothers from '../../data/story/brothers.json';
+import storyPatrons from '../../data/story/patrons.json';
+import storySkills from '../../data/story/skills.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
@@ -32,7 +34,7 @@ export interface GameData {
   heat: HeatFile;
   loyalty: LoyaltyFile;
   patronsMeta: PatronsFile;
-  /** Patron entries (from data/story/patrons.json once the story content exists). */
+  /** Patron entries (data/story/patrons.json). */
   patrons: PatronDef[];
   resources: ResourcesFile;
   roles: RolesFile;
@@ -47,7 +49,10 @@ export interface GameData {
 
 export const defaultData: GameData = {
   battle, businesses, economy, enemies, eras, events: events as EventsFile, gear, heat, loyalty, patronsMeta,
-  patrons: [], resources, roles, skills, start, storyBrothers, systems, turf,
+  patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, roles,
+  // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
+  skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },
+  start, storyBrothers, systems, turf,
 };
 
 /** Outcome of a player action. */

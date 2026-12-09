@@ -1,0 +1,130 @@
+{
+  "_note": "Patron entries (PatronDef). Loaded into GameData.patrons by src/systems/data.ts.",
+  "patrons": [
+    {
+      "id": "char11",
+      "name": "秦副局长",
+      "minEra": 2,
+      "benefits": [
+        {
+          "kind": "heat_reduction_rate",
+          "value": 3
+        },
+        {
+          "kind": "raid_warning",
+          "minFavor": 30
+        },
+        {
+          "kind": "discount",
+          "value": 0.08,
+          "minFavor": 60
+        }
+      ],
+      "requests": [
+        {
+          "id": "favor_patrol",
+          "action": "timed_favor",
+          "favorGain": 8,
+          "brothers": 2,
+          "hours": 3
+        },
+        {
+          "id": "pay_dinner",
+          "action": "pay",
+          "favorGain": 6,
+          "cost": 400
+        },
+        {
+          "id": "fight_south",
+          "action": "fight",
+          "favorGain": 12,
+          "nodeId": "nanshichang_venue2"
+        }
+      ]
+    },
+    {
+      "id": "char13",
+      "name": "林老板",
+      "minEra": 3,
+      "benefits": [
+        {
+          "kind": "discount",
+          "value": 0.1,
+          "minFavor": 20
+        },
+        {
+          "kind": "heat_reduction_rate",
+          "value": 2
+        },
+        {
+          "kind": "unlock_business",
+          "target": "transport_co",
+          "minFavor": 10
+        }
+      ],
+      "requests": [
+        {
+          "id": "favor_escort",
+          "action": "timed_favor",
+          "favorGain": 10,
+          "brothers": 2,
+          "hours": 4
+        },
+        {
+          "id": "pay_gift",
+          "action": "pay",
+          "favorGain": 8,
+          "cost": 600
+        },
+        {
+          "id": "fight_new",
+          "action": "fight",
+          "favorGain": 14,
+          "nodeId": "xinqu_venue2"
+        }
+      ]
+    },
+    {
+      "id": "char12",
+      "name": "杨副市长",
+      "minEra": 3,
+      "benefits": [
+        {
+          "kind": "discount",
+          "value": 0.15,
+          "minFavor": 40
+        },
+        {
+          "kind": "heat_reduction_rate",
+          "value": 4
+        },
+        {
+          "kind": "unlock_business",
+          "target": "hotel",
+          "minFavor": 10
+        }
+      ],
+      "requests": [
+        {
+          "id": "favor_banquet",
+          "action": "timed_favor",
+          "favorGain": 10,
+          "brothers": 1,
+          "hours": 2
+        },
+        {
+          "id": "pay_tribute",
+          "action": "pay",
+          "favorGain": 9,
+          "cost": 800
+        },
+        {
+          "id": "fight_dev",
+          "action": "fight",
+          "favorGain": 14,
+          "nodeId": "kaifaqu_venue1"
+        }
+      ]
+    }
+  ]
+}

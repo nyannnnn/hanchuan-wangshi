@@ -1,0 +1,478 @@
+{
+ "id": "ch01",
+ "gate": {},
+ "commands": [
+  {
+   "op": "bg",
+   "id": "bg_story_s01"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "say",
+   "text": "1998年12月，腊月初八。"
+  },
+  {
+   "op": "say",
+   "text": "绿皮火车在大雪里晚点了三个钟头，才喘着粗气停在寒川站。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "text": "五年边防侦察连，一纸退伍证，一个军绿色的帆布包。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "到家了。"
+  },
+  {
+   "op": "say",
+   "text": "他没有回头看车厢。该下车的，都下了。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s02"
+  },
+  {
+   "op": "say",
+   "text": "那年冬天，钢厂的烟囱第一次不冒烟了。"
+  },
+  {
+   "op": "say",
+   "text": "寒川第二钢厂的大铁门上挂着封条，雪落在上头，没人去扫。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "五年。烟囱就这么凉了。"
+  },
+  {
+   "op": "say",
+   "text": "他在门口站了很久。门卫室的玻璃碎了一块，用纸壳糊着。"
+  },
+  {
+   "op": "say",
+   "text": "门口蹲着几个穿旧工作服的男人，揣着手，抽着没过滤嘴的烟。没人说话。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "music",
+   "id": "hub_era1"
+  },
+  {
+   "op": "say",
+   "text": "老厂区的街比记忆里窄，也比记忆里黑。"
+  },
+  {
+   "op": "say",
+   "text": "路灯坏了一半，另一半亮得有气无力。"
+  },
+  {
+   "op": "say",
+   "text": "煤烟味、烧碱味，还有远处飘来的烤串味儿——那是他家的味儿。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "爸还在摆摊。"
+  },
+  {
+   "op": "say",
+   "text": "他加快了脚步。"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s04"
+  },
+  {
+   "op": "music",
+   "id": "tension"
+  },
+  {
+   "op": "sfx",
+   "id": "hit_heavy"
+  },
+  {
+   "op": "say",
+   "text": "摊子前围了一圈人。桌子翻了，炭火撒了一地，滋啦滋啦冒白烟。"
+  },
+  {
+   "op": "show",
+   "who": "extra01",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "老东西，管理费交不交？一个月两百，听不懂人话？"
+  },
+  {
+   "op": "show",
+   "who": "char14",
+   "side": "right",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "我没钱。你们要拿，就把这摊子整走。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "拿走？你这破摊子值几个钱！给我砸！"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "angry"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "谁他妈敢动叔！"
+  },
+  {
+   "op": "sfx",
+   "id": "hit"
+  },
+  {
+   "op": "say",
+   "text": "一个胖大的男人冲了上去，挡在老人前头。他穿着钢厂的旧棉袄，头上的狗皮帽子都挤歪了。"
+  },
+  {
+   "op": "say",
+   "text": "三个混混抄起板凳，劈头盖脸砸下来。他抱着脑袋，硬是一步没退。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我……我不让！"
+  },
+  {
+   "op": "sfx",
+   "id": "hit_heavy"
+  },
+  {
+   "op": "say",
+   "text": "他被一脚踹翻在雪地里，鼻血滴在白雪上，红得扎眼。"
+  },
+  {
+   "op": "say",
+   "text": "人群里有人别过脸去。没人上前。"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "right"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "放手。"
+  },
+  {
+   "op": "say",
+   "text": "声音不高。"
+  },
+  {
+   "op": "say",
+   "who": "extra01",
+   "text": "你谁啊？少管闲事！"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "我是这家的儿子。"
+  },
+  {
+   "op": "show",
+   "who": "char01",
+   "side": "left",
+   "expr": "hurt"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "你……你是……{player}？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "大刘，起来。"
+  },
+  {
+   "op": "say",
+   "text": "大刘抹了把鼻血，咧开嘴笑了，一嘴的红。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "我就知道你得回来。"
+  },
+  {
+   "op": "give",
+   "brother": "char01"
+  },
+  {
+   "op": "music",
+   "id": "battle"
+  },
+  {
+   "op": "battle",
+   "squad": {
+    "enemies": [
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 1,
+      "power": 28
+     },
+     {
+      "role": "shenShou",
+      "name": "混混",
+      "level": 1,
+      "power": 28
+     },
+     {
+      "role": "daShou",
+      "name": "混混头子",
+      "level": 1,
+      "power": 30
+     }
+    ]
+   },
+   "win": "won1",
+   "lose": "lost1"
+  },
+  {
+   "op": "label",
+   "name": "lost1"
+  },
+  {
+   "op": "say",
+   "text": "一棍子抡过来，他眼前发黑，单膝跪进雪里。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "别怕！有我在！"
+  },
+  {
+   "op": "say",
+   "text": "大刘扑上来，用后背替他挨了一下。混混们见出了血，骂骂咧咧地不敢再追。"
+  },
+  {
+   "op": "jump",
+   "to": "aftr"
+  },
+  {
+   "op": "label",
+   "name": "won1"
+  },
+  {
+   "op": "sfx",
+   "id": "win"
+  },
+  {
+   "op": "say",
+   "text": "三个混混趴在雪地里，抱着胳膊腿，嗷嗷叫。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "回去告诉孙大炮，这条街，有人看了。"
+  },
+  {
+   "op": "say",
+   "text": "混混们连滚带爬地跑了，连地上的板凳都没敢捡。"
+  },
+  {
+   "op": "label",
+   "name": "aftr"
+  },
+  {
+   "op": "music",
+   "id": "sadness"
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "show",
+   "who": "char14",
+   "side": "right",
+   "expr": "neutral"
+  },
+  {
+   "op": "show",
+   "who": "player",
+   "side": "left"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "你回来了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "爸。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "瘦了。……部队里，没吃饱吧。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "吃饱了。"
+  },
+  {
+   "op": "say",
+   "text": "老人转过身去，弯腰扶起翻倒的桌子。他的背，比五年前弯了许多。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "爸，他们为啥找你要钱？"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "……"
+  },
+  {
+   "op": "say",
+   "text": "老人没回答，只是一下一下地捡着地上的铁签子。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "叔，你就跟{player}说吧。他是自家人。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "你妈走那年，办丧事，棺材、火化、酒席，我拿不出钱。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "我去借的。借的是孙大炮他表哥的印子钱。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "两年了，本钱没还上，利滚利，滚成了四万。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "四万。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "钢厂停产，我下岗，就剩这个摊子。他们隔三差五来收钱……我这张老脸……"
+  },
+  {
+   "op": "say",
+   "text": "老人的声音哑了。他把头别向一边，肩膀在发抖。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "我丢你妈的人了。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "爸。"
+  },
+  {
+   "op": "say",
+   "text": "他伸手按住父亲的肩。那只手，握过枪，握过冻裂的栏杆，此刻很稳。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "这摊子，以后我来看。"
+  },
+  {
+   "op": "say",
+   "who": "char14",
+   "text": "你……你要干啥？别给我惹事。"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "不惹事。但谁来收管理费，我跟他讲道理。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "讲不通呢？"
+  },
+  {
+   "op": "say",
+   "who": "player",
+   "text": "那就换一种讲法。"
+  },
+  {
+   "op": "say",
+   "text": "大刘咧嘴笑了，笑得像个傻孩子。"
+  },
+  {
+   "op": "say",
+   "who": "char01",
+   "text": "那我跟你一块儿讲。"
+  },
+  {
+   "op": "give",
+   "business": "bbq_stall",
+   "money": 200
+  },
+  {
+   "op": "flag",
+   "key": "ch01_done",
+   "set": true
+  },
+  {
+   "op": "hide",
+   "side": "all"
+  },
+  {
+   "op": "bg",
+   "id": "bg_story_s03"
+  },
+  {
+   "op": "say",
+   "text": "那天晚上，老厂区下了一夜的雪。"
+  },
+  {
+   "op": "say",
+   "text": "炭火重新点了起来。那是寒川的第一个冬天，也是他的第一个冬天。"
+  },
+  {
+   "op": "end"
+  }
+ ]
+}
