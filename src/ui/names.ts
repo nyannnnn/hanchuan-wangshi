@@ -3,7 +3,8 @@ import type { BrotherState, GameState } from '../types';
 import type { GameData } from '../systems';
 import { formatMoney } from '../systems/format';
 import { t } from './i18n';
-import zh from '../../i18n/zh.json';
+import { PLAYER_ID } from '../systems/newGame';
+import { storyBrotherName } from '../systems/story';
 
 export function roleName(data: GameData, roleId: string): string {
   return data.roles.roles.find((r) => r.id === roleId)?.name ?? roleId;
@@ -17,10 +18,11 @@ export function nodeName(data: GameData, id: string): string {
   return data.turf.nodes.find((n) => n.id === id)?.name ?? id;
 }
 
-/** Story 兄弟 get their display name from `brothers.names.<id>` in zh.json once the story content adds it. */
+/** The protagonist uses the chosen name; story 兄弟 get theirs from data/story/brothers.json (zh.json never holds story names). */
 export function brotherName(state: GameState, b: BrotherState, data: GameData): string {
-  const names = (zh.brothers as Record<string, unknown>).names as Record<string, string> | undefined;
-  if (names?.[b.id]) return names[b.id];
+  if (b.id === PLAYER_ID && state.player.name) return state.player.name;
+  const storyName = storyBrotherName(b.id, data);
+  if (storyName) return storyName;
   if (b.kind === 'story') return t('brothers.nameStory', { id: b.id });
   const sameRole = state.brothers.filter((o) => o.kind === 'recruit' && o.role === b.role);
   return t('brothers.name', { role: roleName(data, b.role), n: sameRole.indexOf(b) + 1 });

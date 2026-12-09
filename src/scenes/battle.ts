@@ -2,7 +2,7 @@
 // the HTML overlay, and resolves once the player leaves the result panel. Entry point for the map/hub (S7).
 import { Application, Texture } from 'pixi.js';
 import zh from '../../i18n/zh.json';
-import { Battle, buildAllies, buildEnemySquad, type BattleConfig } from '../battle';
+import { Battle, buildAllies, buildEnemySquad, type BattleConfig, type BattleUnit } from '../battle';
 import { loadBattleAssets } from '../battle/assets';
 import { BattleHud } from '../battle/hud';
 import { BattleView } from '../battle/view';
@@ -19,19 +19,30 @@ export const battleDebug: {
   onReady?: (h: { app: Application; view: BattleView; battle: Battle; hud: BattleHud }) => void;
 } = {};
 
+/** Ready-made sides for story battles (see battle/scripted.ts); replaces the node's enemies and the player's squad. */
+export interface SceneSquads {
+  allies: BattleUnit[];
+  enemies: BattleUnit[];
+  district: string;
+}
+
 export async function startBattleScene(
   host: HTMLElement,
-  opts: { nodeId: string; state: GameState; data: GameData; seed: number },
+  opts: { nodeId?: string; state: GameState; data: GameData; seed: number; squads?: SceneSquads },
 ): Promise<{ won: boolean; events: unknown[] }> {
-  const { nodeId, state, data, seed } = opts;
-  const node = findNode(data, nodeId);
-  if (!node) throw new Error(`battle: unknown node ${nodeId}`);
+  const { nodeId, state, data, seed, squads } = opts;
+  const node = nodeId ? findNode(data, nodeId) : undefined;
+  if (!squads && !node) throw new Error(`battle: unknown node ${nodeId}`);
+  const district = squads?.district ?? node?.district ?? data.turf.districts[0].id;
   const squad = squadMembers(state);
-  if (squad.length === 0) throw new Error('battle: empty squad');
+  if (!squads && squad.length === 0) throw new Error('battle: empty squad');
 
-  const era = districtEra(data, node.district);
+  const era = districtEra(data, district);
   const cfg: BattleConfig = {
-    seed, allies: buildAllies(squad, data), enemies: buildEnemySquad(node, data), autoUltimate: state.settings.autoUltimate,
+    seed,
+    allies: squads?.allies ?? buildAllies(squad, data),
+    enemies: squads?.enemies ?? buildEnemySquad(node!, data),
+    autoUltimate: state.settings.autoUltimate,
   };
   const battle = new Battle(cfg, data);
   const start = battle.events[0] as Extract<Battle['events'][number], { kind: 'start' }>;
@@ -60,9 +71,9 @@ export async function startBattleScene(
   stage.appendChild(app.canvas);
 
   const roles = [...cfg.allies, ...cfg.enemies].map((u) => u.role);
-  const assets = await loadBattleAssets(roles, node.district);
+  const assets = await loadBattleAssets(roles, district);
   const strings = zh.battle as Record<string, string>;
-  const cleared = !!state.turf[nodeId]?.cleared;
+  const cleared = !!nodeId && !!state.turf[nodeId]?.cleared;
 
   let outcome = false;
   let done: (r: BattleSceneResult) => void = () => undefined;
@@ -88,7 +99,7 @@ export async function startBattleScene(
   stage.appendChild(hud.root);
 
   view = new BattleView({
-    app, battle, data, assets, strings, era, boss: node.eraBoss, weather: battleDebug.weather ?? (era >= 3 ? 'rain' : 'snow'),
+    app, battle, data, assets, strings, era, boss: node?.eraBoss ?? squads?.enemies.some((u) => u.boss) ?? false, weather: battleDebug.weather ?? (era >= 3 ? 'rain' : 'snow'),
     setAuto: (on) => (cfg.autoUltimate = on),
     hooks: {
       portrait: (id, st) => hud?.setPortrait(id, st),

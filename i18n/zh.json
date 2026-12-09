@@ -58,7 +58,8 @@
   },
   "titleScreen": {
     "start": "开始",
-    "continue": "继续"
+    "continue": "继续",
+    "overwrite": "已有存档。开始新游戏会盖掉它，确定吗？"
   },
   "creation": {
     "heading": "创建角色",
@@ -67,7 +68,17 @@
     "look": "造型",
     "prev": "上一个",
     "next": "下一个",
-    "done": "就这样"
+    "done": "就这样",
+    "errEmpty": "请先起个名字",
+    "errLong": "名字最多六个字",
+    "looks": {
+      "a": "军绿棉袄",
+      "b": "黑皮夹克",
+      "c": "毛线帽",
+      "d": "运动外套"
+    },
+    "portrait": "立绘",
+    "sprite": "战斗形象"
   },
   "hub": {
     "chapterReady": "新章节",
@@ -316,7 +327,19 @@
     "auto": "自动",
     "skipRead": "快进",
     "history": "记录",
-    "choose": "选择"
+    "choose": "选择",
+    "skip": "快进",
+    "log": "记录",
+    "logTitle": "对话记录",
+    "logEmpty": "还没有对话",
+    "close": "关闭",
+    "gotMoney": "获得 {amount}",
+    "lostMoney": "失去 {amount}",
+    "gotBusiness": "新生意：{name}",
+    "gotBrother": "新兄弟：{name}",
+    "gotItem": "获得物品 ×{n}",
+    "loyaltyUp": "义气 +{n}",
+    "loyaltyDown": "义气 -{n}"
   },
   "offline": {
     "title": "离开的时候",
@@ -393,5 +416,12 @@
     "era has not unlocked this 突破": "这个阶段还不能突破",
     "no 突破 available": "现在不用突破",
     "business not built": "这家生意还没开"
+  },
+  "debugStory": {
+    "done": "示例播放完毕",
+    "replay": "再来一遍",
+    "flags": "标志",
+    "playerName": "测试员",
+    "title": "剧情测试"
   }
 }

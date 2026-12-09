@@ -39,6 +39,8 @@ export const MIGRATIONS: Migrations = {
       events: { active: [], nextAtPlaySec: 0 },
     };
   },
+  // v2 -> v3 (S8): story progress (current chapter position and read lines).
+  2: (old) => ({ ...old, story: { current: null, read: {} } }),
 };
 
 function renameTrinket(gear: unknown): unknown {

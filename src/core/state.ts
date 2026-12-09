@@ -1,7 +1,7 @@
 import type { GameState, Settings } from '../types';
 
 /** Current save schema version. Bump it and add a migration in save.ts when GameState changes. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.7,
@@ -25,6 +25,7 @@ export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0)
     patrons: {},
     flags: {},
     chapters: [],
+    story: { current: null, read: {} },
     settings: { ...DEFAULT_SETTINGS },
     rngState: seed >>> 0,
     clock: { lastSeenAt: now, playSeconds: 0 },

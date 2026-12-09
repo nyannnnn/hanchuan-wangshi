@@ -1,14 +1,19 @@
 // App boot: loads or creates the save, applies offline progress, builds the shell, Pixi stage and the 5 tabs.
 import { Application, Texture } from 'pixi.js';
-import { createInitialState, createLoop, loadGame, startAutosave, type StorageLike } from '../core';
+import { createInitialState, createLoop, loadGame, saveGame, startAutosave, type StorageLike } from '../core';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
-import { applyVolumes, installAudio, playSfx as playAudioSfx, setHomeMusic } from '../audio';
+import { applyVolumes, installAudio, music as storyMusic, playSfx as playAudioSfx, setHomeMusic } from '../audio';
 import { createHub, type HubScene } from '../scenes/hub';
 import { createMap, type MapScene } from '../scenes/map';
+import { showCreate } from '../scenes/create';
+import { playStory } from '../scenes/story';
+import { showTitle } from '../scenes/title';
 import type { GameState, MusicId, OfflineSummary, TabId, UiHooks } from '../types';
-import { applyOfflineProgress, currentEraNumber, defaultData, recruit, type GameData } from '../systems';
+import { StoryRunner, applyOfflineProgress, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, type GameData } from '../systems';
+import { chapters, findChapter } from '../systems/storyData';
 import type { Ui } from './context';
 import { btn, clear, h, installPress, isInteracting, toast } from './dom';
+import { launchStoryBattle } from './battleLauncher';
 import { createGame, stepGame, type Game } from './game';
 import { t } from './i18n';
 import { nodeName } from './names';
@@ -31,8 +36,10 @@ function hubMusicFor(era: number): MusicId {
 export interface BootOptions {
   hooks?: UiHooks;
   data?: GameData;
-  /** Dev/test helper (?dev=rich): a starter kit so every screen has something to show. */
+  /** Dev/test helper (?dev=rich): a starter kit so every screen has something to show. Skips title and creation. */
   devKit?: boolean;
+  /** Skip the title and character creation (tests, debug routes). */
+  skipIntro?: boolean;
 }
 
 /** Gives a fresh save a small starting kit. Only used by `?dev=rich` for screenshots and manual testing. */
@@ -67,12 +74,13 @@ function safeStorage(): StorageLike {
   }
 }
 
+/**
+ * Boot flow: title -> (new) character creation -> chapter 1 if its file exists, else the hub;
+ * (continue) -> hub with the offline summary. `?dev=rich` and `skipIntro` go straight to the hub.
+ */
 export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promise<Ui> {
   installPress();
   const data = opts.data ?? defaultData;
-  const now = Date.now();
-
-  // --- save ---
   const store = safeStorage();
   let loaded: GameState | null = null;
   try {
@@ -80,12 +88,38 @@ export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promi
   } catch {
     loaded = null;
   }
-  const state = loaded ?? createInitialState(now);
-  const game = createGame(state, store, opts.hooks ?? {}, data);
+  let fresh: GameState | null = null;
+  if (!opts.devKit && !opts.skipIntro) {
+    const choice = await showTitle(root, { canContinue: !!loaded });
+    if (choice === 'new') {
+      const made = await showCreate(root);
+      fresh = createNewGame(Date.now(), made.name, made.look, data);
+      loaded = null;
+      try {
+        saveGame(fresh, store, Date.now()); // the old save (if any) becomes the backup copy
+      } catch {
+        /* the next save tries again */
+      }
+    }
+  }
+  return mountGame(root, store, data, fresh ?? loaded ?? createInitialState(Date.now()), loaded !== null, opts, fresh !== null);
+}
+
+async function mountGame(
+  root: HTMLElement, store: StorageLike, data: GameData, state: GameState, wasLoaded: boolean, opts: BootOptions, isNewGame: boolean,
+): Promise<Ui> {
+  const now = Date.now();
+  const loaded = wasLoaded ? state : null;
+  const hooks: UiHooks = {
+    chapterReady: () => nextReadyChapter(state, chapters, data),
+    openChapter: (id) => void playChapter(id),
+    ...opts.hooks,
+  };
+  const game = createGame(state, store, hooks, data);
   installAudio(() => game.state.settings);
   setSfxHandler((name) => playAudioSfx(name));
   onSettingsChanged(applyVolumes);
-  if (!loaded && opts.devKit) applyDevKit(game);
+  if (!loaded && !isNewGame && opts.devKit) applyDevKit(game);
   let pendingSummary: OfflineSummary | null = null;
   if (state.events.active.length === 0 && state.events.nextAtPlaySec <= state.clock.playSeconds) {
     state.events.nextAtPlaySec = state.clock.playSeconds + data.systems.events.minIntervalSec; // no street event the instant the game opens
@@ -242,11 +276,30 @@ export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promi
     loop.start();
   });
 
+  // --- story chapters: the hub's chapter button opens them; a new game starts chapter 1 when its file exists ---
+  let playing = false;
+  async function playChapter(id: string): Promise<void> {
+    const chapter = findChapter(id);
+    if (!chapter || playing) return;
+    playing = true;
+    try {
+      await playStory({
+        host: root, game, runner: new StoryRunner(game.state, data, chapter),
+        runBattle: (ev) => launchStoryBattle(root, game, ev),
+        sounds: { music: (id) => storyMusic(id as MusicId | null), sfx: (id) => playAudioSfx(id as never) },
+      });
+    } finally {
+      playing = false;
+      game.changed();
+    }
+  }
+
   shell.setActiveTab(tab);
   render(false);
   loop.start();
   if (pendingSummary && pendingSummary.creditedSeconds >= MIN_OFFLINE_MODAL_SEC) showOfflineSummary(ui, pendingSummary);
   game.saveNow();
   (window as unknown as { __game?: Game }).__game = game; // handy for debugging and screenshot scripts
+  if (isNewGame && findChapter('ch01')) void playChapter('ch01');
   return ui;
 }

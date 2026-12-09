@@ -1,4 +1,5 @@
 // Save state types.
+import type { StoryState } from './story';
 
 // ---------------------------------------------------------------------------
 // Save state (task S2). Systems (S3+) read and write this object; add fields via a save migration.
@@ -91,6 +92,8 @@ export interface GameState {
   flags: Record<string, string | number | boolean>;
   /** Completed chapter ids. */
   chapters: string[];
+  /** Chapter in progress and which lines were read (task S8). */
+  story: StoryState;
   settings: Settings;
   /** Current seeded-RNG state (mulberry32), so saves are reproducible. */
   rngState: number;
