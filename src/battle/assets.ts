@@ -57,6 +57,12 @@ async function load(entry: AssetEntry): Promise<Sheet> {
   return { frames, width: entry.width, height: entry.height, ...(anims ? { anims } : {}) };
 }
 
+/** Loads one rigged unit sheet by manifest id (character view); undefined if the id is not in the manifest. */
+export async function loadSheetById(id: string): Promise<Sheet | undefined> {
+  const e = find(id);
+  return e ? load(e) : undefined;
+}
+
 function required(id: string): AssetEntry {
   const e = find(id);
   if (!e) throw new Error(`asset ${id} missing from manifest`);

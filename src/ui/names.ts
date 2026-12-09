@@ -36,6 +36,7 @@ export function brotherName(state: GameState, b: BrotherState, data: GameData): 
   if (storyName) return storyName;
   if (b.kind === 'story') return t('brothers.nameStory', { id: b.id });
   if (b.kind === 'gacha' && b.gacha) return recruitOf(data, b.gacha.recruitId)?.name ?? b.id;
+  if (b.nick) return b.nick;
   const sameRole = state.brothers.filter((o) => o.kind === 'recruit' && o.role === b.role);
   return t('brothers.name', { role: roleName(data, b.role, state), n: sameRole.indexOf(b) + 1 });
 }

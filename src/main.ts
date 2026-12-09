@@ -2,6 +2,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import './ui/fonts.css';
 import './ui/ui.css';
+import './ui/charview.css';
 import { DEFAULT_SETTINGS } from './core/state';
 
 registerSW({ immediate: true });
