@@ -1,5 +1,5 @@
 // `?debug=battle`: a demo squad against a node from the data, looping forever. Query options:
-// node=<turf node id> boss=1 seed=<n> power=<squad/enemy power ratio> cleared=1 (skip button) weather=rain|snow auto=1
+// node=<turf node id> boss=1 player=1 (one unit becomes the protagonist) seed=<n> power=<squad/enemy power ratio> cleared=1 (skip button) weather=rain|snow auto=1
 import { startBattleScene, battleDebug } from './battle';
 import { createInitialState } from '../core/state';
 import { defaultData } from '../systems/data';
@@ -15,9 +15,9 @@ const ROLES: [string, Stats][] = [
   ['zhangFang', { attack: 4, vitality: 5, agility: 4, wisdom: 10 }],
 ];
 
-function demoSquad(k: number): BrotherState[] {
+function demoSquad(k: number, hero = false): BrotherState[] {
   return ROLES.map(([role, s], i) => ({
-    id: `demo${i}`, kind: 'recruit', role, level: 1, loyalty: 60, breakthroughs: [], gear: {}, assignment: { kind: 'squad' },
+    id: hero && i === 3 ? 'player' : `demo${i}`, kind: 'recruit', role, level: 1, loyalty: 60, breakthroughs: [], gear: {}, assignment: { kind: 'squad' },
     baseStats: { attack: s.attack * k, vitality: s.vitality * k, agility: s.agility * k, wisdom: s.wisdom * k },
   }));
 }
@@ -31,8 +31,9 @@ export async function runBattleDemo(root: HTMLElement, params: URLSearchParams):
   const ratio = Number(params.get('power') ?? 1.25);
   const state: GameState = createInitialState(Date.now());
   let k = 1;
-  state.brothers = demoSquad(k);
-  while (squadPower(state.brothers, data) < ratio * enemyPowerAt(node, data) && k < 5000) state.brothers = demoSquad((k *= 1.05));
+  const hero = params.get('player') === '1';
+  state.brothers = demoSquad(k, hero);
+  while (squadPower(state.brothers, data) < ratio * enemyPowerAt(node, data) && k < 5000) state.brothers = demoSquad((k *= 1.05), hero);
   state.settings.autoUltimate = params.get('auto') === '1';
   if (params.get('cleared')) state.turf[nodeId] = { owned: true, cleared: true };
   const w = params.get('weather');

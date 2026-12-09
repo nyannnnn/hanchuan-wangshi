@@ -16,6 +16,7 @@ export class CutIn {
   private readonly band = new Container();
   private readonly portrait: Sprite;
   private readonly name: Text;
+  private readonly shines: { s: Sprite; off: number; a: number }[] = [];
   private readonly lines: Line[] = [];
   private dir = 1;
 
@@ -70,6 +71,17 @@ export class CutIn {
     });
     this.name.anchor.set(0.5);
     this.container.addChild(this.name);
+    // a diagonal shine sweeps across the band once the portrait lands
+    for (const [w, off, a] of [[26, 0, 0.5], [8, 38, 0.7]]) {
+      const sp = new Sprite(Texture.WHITE);
+      sp.width = w;
+      sp.height = BAND_H - 4;
+      sp.skew.x = -0.5;
+      sp.alpha = 0;
+      sp.blendMode = 'add';
+      this.container.addChild(sp);
+      this.shines.push({ s: sp, off, a });
+    }
   }
 
   /** Plays the whole cut-in (about 0.8 s of real time) and calls `done` at the end. */
@@ -94,6 +106,12 @@ export class CutIn {
     // slow drift while holding, then slide everything out
     this.ui.to(pState, { x: pHome + 14 * this.dir }, 0.45, ease.linear, { delay: 0.18, key: 'cutin-pd' });
     this.ui.to(nState, { x: nHome - 10 * this.dir }, 0.45, ease.linear, { delay: 0.22, key: 'cutin-nd' });
+    // portrait and name pop in a little oversize and settle; the shine runs after they land
+    this.portrait.scale.set(2.5);
+    this.name.scale.set(1.5);
+    this.ui.to(this.portrait.scale, { x: 2, y: 2 }, 0.16, ease.outCubic, { key: 'cutin-ps' });
+    this.ui.to(this.name.scale, { x: 1, y: 1 }, 0.16, ease.outCubic, { key: 'cutin-ns', delay: 0.06 });
+    this.shineT = 0;
     const sync = { t: 0 };
     this.ui.to(sync, { t: 1 }, 0.78, ease.linear, {
       key: 'cutin-sync',
@@ -111,6 +129,7 @@ export class CutIn {
     });
     // bind the animated plain objects to display objects every update
     this.sync = () => {
+      for (const h of this.shines) h.s.y = BAND_Y + 2;
       this.portrait.x = Math.round(pState.x);
       this.name.x = Math.round(nState.x);
       this.band.x = Math.round(bState.x);
@@ -118,11 +137,19 @@ export class CutIn {
   }
 
   private sync: () => void = () => undefined;
+  private shineT = 99;
 
   /** Real-time step (also moves the speed lines). */
   update(dt: number): void {
     if (!this.container.visible) return;
     this.sync();
+    this.shineT += dt;
+    const k = (this.shineT - 0.16) / 0.3; // starts 0.16 s in, sweeps for 0.3 s
+    for (const h of this.shines) {
+      const kk = k - h.off / 600;
+      h.s.alpha = kk > 0 && kk < 1 ? h.a * Math.sin(kk * Math.PI) : 0;
+      h.s.x = Math.round(-60 + kk * (VIRTUAL_W + 120));
+    }
     for (const l of this.lines) {
       l.s.x += l.v * dt * -this.dir;
       if (this.dir > 0 && l.s.x < -l.s.width) l.s.x = VIRTUAL_W + Math.random() * 60;

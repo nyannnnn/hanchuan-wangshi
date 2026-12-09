@@ -14,6 +14,8 @@ export interface FxOp {
 export interface FxRecipe {
   id: string;
   /** Overrides of the view's attack timings while this skill plays (seconds). */
+  /** Optional aura colour (palette name or hex) for the unit casting this 绝技; defaults to the recipe's first colour. */
+  aura?: { color?: string };
   timing?: { walk?: number; windup?: number; recover?: number; hitGap?: number };
   /** Once, right after the cut-in ends. */
   cast?: FxOp[];

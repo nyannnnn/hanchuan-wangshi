@@ -3,7 +3,7 @@
 // events it returns into timed animations, and renders. sim.ts is untouched; it only gets read and driven.
 import { Application, Container, Rectangle, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { ColorMatrixFilter, type Filter } from 'pixi.js';
-import { AdjustmentFilter, ShockwaveFilter } from 'pixi-filters';
+import { AdjustmentFilter, RGBSplitFilter, ShockwaveFilter } from 'pixi-filters';
 import type { BattleSpeed, BattleStrings, PortraitState, WeatherKind } from '../types';
 import type { GameData } from '../systems/data';
 import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
@@ -14,20 +14,17 @@ import { music } from '../audio';
 import { playSfx } from './sfx';
 import { Tweens, ease } from './tween';
 import { UnitView } from './unitView';
-import { FxDirector, FX_RECIPES, fxQuality, withRoleFallbacks, type FxHost } from './fx';
+import { PLAYER_SCALE, PLAYER_UNIT_ID, formation } from './formation';
+import { AuraManager } from './fx/aura';
+import { BOSS_COLORS, RAGE_COLORS, motionProfile, roleAuraColors, type AuraColors } from './fx/auraStyle';
+import { RadialLines } from './fx/radial';
+import { FxDirector, FX_RECIPES, fxQuality, withRoleFallbacks, C, type FxHost } from './fx';
 import { ComboCounter, FloatingNumbers, Particles, VFX_CAP, Weather, glowTexture, vignetteTexture } from './vfx';
 
 // --- layout (virtual pixels) --------------------------------------------------------------------------
 const BG_Y = 70;
 /** Extra backdrop width on each side so a camera shake or zoom never shows the edge. */
 const BG_PAD = 40;
-const LANE_FRONT = [322, 366, 410];
-const LANE_ALLY_BACK = [344, 388];
-const LANE_ENEMY_BACK = [322, 366, 410];
-const X_ALLY_FRONT = [150, 130, 110];
-const X_ALLY_BACK = [76, 56];
-const X_ENEMY_FRONT = [210, 230, 250];
-const X_ENEMY_BACK = [284, 304, 324];
 const Z_DIM = 9000;
 const Z_FX = 9800;
 
@@ -95,6 +92,14 @@ export class BattleView {
   private readonly combo: ComboCounter;
   private readonly dir: FxDirector;
   private readonly invertFilter = new ColorMatrixFilter();
+  private readonly auras = new AuraManager();
+  private readonly radial = new RadialLines();
+  private readonly recipes: Record<string, import('../types').FxRecipe>;
+  private readonly roleColors = new Map<string, AuraColors>();
+  private readonly light: [number, number];
+  private chromaFilter: RGBSplitFilter | null = null;
+  private chromaT = -1;
+  private impactPending = false;
   private shockFilter: ShockwaveFilter | null = null;
   private shockT = -1;
   private invertFrames = 0;
@@ -151,7 +156,10 @@ export class BattleView {
     this.assets = o.assets;
     this.combo = new ComboCounter(this.s.combo ?? '');
     this.invertFilter.negative(false);
-    this.dir = new FxDirector(this.fxHost(), withRoleFallbacks(FX_RECIPES, this.data.skills.skills, this.data.roles.roles), this.stageFx);
+    this.recipes = withRoleFallbacks(FX_RECIPES, this.data.skills.skills, this.data.roles.roles);
+    this.light = LIGHTS[Math.min(LIGHTS.length, Math.max(1, o.era)) - 1];
+    this.dir = new FxDirector(this.fxHost(), this.recipes, this.stageFx);
+    this.dir.spark = o.assets.spark;
     this.buildScene(o);
     this.consume(); // the 'start' event builds the formation
     if (o.boss && this.bossName) {
@@ -270,25 +278,32 @@ export class BattleView {
     stage.addChild(this.overlay);
     this.banners = new Container();
     this.combo.container.zIndex = Z_FX + 60;
-    stage.addChild(this.combo.container, this.banners, this.stageFx, this.cutIn.container);
+    stage.addChild(this.combo.container, this.banners, this.radial.container, this.stageFx, this.cutIn.container);
     this.applyGrade();
   }
 
   private buildUnits(list: BattleUnitView[]): void {
+    const spots = formation(list); // view-only: the protagonist stands front-centre, the sim's rows are untouched
     for (const v of list) {
       const ally = v.side === 'ally';
-      const slot = v.slot;
-      const x = ally ? (v.row === 'front' ? X_ALLY_FRONT : X_ALLY_BACK)[slot] : (v.row === 'front' ? X_ENEMY_FRONT : X_ENEMY_BACK)[slot];
-      const y = v.row === 'front' ? LANE_FRONT[slot] : (ally ? LANE_ALLY_BACK : LANE_ENEMY_BACK)[slot];
+      const spot = spots.get(v.id) ?? { x: 180, y: 380, row: v.row };
       const role = this.data.roles.roles.find((r) => r.id === v.role);
       const sheet = v.boss ? this.assets.boss : this.assets.unit(v.role);
-      const u = new UnitView(v, sheet, role?.name ?? v.role, x ?? 180, y ?? 380);
+      const hero = ally && v.id === PLAYER_UNIT_ID;
+      const u = new UnitView(v, sheet, role?.name ?? v.role, spot.x, spot.y, { scale: hero ? PLAYER_SCALE : 1, rim: ally ? this.light[0] : this.light[1] });
       this.units.set(v.id, u);
       if (v.boss && !ally) this.bossName = v.name;
+      if (v.boss) this.auras.start(u, 'boss', Infinity, BOSS_COLORS);
       this.world.addChild(u.root);
       this.alive[v.side]++;
       if (ally) this.hooks.portrait(v.id, { energy: 0, ready: false, alive: true });
     }
+  }
+
+  private colorsOf(u: UnitView): AuraColors {
+    let c = this.roleColors.get(u.role);
+    if (!c) this.roleColors.set(u.role, (c = roleAuraColors(u.role, this.recipes, this.data.roles.roles)));
+    return c;
   }
 
   // --- public controls ----------------------------------------------------------------------------------
@@ -324,6 +339,8 @@ export class BattleView {
       if (u.side === 'ally') this.hooks.portrait(id, { energy: 0, ready: false, alive: !!st?.alive });
     }
     this.dir.clear();
+    this.auras.clear();
+    this.radial.stop();
     this.cutIn.container.visible = false;
     this.cutIn.active = false;
     this.introActive = false;
@@ -376,11 +393,13 @@ export class BattleView {
         }
         this.aura(u, dt);
       }
+      this.auras.update(dt, t);
     } else {
       // frozen: keep bars/positions in sync without advancing time
       for (const u of this.units.values()) u.layout();
     }
     if (this.introActive) this.particles.update(rdt); // the name-card dust still settles
+    this.radial.update(rdt);
     this.weather.update(rdt * (this.slowT > 0 ? SLOWMO_SCALE : 1));
     this.updateScene(rdt);
   }
@@ -400,14 +419,25 @@ export class BattleView {
       if (this.shockFilter) this.shockFilter.time = this.shockT;
       if (this.shockT > 0.7) this.shockT = -1;
     }
+    if (this.chromaT >= 0) {
+      this.chromaT += rdt;
+      const k = Math.max(0, 1 - this.chromaT / 0.28);
+      if (this.chromaFilter) {
+        this.chromaFilter.redX = -7 * k;
+        this.chromaFilter.blueX = 7 * k;
+        this.chromaFilter.greenY = 2 * k;
+      }
+      if (k <= 0) this.chromaT = -1;
+    }
     const inv = this.invertFrames > 0;
     if (inv) this.invertFrames--;
-    const key = `${inv ? 'i' : ''}${this.shockT >= 0 ? 's' : ''}`;
+    const key = `${inv ? 'i' : ''}${this.shockT >= 0 ? 's' : ''}${this.chromaT >= 0 ? 'c' : ''}`;
     if (key === this.filtersKey) return;
     this.filtersKey = key;
     const list: Filter[] = [this.filter];
     if (inv) list.push(this.invertFilter);
     if (this.shockT >= 0 && this.shockFilter) list.push(this.shockFilter);
+    if (this.chromaT >= 0 && this.chromaFilter) list.push(this.chromaFilter);
     this.grade.filters = list;
   }
 
@@ -550,7 +580,7 @@ export class BattleView {
         p.free = p.hitBase + (tm?.recover ?? RECOVER);
         p.dirty = true;
         this.sched(start, () => {
-          this.beginAttack(a, t, walk, e.skillId === 'tujin');
+          this.beginAttack(a, t, walk, e.skillId === 'tujin', e.skillId);
           if (e.skillId) this.dir.attack(e.skillId, { caster: a, target: t });
         });
         break;
@@ -600,6 +630,7 @@ export class BattleView {
         const u = this.u(e.unit);
         this.sched(this.lastHitAt + 0.01, () => {
           u.ready = true;
+          if (u.alive) this.auras.start(u, 'ready', Infinity, this.colorsOf(u));
           if (u.side === 'ally') {
             this.portrait(u);
             playSfx('ready');
@@ -633,24 +664,40 @@ export class BattleView {
 
   // --- animations --------------------------------------------------------------------------------------
 
-  /** Walk up to the target (melee) or throw something (ranged). */
-  private beginAttack(a: UnitView, t: UnitView, walk: number, dash = false): void {
+  /** Smooth a unit's squash multipliers (1 = rest) toward a target; the unit view snaps them to whole pixels. */
+  private squashTo(u: UnitView, x: number, y: number, dur: number, onDone?: () => void): void {
+    this.fx.to(u, { sqx: x, sqy: y }, dur, ease.outQuad, { key: u.id + 'q', onDone });
+  }
+
+  /** Walk up to the target (melee) or throw something (ranged). Crouch first, stretch while lunging, dust on landing. */
+  private beginAttack(a: UnitView, t: UnitView, walk: number, dash = false, skillId?: string): void {
     if (!a.alive) return;
     a.setPose(0);
+    const skill = skillId ? this.data.skills.skills.find((sk) => sk.id === skillId) : undefined;
+    const prof = motionProfile(skill, this.dir.recipe(skillId));
     if (a.ranged) {
       a.setPose(2);
       a.poseUntil = this.fx.time + 0.25;
       const dir = a.side === 'ally' ? 1 : -1;
       this.fx.to(a, { ox: -3 * dir }, 0.06, ease.outQuad, { key: a.id + 'm' });
+      this.squashTo(a, prof.squash.x, prof.squash.y, 0.05, () => this.squashTo(a, 0.94, 1.1, 0.06, () => this.squashTo(a, 1, 1, 0.12)));
       this.throwProjectile(a, t, walk);
       return;
     }
     const dir = a.side === 'ally' ? 1 : -1;
     const dest = { ox: t.hx - dir * 38 - a.hx, oy: t.hy + 1 - a.hy };
     this.fx.to(a, dest, walk, ease.inQuad, { key: a.id + 'm' });
+    // anticipation squash overlaps the start of the move (no extra delay), then stretch along the lunge, then land
+    this.squashTo(a, prof.squash.x, prof.squash.y, 0.05, () => this.squashTo(a, prof.stretch.x, prof.stretch.y, Math.max(0.04, walk - 0.05)));
+    this.fx.after(walk, () => {
+      if (!a.alive) return;
+      this.squashTo(a, 1.12, 0.9, 0.03, () => this.squashTo(a, 1, 1, 0.14));
+      this.dir.kick(a.cx - dir * 8, a.root.y - 2, -dir, false);
+    });
     // dust kicked up while running in
     this.dir.kick(a.cx - dir * 10, a.root.y - 2, -dir, dash);
     if (dash) this.dir.trail(a, walk, 0.025, 0x8fd3ff);
+    else if (prof.trail) this.dir.trail(a, walk, 0.045, this.colorsOf(a).core);
   }
 
   private throwProjectile(a: UnitView, t: UnitView, flight: number): void {
@@ -712,6 +759,16 @@ export class BattleView {
     t.setPose(3);
     t.poseUntil = this.fx.time + 0.2;
     t.setHp(e.hp);
+    t.sqx = 1.14;
+    t.sqy = 0.88;
+    this.squashTo(t, 1, 1, 0.16);
+    if (kb >= 5) this.fx.after(0.07, () => t.alive && this.dir.kick(t.cx, t.root.y - 2, dir, false)); // dust along the knockback slide
+    if (e.hp > 0 && !t.raged && e.hp < t.maxHp * 0.3) {
+      t.raged = true;
+      this.auras.start(t, 'rage', this.fx.time + 1.8, RAGE_COLORS);
+      this.dir.impactRing(t.cx, t.root.y, C.red);
+      this.particles.burst(t.cx, t.root.y - 4, { count: 8, color: [C.red, C.ember, C.orange], speed: [40, 110], angle: [-Math.PI * 0.85, -Math.PI * 0.15], gravity: -30, life: [0.3, 0.6], size: [2, 3], additive: true });
+    }
 
     // damage number: white, gold and bigger on a crit
     this.numbers.spawn(String(e.damage), x, t.headY + 6, e.crit ? 'crit' : 'normal');
@@ -728,22 +785,46 @@ export class BattleView {
     if (heavy) {
       this.hitStop(60 + Math.random() * 20);
       this.shake(e.crit || ult ? 4 : 2.5, 0.22);
-      if (e.crit) this.stats.crits++;
+      if (e.crit) {
+        this.stats.crits++;
+        if (this.slowT <= 0) this.punch(x, y, 1.035, 0.03, 0.22);
+      }
       this.hooks.fx?.(e.crit ? 'crit' : 'hit');
       playSfx(e.crit ? 'crit' : 'hit_heavy');
     } else {
       this.hooks.fx?.('hit');
       playSfx('hit');
     }
-    if (ult) this.ultBurst(x, y);
+    if (ult) this.ultBurst(x, y, t, a);
   }
 
-  /** 绝技 landing: ring of sparks, bass hit, bigger shake. */
-  private ultBurst(x: number, y: number): void {
-    this.particles.burst(x, y, { count: 22, color: [0xffd23f, 0xffffff, 0xff7a3a], speed: [120, 260], life: [0.25, 0.5], size: [2, 4], additive: true, drag: 3 });
+  /** 绝技 landing: ring of sparks, bass hit, bigger shake. The first landing of a move also gets the full impact. */
+  private ultBurst(x: number, y: number, t: UnitView, caster: UnitView): void {
+    const col = this.colorsOf(caster);
+    this.particles.burst(x, y, { count: 22, color: [0xffd23f, 0xffffff, 0xff7a3a, col.core], speed: [120, 260], life: [0.25, 0.5], size: [2, 4], additive: true, drag: 3 });
     this.flashOverlay(0xffffff, 0.35, 0.12);
     this.shake(6, 0.3);
     playSfx('bass_hit');
+    if (!this.impactPending) return;
+    this.impactPending = false;
+    // impact frame: two frames of colour-inverted, white-washed high contrast, then chromatic split, shockwave and a camera punch
+    this.invertFrames = Math.max(this.invertFrames, 2);
+    this.flashOverlay(0xffffff, 0.85, 0.09);
+    this.dir.impactRing(x, t.root.y, col.core);
+    this.shockwave(x, y, 0.8);
+    if (!fxQuality.low) {
+      if (!this.chromaFilter) this.chromaFilter = new RGBSplitFilter({ red: { x: -7, y: 0 }, green: { x: 0, y: 2 }, blue: { x: 7, y: 0 } });
+      this.chromaT = 0;
+    }
+    this.radial.start(x, y, col.hot, 0.45);
+    if (this.slowT <= 0) this.punch(x, y, 1.09, 0.06, 0.38);
+  }
+
+  /** Camera punch-in at a point, hold, then an overshooting settle back to rest. Shares the finishing blow's tween keys. */
+  private punch(x: number, y: number, z: number, hold: number, settle: number): void {
+    const c = this.cam2;
+    this.ui.to(c, { z, fx: Math.round(x), fy: Math.round(y) }, 0.05, ease.outCubic, { key: 'zoomIn' });
+    this.ui.to(c, { z: 1, fx: VIRTUAL_W / 2, fy: VIRTUAL_H / 2 }, settle, ease.outBack, { key: 'zoomOut', delay: 0.05 + hold });
   }
 
   private startUltimate(a: UnitView, skillId: string): void {
@@ -763,6 +844,13 @@ export class BattleView {
     playSfx('bass_hit');
     this.hooks.fx?.('cutin');
     this.ultIdx.set(a.id, 0);
+    // big burst aura on the caster for the whole move, radial speed lines behind the cut-in, the 'skill' pose of the rig
+    const col = this.colorsOf(a);
+    this.auras.stop(a, 'ready');
+    this.auras.start(a, 'ult', Infinity, col);
+    this.impactPending = true;
+    this.radial.start(a.cx, a.cy, col.core, 1.15);
+    a.play('skill');
     this.sched(this.fx.time + 0.02, () => this.dir.cast(skillId, { caster: a }));
     this.cutIn.play(a.side, this.skillName(skillId), () => {
       this.flashOverlay(0xffffff, 0.45, 0.1);
@@ -777,6 +865,7 @@ export class BattleView {
           this.ui.to(this.dim, { alpha: 0 }, 0.2, ease.outQuad, { key: 'dim' });
         }
         a.zBoost = 0;
+        this.auras.stop(a, 'ult');
       });
     });
   }
@@ -821,6 +910,7 @@ export class BattleView {
     u.setBarsVisible(false);
     u.status.clear();
     u.ready = false;
+    this.auras.clearUnit(u);
     if (u.side === 'ally') this.portrait(u);
     // fly back in an arc, land with dust, bounce once, then blink out
     const dir = u.side === 'ally' ? -1 : 1;
@@ -856,7 +946,15 @@ export class BattleView {
     c.fx = Math.round(u.cx);
     c.fy = Math.round(u.cy);
     this.ui.to(c, { z: boss ? 1.5 : 1.35 }, 0.25, ease.outCubic, { key: 'zoomIn' });
-    this.ui.to(c, { z: 1 }, 0.35, ease.inOutQuad, { key: 'zoomOut', delay: this.data.battle.finishingSlowMoSeconds + (boss ? 0.6 : 0) });
+    this.ui.to(c, { z: 1 }, 0.35, ease.inOutQuad, { key: 'zoomOut', delay: this.data.battle.finishingSlowMoSeconds + (boss ? 0.6 : 0) + 0.15 });
+    // the slow-mo ends on a held frame: the fallen unit flashes white mid-air and kicks up dust
+    this.ui.after(Math.max(0.1, this.slowT - 0.05), () => {
+      this.hitStop(boss ? 190 : 150);
+      u.flash();
+      this.dir.kick(u.cx, u.root.y, 1, true);
+      this.dir.kick(u.cx, u.root.y, -1, true);
+      this.shake(2.5, 0.2);
+    });
     if (!boss) {
       this.flashOverlay(0xffffff, 0.3, 0.2);
       this.shake(4, 0.3);

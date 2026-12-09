@@ -165,7 +165,7 @@ export class FloatingNumbers {
     t.visible = true;
     const crit = style === 'crit';
     this.live.push({
-      t, age: 0, life: crit ? 1.1 : 0.75, x: x + Math.round((Math.random() - 0.5) * 10), y, rise: crit ? 40 : 24, base: crit ? 1.3 : 1, crit,
+      t, age: 0, life: crit ? 1.2 : 0.75, x: x + Math.round((Math.random() - 0.5) * 10), y, rise: crit ? 46 : 24, base: crit ? 1.75 : 1, crit,
     });
     t.position.set(Math.round(x), Math.round(y));
   }
@@ -196,7 +196,8 @@ export class FloatingNumbers {
         const pop = f.age < 0.14 ? (f.age < 0.07 ? (f.age / 0.07) * 1.5 : 1.5 - ((f.age - 0.07) / 0.07) * 0.5) : 1;
         f.t.scale.set(Math.max(0.01, pop * f.base));
       }
-      f.t.x = Math.round(f.x);
+      // crit numbers shake for the first third of a second
+      f.t.x = Math.round(f.x) + (f.crit && f.age < 0.34 ? Math.round((Math.random() - 0.5) * 6 * (1 - f.age / 0.34)) : 0);
       f.t.y = Math.round(f.y - f.rise * (1 - Math.pow(1 - Math.min(1, k * 1.4), 2)));
       f.t.alpha = k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1;
     }

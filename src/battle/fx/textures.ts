@@ -286,10 +286,23 @@ export function puffFrames(): Texture[] {
   })));
 }
 
+/** Flame tongue, 7x14, four sway frames: dark rim, mid body, hot core (grey shades: tint it, draw it additive). Aura flames use it at 1x or 2x. */
+export function flameFrames(): Texture[] {
+  return memo('flame', () => [0, 1, 2, 3].map((f) => bake(7, 14, (x, y) => {
+    const t = y / 13; // 0 tip .. 1 base
+    const hw = 0.45 + 2.6 * Math.pow(t, 0.75);
+    const cx = 3.5 + Math.sin(f * 1.7 + t * 3.2) * (1 - t) * 1.4;
+    const dx = Math.abs(x + 0.5 - cx);
+    if (dx > hw) return null;
+    if (dx < hw * 0.32 && t > 0.45) return C.white;
+    return dx < hw * 0.62 ? C.steel : C.slate;
+  })));
+}
+
 /** Builds the fixed textures up front so no frame in a fight pays for it (rotated slashes and bricks are small and lazy). */
 export function prewarm(): void {
   ringFrames(2, 1); ringFrames(2, 0.34); ringFrames(3, 0.34); ringFrames(3, 1);
   for (const t of Object.keys(TONES)) { starburst(t); glintFrames(t); arrowUp(t); }
-  popFrames(); stunStar(); banknote(); coin(); shieldWall(); crack(); tacticalGrid(); puffFrames();
+  popFrames(); stunStar(); banknote(); coin(); shieldWall(); crack(); tacticalGrid(); puffFrames(); flameFrames();
   for (const a of [0, 45, 90, 135, 180, 225, 270, 315]) { crescent(a, 'white'); crescent(a, 'gold'); brick(a); }
 }
