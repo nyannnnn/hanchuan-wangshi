@@ -1,0 +1,122 @@
+// Save/load: localStorage with a backup copy, schema migrations, and text export/import.
+import { SAVE_VERSION, isGameState } from './state';
+import type { GameState } from '../types';
+
+export const SAVE_KEY = 'hcws.save';
+export const BACKUP_KEY = 'hcws.save.bak';
+export const EXPORT_PREFIX = 'HCWS1';
+
+/** The slice of localStorage we use (lets tests pass a fake). */
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+/** A migration upgrades a raw save object from version N to N+1. Keyed by N. */
+export type Migrations = Record<number, (old: Record<string, unknown>) => Record<string, unknown>>;
+
+/** Add `[N]: (s) => ...` here when SAVE_VERSION goes from N to N+1. */
+export const MIGRATIONS: Migrations = {};
+
+export class SaveError extends Error {}
+
+/** Brings any raw save object up to SAVE_VERSION. Throws SaveError if it can't. */
+export function migrate(raw: unknown, migrations: Migrations = MIGRATIONS, target = SAVE_VERSION): GameState {
+  if (typeof raw !== 'object' || raw === null || typeof (raw as { version?: unknown }).version !== 'number') {
+    throw new SaveError('not a save');
+  }
+  let cur = raw as Record<string, unknown>;
+  let v = cur.version as number;
+  if (v > target) throw new SaveError('save is from a newer version of the game');
+  while (v < target) {
+    const step = migrations[v];
+    if (!step) throw new SaveError(`no migration from version ${v}`);
+    cur = { ...step(cur), version: v + 1 };
+    v += 1;
+  }
+  if (!isGameState(cur)) throw new SaveError('save is corrupt');
+  return cur;
+}
+
+/** Parses and migrates save JSON; returns null instead of throwing. */
+export function parseSave(json: string | null, migrations?: Migrations, target?: number): GameState | null {
+  if (!json) return null;
+  try {
+    return migrate(JSON.parse(json), migrations, target);
+  } catch {
+    return null;
+  }
+}
+
+/** Writes the save. The previous save (if it is still readable) becomes the backup first. */
+export function saveGame(state: GameState, storage: StorageLike, now: number): void {
+  const snapshot: GameState = { ...state, clock: { ...state.clock, lastSeenAt: now } };
+  const previous = storage.getItem(SAVE_KEY);
+  if (previous && parseSave(previous)) storage.setItem(BACKUP_KEY, previous);
+  storage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+}
+
+export type LoadSource = 'save' | 'backup';
+
+/** Loads the main save, falling back to the backup if the main one is missing or corrupt. */
+export function loadGame(storage: StorageLike): { state: GameState; source: LoadSource } | null {
+  const main = parseSave(storage.getItem(SAVE_KEY));
+  if (main) return { state: main, source: 'save' };
+  const backup = parseSave(storage.getItem(BACKUP_KEY));
+  if (backup) return { state: backup, source: 'backup' };
+  return null;
+}
+
+export function deleteSave(storage: StorageLike): void {
+  storage.removeItem(SAVE_KEY);
+  storage.removeItem(BACKUP_KEY);
+}
+
+// --- Export / import as a text code: "HCWS1.<checksum>.<base64 of UTF-8 JSON>" ---
+
+function fnv1a(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+function toBase64(text: string): string {
+  let bin = '';
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function fromBase64(b64: string): string {
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+export function exportSave(state: GameState): string {
+  const b64 = toBase64(JSON.stringify(state));
+  return `${EXPORT_PREFIX}.${fnv1a(b64)}.${b64}`;
+}
+
+/** Decodes an export code (whitespace tolerated). Throws SaveError with a short reason on any problem. */
+export function importSave(code: string, migrations?: Migrations, target?: number): GameState {
+  const [prefix, sum, b64, ...extra] = code.replace(/\s+/g, '').split('.');
+  if (prefix !== EXPORT_PREFIX || !sum || !b64 || extra.length) throw new SaveError('bad code format');
+  if (fnv1a(b64) !== sum) throw new SaveError('code was damaged or incomplete');
+  let json: string;
+  try {
+    json = fromBase64(b64);
+  } catch {
+    throw new SaveError('bad code encoding');
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new SaveError('bad code contents');
+  }
+  return migrate(raw, migrations, target);
+}
