@@ -17,7 +17,35 @@ export interface StorageLike {
 export type Migrations = Record<number, (old: Record<string, unknown>) => Record<string, unknown>>;
 
 /** Add `[N]: (s) => ...` here when SAVE_VERSION goes from N to N+1. */
-export const MIGRATIONS: Migrations = {};
+export const MIGRATIONS: Migrations = {
+  // v1 -> v2 (S3): 兄弟 get role/stats, plus inventory, heat state, pending defenses and random events.
+  1: (old) => {
+    const brothers = ((old.brothers as Record<string, unknown>[]) ?? []).map((b) => ({
+      kind: 'recruit',
+      role: 'daShou',
+      baseStats: { attack: 10, vitality: 10, agility: 10, wisdom: 10 },
+      breakthroughs: [],
+      ...b,
+      gear: renameTrinket(b.gear),
+    }));
+    const stats = { recruited: 0, ...((old.stats as object) ?? {}) };
+    return {
+      ...old,
+      brothers,
+      stats,
+      items: {},
+      heatState: { crackdown: false, crackdownClosed: [], raidClosedUntil: {} },
+      pendingDefense: [],
+      events: { active: [], nextAtPlaySec: 0 },
+    };
+  },
+};
+
+function renameTrinket(gear: unknown): unknown {
+  if (typeof gear !== 'object' || gear === null) return gear;
+  const { trinket, ...rest } = gear as Record<string, unknown>;
+  return trinket === undefined ? rest : { ...rest, accessory: trinket };
+}
 
 export class SaveError extends Error {}
 
