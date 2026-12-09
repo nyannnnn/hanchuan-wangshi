@@ -1,0 +1,123 @@
+// 江湖 tab: 名声 progress, heat (打点), patrons, active street events, stats.
+import {
+  availablePatrons, bribe, currentEra, currentEraNumber, findEvent, ownedNodes, patronFavor, reputationRank,
+  resolveEvent, startRequest, type GameData,
+} from '../../systems';
+import { formatCnNumber, formatMoney } from '../../systems/format';
+import type { EventEffect, GameState } from '../../types';
+import type { Ui } from '../context';
+import { btn, failText, h, toast } from '../dom';
+import { t } from '../i18n';
+import { durationText } from '../names';
+import { playSfx } from '../sound';
+
+function kv(k: string, v: string): HTMLElement {
+  return h('div', 'kv', h('span', 'k', k), h('span', 'v', v));
+}
+
+function effectText(e: EventEffect): string {
+  const label = t(`events.effects.${e.kind === 'fame' ? 'reputation' : e.kind}`);
+  return t('jianghu.effectLine', { label, sign: e.amount >= 0 ? '+' : '-', n: Math.abs(e.amount) });
+}
+
+const BRIBE_STEP = 10;
+
+export function renderJianghu(ui: Ui): HTMLElement {
+  const { game } = ui;
+  const { state, data } = game;
+  const wrap = h('div', 'panel-inner');
+  wrap.append(h('div', 'sign page-head', h('h1', 'page-title', t('jianghu.title'))));
+
+  // 名声
+  const ranks = data.resources.reputationRanks;
+  const rank = reputationRank(state.fame, data);
+  const idx = ranks.findIndex((r) => r.id === rank.id);
+  const next = ranks[idx + 1];
+  const fill = h('div', 'bar-fill');
+  fill.style.width = next ? `${Math.min(100, ((state.fame - rank.min) / (next.min - rank.min)) * 100)}%` : '100%';
+  wrap.append(
+    h('div', 'paper block',
+      h('h2', 'block-title', t('jianghu.reputation')),
+      h('div', 'rank-big', rank.name),
+      h('div', 'bar big', fill),
+      h('div', 'note', next
+        ? `${t('jianghu.nextRank')} ${next.name} · ${t('jianghu.rankProgress', { cur: formatCnNumber(Math.floor(state.fame)), next: formatCnNumber(next.min) })}`
+        : t('jianghu.topRank'))),
+  );
+
+  // heat
+  const pts = Math.min(BRIBE_STEP, Math.ceil(state.heat));
+  const era = currentEra(state, data);
+  const bribeCost = pts * data.heat.bribeMoneyPerHeat * era.costMultiplier;
+  wrap.append(
+    h('div', 'paper block',
+      h('h2', 'block-title', t('jianghu.heatTitle')),
+      kv(t('resource.heat'), t('jianghu.heatNow', { n: Math.round(state.heat) })),
+      state.heatState.crackdown ? h('div', 'note danger', t('jianghu.crackdownOn')) : state.heat >= data.heat.raidThreshold ? h('div', 'note danger', t('jianghu.raidSoon')) : null,
+      btn(t('jianghu.bribeBtn', { n: pts }), () => {
+        const r = bribe(state, pts, data);
+        if (!r.ok) return toast(failText(r.reason));
+        playSfx('buy');
+        toast(t('jianghu.bribed'));
+        game.changed();
+        ui.refresh();
+      }, { wide: true, sub: formatMoney(bribeCost), disabled: pts <= 0 || state.money < bribeCost, reason: pts <= 0 ? failText('no heat to remove') : t('toast.noMoney') })),
+  );
+
+  // patrons
+  const patrons = availablePatrons(state, data);
+  const pBlock = h('div', 'paper block', h('h2', 'block-title', t('jianghu.patrons')));
+  if (patrons.length === 0) pBlock.append(h('div', 'empty', t('jianghu.noPatrons')));
+  for (const p of patrons) {
+    const ps = state.patrons[p.id];
+    pBlock.append(h('div', 'row col',
+      h('div', 'row-main', h('div', 'row-title', p.name), h('div', 'row-sub', t('jianghu.favor', { n: Math.round(patronFavor(state, p.id)) }))),
+      ...p.requests.filter((r) => r.action !== 'fight').map((r) =>
+        btn(`${t('jianghu.doRequest')} ${r.id}`, () => {
+          const idle = state.brothers.filter((b) => b.assignment.kind === 'idle').slice(0, r.brothers ?? 0).map((b) => b.id);
+          const res = startRequest(state, p.id, r.id, game.now(), data, idle);
+          if (!res.ok) return toast(failText(res.reason));
+          game.changed();
+          ui.refresh();
+        }, { disabled: !!ps?.activeRequest, reason: t('jianghu.requestBusy') })),
+    ));
+  }
+  wrap.append(pBlock);
+
+  // events
+  const eBlock = h('div', 'paper block', h('h2', 'block-title', t('jianghu.events')));
+  if (state.events.active.length === 0) eBlock.append(h('div', 'empty', t('jianghu.noEvents')));
+  for (const id of [...state.events.active]) {
+    const ev = findEvent(data, id);
+    if (!ev) continue;
+    eBlock.append(h('div', 'notice',
+      h('div', 'notice-title', ev.title),
+      h('div', 'notice-text', ev.text),
+      h('div', 'btn-col', ...ev.choices.map((c) =>
+        btn(c.text, () => {
+          const r = game.withRng((rng) => resolveEvent(state, id, c.id, rng, data));
+          if (!r.ok) return toast(failText(r.reason));
+          toast(t('jianghu.eventDone'));
+          game.changed();
+          ui.refresh();
+        }, { wide: true, sub: c.effects.length ? c.effects.map(effectText).join('  ') : undefined })))));
+  }
+  wrap.append(eBlock);
+
+  wrap.append(statsBlock(state, data));
+  return wrap;
+}
+
+function statsBlock(state: GameState, data: GameData): HTMLElement {
+  return h('div', 'paper block',
+    h('h2', 'block-title', t('jianghu.stats')),
+    kv(t('jianghu.statEra'), t('jianghu.eraName', { name: data.eras.eras.find((e) => e.era === currentEraNumber(state, data))?.name ?? '' })),
+    kv(t('jianghu.statPlay'), durationText(state.clock.playSeconds)),
+    kv(t('jianghu.statEarned'), formatMoney(state.stats.totalMoneyEarned)),
+    kv(t('jianghu.statWins'), String(state.stats.battlesWon)),
+    kv(t('jianghu.statBrothers'), String(state.brothers.length)),
+    kv(t('jianghu.statRecruited'), String(state.stats.recruited)),
+    kv(t('jianghu.statNodes'), `${ownedNodes(state, data).length}/${data.turf.nodes.length}`),
+    kv(t('jianghu.statBusinesses'), String(Object.keys(state.businesses).length)),
+  );
+}

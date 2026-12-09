@@ -1,0 +1,242 @@
+// App boot: loads or creates the save, applies offline progress, builds the shell, Pixi stage and the 5 tabs.
+import { Application, Texture } from 'pixi.js';
+import { createInitialState, createLoop, loadGame, startAutosave, type StorageLike } from '../core';
+import { VIRTUAL_H, VIRTUAL_W } from '../core/stage';
+import { createHub, type HubScene } from '../scenes/hub';
+import { createMap, type MapScene } from '../scenes/map';
+import type { GameState, OfflineSummary, TabId, UiHooks } from '../types';
+import { applyOfflineProgress, defaultData, recruit, type GameData } from '../systems';
+import type { Ui } from './context';
+import { btn, clear, h, installPress, isInteracting, toast } from './dom';
+import { createGame, stepGame, type Game } from './game';
+import { t } from './i18n';
+import { nodeName } from './names';
+import { openBuildSheet, openBusinessSheet } from './panels/business';
+import { renderBrothers } from './panels/brothers';
+import { renderJianghu } from './panels/jianghu';
+import { showOfflineSummary } from './panels/offline';
+import { renderSettings } from './panels/settings';
+import { openNodeSheet } from './panels/turf';
+import { createShell } from './shell';
+import { playSfx } from './sound';
+
+const MIN_OFFLINE_MODAL_SEC = 60;
+
+export interface BootOptions {
+  hooks?: UiHooks;
+  data?: GameData;
+  /** Dev/test helper (?dev=rich): a starter kit so every screen has something to show. */
+  devKit?: boolean;
+}
+
+/** Gives a fresh save a small starting kit. Only used by `?dev=rich` for screenshots and manual testing. */
+function applyDevKit(game: Game): void {
+  const { state, data } = game;
+  state.money = 250_000;
+  state.fame = 150;
+  for (const n of data.turf.nodes.slice(0, 3)) state.turf[n.id] = { owned: true, cleared: true };
+  game.withRng((rng) => {
+    for (const role of ['dingMen', 'daShou', 'shenShou', 'junShi', 'zhangFang']) recruit(state, role, rng, data);
+  });
+  state.money = 250_000;
+  state.brothers.slice(0, 3).forEach((b) => (b.assignment = { kind: 'squad' }));
+  state.businesses.bbq_stall = { level: 6 };
+  state.businesses.pool_hall = { level: 3 };
+}
+
+/** localStorage, or an in-memory stand-in when the browser blocks storage (the game still plays, it just cannot save). */
+function safeStorage(): StorageLike {
+  try {
+    const probe = '__hcws_probe';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    const mem = new Map<string, string>();
+    return {
+      getItem: (k) => mem.get(k) ?? null,
+      setItem: (k, v) => void mem.set(k, v),
+      removeItem: (k) => void mem.delete(k),
+    };
+  }
+}
+
+export async function bootGame(root: HTMLElement, opts: BootOptions = {}): Promise<Ui> {
+  installPress();
+  const data = opts.data ?? defaultData;
+  const now = Date.now();
+
+  // --- save ---
+  const store = safeStorage();
+  let loaded: GameState | null = null;
+  try {
+    loaded = loadGame(store)?.state ?? null;
+  } catch {
+    loaded = null;
+  }
+  const state = loaded ?? createInitialState(now);
+  const game = createGame(state, store, opts.hooks ?? {}, data);
+  if (!loaded && opts.devKit) applyDevKit(game);
+  let pendingSummary: OfflineSummary | null = null;
+  if (state.events.active.length === 0 && state.events.nextAtPlaySec <= state.clock.playSeconds) {
+    state.events.nextAtPlaySec = state.clock.playSeconds + data.systems.events.minIntervalSec; // no street event the instant the game opens
+  }
+  if (loaded) pendingSummary = applyOfflineProgress(game.state, now, data);
+
+  // --- shell and stage ---
+  const shell = createShell(game);
+  root.append(shell.root);
+  const stage = h('div', 'stage-host');
+  stage.id = 'stage';
+  shell.main.prepend(stage);
+  const app = new Application();
+  await app.init({ width: VIRTUAL_W, height: VIRTUAL_H, background: 0x1a1a2e, antialias: false, roundPixels: true, resolution: 1, autoDensity: false });
+  Texture.WHITE.source.scaleMode = 'nearest';
+  stage.append(app.canvas);
+  let viewH = VIRTUAL_H;
+  /**
+   * Integer scale by width (whole device pixels per virtual pixel). The virtual height shrinks from 640 to as low as
+   * 480 on short phones instead of dropping the scale, so the scenes keep their size and lay out against the real height.
+   */
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1;
+    const scale = Math.max(1, Math.floor((shell.main.clientWidth * dpr) / VIRTUAL_W));
+    const vh = Math.min(VIRTUAL_H, Math.max(480, Math.floor((shell.main.clientHeight * dpr) / scale)));
+    stage.style.width = `${(VIRTUAL_W * scale) / dpr}px`;
+    stage.style.height = `${(vh * scale) / dpr}px`;
+    if (vh !== viewH) {
+      viewH = vh;
+      app.renderer.resize(VIRTUAL_W, vh);
+      if (hub) mountScenes();
+    }
+  };
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+
+  let hub!: HubScene;
+  let map!: MapScene;
+  let tab: TabId = 'hub';
+  const ui: Ui = {
+    game, shell,
+    openBusiness: (id) => openBusinessSheet(ui, id),
+    openBuild: () => openBuildSheet(ui),
+    openNode: (id) => {
+      map.select(id);
+      openNodeSheet(ui, id, () => map.select(null));
+    },
+    refresh: () => render(true),
+    celebrate: (id) => hub.celebrate(id),
+    goTab: (id) => setTab(id),
+  };
+  function mountScenes(): void {
+    app.stage.removeChildren().forEach((c) => c.destroy({ children: true }));
+    hub = createHub(game, { onBuilding: (id) => ui.openBusiness(id), onEmptySlot: () => ui.openBuild() }, viewH);
+    map = createMap(game, (id) => ui.openNode(id), viewH);
+    app.stage.addChild(hub.root, map.root);
+    hub.setVisible(tab === 'hub');
+    map.setVisible(tab === 'turf');
+  }
+  fit();
+  mountScenes();
+
+  // hub overlay (no-slots hint, chapter button)
+  const hubOverlay = h('div', 'hub-overlay');
+  shell.main.append(hubOverlay);
+  function drawHubOverlay(): void {
+    clear(hubOverlay);
+    if (tab !== 'hub') return;
+    const noSlots = Object.keys(game.state.businesses).length === 0 && !data.turf.nodes.some((n) => game.state.turf[n.id]?.owned);
+    if (noSlots) {
+      hubOverlay.append(h('div', 'paper hint', h('div', 'hint-text', t('hub.noSlots')), btn(t('hub.goTurf'), () => setTab('turf'), { kind: 'primary' })));
+    }
+    const ch = game.hooks.chapterReady?.() ?? null;
+    if (ch) hubOverlay.append(btn(t('hub.chapterReady'), () => game.hooks.openChapter?.(ch), { kind: 'primary' }));
+  }
+
+  // --- tab routing ---
+  const panel = h('div', 'panel');
+  shell.panelLayer.append(panel);
+  function render(keepScroll: boolean): void {
+    const useStage = tab === 'hub' || tab === 'turf';
+    stage.style.visibility = useStage ? 'visible' : 'hidden';
+    shell.panelLayer.style.display = useStage ? 'none' : 'block';
+    hub.setVisible(tab === 'hub');
+    map.setVisible(tab === 'turf');
+    hub.refresh();
+    map.refresh();
+    drawHubOverlay();
+    if (useStage) return;
+    const scroll = keepScroll ? panel.scrollTop : 0;
+    clear(panel);
+    const content = tab === 'brothers' ? renderBrothers(ui) : tab === 'jianghu' ? renderJianghu(ui) : renderSettings(ui);
+    panel.append(content);
+    panel.scrollTop = scroll;
+  }
+  function setTab(id: TabId): void {
+    if (tab !== id) {
+      shell.closeSheet();
+      playSfx('click');
+    }
+    tab = id;
+    shell.setActiveTab(id);
+    render(false);
+  }
+  shell.onTab(setTab);
+  game.onChange(() => render(true));
+
+  // --- loop ---
+  const loop = createLoop({
+    step: (dt) => {
+      const n = stepGame(game, dt);
+      if (n.newEvent) toast(t('toast.newEvent'));
+      for (const c of n.counterattacks) {
+        const [kind, node] = c.split(':');
+        toast(t(kind === 'repelled' ? 'toast.counterRepelled' : 'toast.counterPending', { node: nodeName(data, node ?? '') }));
+      }
+      if (n.departed) toast(t('toast.left'));
+      if (n.counterattacks.length || n.departed) game.changed();
+    },
+    render: () => {
+      const dt = app.ticker.deltaMS / 1000;
+      shell.updateTopBar(dt);
+      hub.update(dt);
+      map.update(dt);
+    },
+  });
+  // re-render the active HTML panel about once a second (affordability, timers), never mid-tap or while typing
+  let lastScrollAt = 0;
+  panel.addEventListener('scroll', () => (lastScrollAt = performance.now()), { passive: true });
+  window.setInterval(() => {
+    // settings is static (and holds typed text); skip while a finger is down, a field has focus or momentum scrolling runs
+    if (tab === 'settings' || document.hidden || isInteracting() || performance.now() - lastScrollAt < 700) return;
+    render(true);
+  }, 1000);
+
+  const stopAutosave = startAutosave({ save: () => game.saveNow() });
+  void stopAutosave;
+
+  // coming back from the background: credit the time away and show the summary
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      loop.stop();
+      app.ticker.stop();
+      return;
+    }
+    const gap = (Date.now() - game.state.clock.lastSeenAt) / 1000;
+    if (gap >= MIN_OFFLINE_MODAL_SEC) {
+      const sum = applyOfflineProgress(game.state, Date.now(), data);
+      game.changed();
+      showOfflineSummary(ui, sum);
+    }
+    app.ticker.start();
+    loop.start();
+  });
+
+  shell.setActiveTab(tab);
+  render(false);
+  loop.start();
+  if (pendingSummary && pendingSummary.creditedSeconds >= MIN_OFFLINE_MODAL_SEC) showOfflineSummary(ui, pendingSummary);
+  game.saveNow();
+  (window as unknown as { __game?: Game }).__game = game; // handy for debugging and screenshot scripts
+  return ui;
+}

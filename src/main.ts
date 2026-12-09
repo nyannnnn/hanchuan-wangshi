@@ -1,7 +1,6 @@
-// Entry point: boots either the asset viewer (?debug=assets) or the Pixi game stage.
+// Entry point: boots the asset viewer (?debug=assets) or the game (hub with a new or loaded save).
 import { registerSW } from 'virtual:pwa-register';
-import { startTitle } from './scenes/titlePlaceholder';
-import zh from '../i18n/zh.json';
+import './ui/ui.css';
 
 registerSW({ immediate: true });
 
@@ -11,5 +10,5 @@ const root = document.getElementById('app') as HTMLElement;
 if (params.get('debug') === 'assets') {
   void import('./ui/assetViewer').then((m) => m.mountAssetViewer(root));
 } else {
-  void startTitle(root, zh.title);
+  void import('./ui/app').then((m) => m.bootGame(root, { devKit: params.get('dev') === 'rich' }));
 }
