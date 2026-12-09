@@ -91,3 +91,9 @@ Review at milestones (a batch of 2–4 tasks), not after every commit, to save u
 - Found a soft-lock: at era-1 growth 1.18 a maxed era-1 squad (≈623) could not beat the era-1 boss (≈680), and breakthroughs need that boss. Era-1 growth lowered to 1.167 (boss ≈609).
 - Story boss powers (bosses.json + boss battles in three chapters) rescaled in place to nodePower × bossPowerFactor; boss test un-skipped.
 - Sim at 1.167, seeds 1–3: casual bosses at ~1–2 / 2–6 / 5–12 days, finish 8–12 days (target 12–14). Active finishes ≥ day 6.6 but beats early bosses faster than the day-1/3/4 minimums. No stalls. Acceptable for v1; retune after Max's playtest.
+
+## Review 8 — S11 polish merged
+- Headless 5v6 rain 44 → ~56 fps (backdrop baked into one cached texture; remaining cost is the colour-grade filter, kept for the look).
+- Purchase flash/burst on every buy, press feedback on hub buildings and map nodes, master limiter, safe-area insets on the tab bar.
+- Last four placeholders hand-drawn by tools/draw_placeholders.py; char00 stand-in portrait done by the lead. No placeholders left.
+- Device-only checklist items handed to Max: home-screen install, airplane-mode relaunch, update on deploy, force-quit resume, fps/warmth, text crispness.
