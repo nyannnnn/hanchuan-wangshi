@@ -4,7 +4,7 @@ import type { Ui } from '../context';
 import pkg from '../../../package.json';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
-import { loadCreditLines } from '../credits';
+import { assetCreditGroups, loadCreditLines } from '../credits';
 import { sheetHeader } from '../shell';
 import { emitSettingsChanged, playSfx } from '../sound';
 
@@ -29,6 +29,24 @@ function slider(label: string, get: () => number, set: (v: number) => void): HTM
   });
   input.addEventListener('change', () => playSfx('click'));
   return h('div', 'setting', h('div', 'kv', h('span', 'k', label), valueText), input);
+}
+
+/** Third-party art (game-icons.net etc.): per author, with the full per-icon list and licence links folded away. */
+function creditsAssets(): HTMLElement {
+  const wrap = h('div', 'credit-assets');
+  const groups = assetCreditGroups();
+  if (!groups.length) return wrap;
+  wrap.append(h('p', 'credit-line credit-head', t('settings.creditsAssets')), h('p', 'note', t('settings.creditsIntro')));
+  for (const g of groups) {
+    wrap.append(h('p', 'credit-line', t('settings.creditsAuthorLine', { author: g.author, n: g.entries.length, license: g.license })));
+  }
+  const details = h('details', 'credit-details', h('summary', 'credit-summary', t('settings.creditsMore')));
+  for (const g of groups) {
+    details.append(h('p', 'note credit-src', `${g.license}: ${g.licenseUrl}`));
+    for (const e of g.entries) details.append(h('p', 'note credit-src', `${e.name} / ${e.author} / ${e.source}`));
+  }
+  wrap.append(details);
+  return wrap;
 }
 
 export function renderSettings(ui: Ui): HTMLElement {
@@ -135,6 +153,7 @@ export function renderSettings(ui: Ui): HTMLElement {
         const body = h('div', 'sheet-body',
           sheetHeader(t('settings.credits'), ui.shell.closeSheet),
           ...t('settings.creditsBody').split('\n').map((line) => h('p', 'credit-line', line)),
+          creditsAssets(),
           sources,
           h('p', 'note', t('settings.version', { v: pkg.version })));
         ui.shell.openSheet(body);

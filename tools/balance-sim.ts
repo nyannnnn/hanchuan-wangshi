@@ -1,5 +1,7 @@
 // `npm run balance`: plays the game as a casual and an active bot and prints the PLAN pacing table.
 // Flags: --seed N (default 1), --days N (default 30), --profile casual|active|both, --no-sweep, --trace (a row per session).
+import { defaultData } from '../src/systems';
+import { gachaLines } from './balance/gacha';
 import { POLICY, PROFILES, TARGETS, runProfile, type MilestoneKey, type RunResult, type Target, type TraceRow } from './balance/sim';
 
 const arg = (name: string, def: string) => {
@@ -9,6 +11,7 @@ const arg = (name: string, def: string) => {
 const seed = Number(arg('seed', '1'));
 const days = Number(arg('days', '30'));
 if (process.argv.includes('--no-sweep')) POLICY.sweeps = false;
+if (process.argv.includes('--no-gacha')) POLICY.gacha = false; // the game as it was before S16
 const which = arg('profile', 'both');
 const trace = process.argv.includes('--trace'); // one diagnostic row per session (per-era money/s, power vs next enemy)
 const fmtRow = (r: TraceRow) => `  d${r.day.toFixed(2).padStart(6)} era ${r.era} nodes ${String(r.nodes).padStart(2)} ¥/s ${fmtN(r.incomePerSec).padStart(8)} money ${fmtN(r.money).padStart(9)} power ${r.squadPower.toFixed(0).padStart(5)} vs next ${r.nextEnemyPower.toFixed(0).padStart(5)} fame ${fmtN(r.fame)} roster ${r.roster}`;
@@ -62,6 +65,7 @@ function report(r: RunResult): boolean {
   console.log(`  first 10 play min: ${early.length} purchases, longest gap ${biggestGap.toFixed(0)} s`);
   console.log(`  longest wall: ${fmtDay(r.longestWall.seconds)} stuck before ${r.longestWall.beforeNode || '—'}`);
   console.log(`  battles ${r.battles} (lost ${r.losses}), sweeps ${r.sweeps} (¥${fmtN(r.sweepMoney)} earned), nodes cleared ${r.nodesCleared}/30`);
+  for (const line of gachaLines(defaultData, r.gacha)) console.log(line);
   console.log(`  at end: ¥${fmtN(r.finalState.money)} in hand, ¥${fmtN(r.finalState.incomePerSec)}/s, squad power ${fmtN(r.finalState.squadPower)}, 名声 ${fmtN(r.finalState.fame)}`);
   return ok;
 }

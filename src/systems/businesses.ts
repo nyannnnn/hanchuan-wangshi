@@ -74,6 +74,7 @@ export function upgradeBusiness(state: GameState, businessId: string, data: Game
   if (cur && cur.level >= data.businesses.maxLevel) return fail('at max level');
   if (!spend(state, upgradeCost(state, businessId, data) as number)) return fail('not enough money');
   state.businesses[businessId] = { level: (cur?.level ?? 0) + 1 };
+  state.stats.upgrades = (state.stats.upgrades ?? 0) + 1;
   return OK;
 }
 

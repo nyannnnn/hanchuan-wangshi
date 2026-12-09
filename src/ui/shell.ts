@@ -1,11 +1,12 @@
 // App shell: top bar (¥, 名声 badge, heat meter), content area, bottom tabs, bottom sheets and modals.
-import { reputationRank } from '../systems';
+import { claimableCount, reputationRank } from '../systems';
 import { formatMoney } from '../systems/format';
 import { TAB_ORDER, type TabId } from '../types';
 import { btn, clear, h } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
 import { formatRate } from './names';
+import { iconImg } from './portraits';
 import { playSfx } from './sound';
 
 export interface Shell {
@@ -16,6 +17,8 @@ export interface Shell {
   sheetLayer: HTMLElement;
   setActiveTab(id: TabId): void;
   onTab(fn: (id: TabId) => void): void;
+  /** The goals button in the top bar was tapped. */
+  onGoals(fn: () => void): void;
   /** Per-frame refresh of the top bar (money count-up, heat colour). */
   updateTopBar(dtSec: number): void;
   openSheet(content: HTMLElement, onClose?: () => void): () => void;
@@ -32,12 +35,24 @@ export function createShell(game: Game): Shell {
   const rank = h('div', 'tb-rank-name');
   const heatFill = h('div', 'tb-heat-fill');
   const heatNum = h('span', 'tb-heat-num');
+  // second slim row: 好烟 next to the money, and the goals button with its claim badge
+  const smokeVal = h('span', 'tb-smoke-n');
+  const smokeChip = h('div', 'tb-smokes', iconImg('icon_smoke', 'icon-img sm'), smokeVal, h('span', 'tb-smoke-k', t('bar.smokes')));
+  const goalsBadge = h('span', 'tb-badge');
+  const goalsBtn = h('button', 'tb-goals tap', iconImg('icon_goals', 'icon-img sm'), h('span', 'tb-goals-k', t('bar.goals')), goalsBadge);
+  goalsBtn.type = 'button';
+  goalsBtn.setAttribute('aria-label', t('goals.title'));
+  const goalsListeners: (() => void)[] = [];
+  goalsBtn.addEventListener('click', () => {
+    for (const f of goalsListeners) f();
+  });
   const top = h(
     'header',
     'topbar sign',
     h('div', 'tb-money', h('div', 'tb-label', '¥'), h('div', 'tb-money-text', money, income)),
     h('div', 'tb-rank', h('div', 'tb-label', t('bar.rank')), rank),
     h('div', 'tb-heat', h('div', 'tb-label', t('bar.heat'), heatNum), h('div', 'tb-heat-track', heatFill)),
+    h('div', 'tb-sub', smokeChip, goalsBtn),
   );
 
   const main = h('main', 'main');
@@ -76,6 +91,19 @@ export function createShell(game: Game): Shell {
     }
     lastMoney = game.state.money;
   });
+  let shownSmokes = game.state.smokes;
+  let lastSmokes = game.state.smokes;
+  let lastSmokeText = '';
+  let lastBadge = -1;
+  game.onChange(() => {
+    if (game.state.smokes > lastSmokes) {
+      playSfx('coin');
+      smokeChip.classList.remove('flash');
+      void smokeChip.offsetWidth;
+      smokeChip.classList.add('flash');
+    }
+    lastSmokes = game.state.smokes;
+  });
   let lastText = '';
   let lastIncome = '';
   let lastRank = '';
@@ -90,6 +118,19 @@ export function createShell(game: Game): Shell {
     if (txt !== lastText) {
       money.textContent = txt;
       lastText = txt;
+    }
+    const sd = s.smokes - shownSmokes;
+    shownSmokes = Math.abs(sd) < 0.5 ? s.smokes : shownSmokes + sd * Math.min(1, dtSec * 8);
+    const st = String(Math.round(shownSmokes));
+    if (st !== lastSmokeText) {
+      smokeVal.textContent = st;
+      lastSmokeText = st;
+    }
+    const claimable = claimableCount(s, game.data);
+    if (claimable !== lastBadge) {
+      goalsBadge.textContent = claimable > 9 ? '9+' : String(claimable);
+      goalsBtn.classList.toggle('has-claim', claimable > 0);
+      lastBadge = claimable;
     }
     const inc = t('bar.income', { amount: formatRate(game.incomePerSec()) });
     if (inc !== lastIncome) {
@@ -160,6 +201,9 @@ export function createShell(game: Game): Shell {
     },
     onTab(fn) {
       tabListeners.push(fn);
+    },
+    onGoals(fn) {
+      goalsListeners.push(fn);
     },
   };
 }

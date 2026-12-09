@@ -1,4 +1,5 @@
 // Tiny DOM helpers: element builder, buttons with press animation and click sound, toasts.
+import type { SfxName } from '../types';
 import { playSfx } from './sound';
 import { t } from './i18n';
 
@@ -90,8 +91,8 @@ const BURST_COLORS = ['#e0a030', '#ffd23f', '#fff4cf', '#ffffff'];
  * Purchase feedback: buy sound, a short amber flash over the screen and a burst of pixel squares at the last tap.
  * Pure DOM + Web Animations, so it works on every tab and inside sheets. Skipped motion when reduced-motion is on.
  */
-export function buyFx(): void {
-  playSfx('buy');
+export function buyFx(sound: SfxName = 'buy'): void {
+  playSfx(sound);
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const host = document.querySelector('.shell') ?? document.body;
   const layer = h('div', 'buy-fx');

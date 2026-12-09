@@ -683,7 +683,7 @@ describe('save migration v1 -> v2', () => {
     expect(out.version).toBe(SAVE_VERSION);
     expect(out.items).toEqual({});
     expect(out.heatState.crackdown).toBe(false);
-    expect(out.stats).toEqual({ totalMoneyEarned: 5, battlesWon: 2, recruited: 0 });
+    expect(out.stats).toMatchObject({ totalMoneyEarned: 5, battlesWon: 2, recruited: 0 });
     expect(out.brothers[0]).toMatchObject({ id: 'old', level: 3, role: 'daShou', gear: { accessory: 'x_t1' } });
   });
 });

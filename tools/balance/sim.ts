@@ -8,7 +8,8 @@ import {
   currentEra, defaultData, discounted, enemyPowerAt, findBusiness, freeSlots, gearItemId, gearPrice, levelUp,
   levelUpCost, loyaltyStatMultiplier, managerBonus, payBrother, rankIndex, recruit,
   recruitCost, recruitableRoles, reputationRank, resolveEvent, squadMembers, squadPower, unitPower, upgradeBusiness,
-  upgradeCost, applyOfflineProgress, buyGear, equipGear, claimWalker, brawlTap, brawlTick, finishBrawl, incomeOf, startBrawl, tapBusiness, type GameData,
+  upgradeCost, applyOfflineProgress, buyGear, equipGear, claimWalker, brawlTap, brawlTick, finishBrawl, incomeOf, startBrawl, tapBusiness,
+  refreshDaily, claimDaily, dailyDone, claimAchievement, achievementDone, achievementClaimed, pull, pullCost, type GameData,
 } from '../../src/systems';
 import { buildAllies, buildEnemySquad, canSweep, finishNodeBattle, runBattle, sweepNode } from '../../src/battle';
 import { createGame, incomeAt, stepGame, type Game } from '../../src/ui/game';
@@ -44,6 +45,8 @@ export const ASSUMPTIONS = {
 // Bot policy knobs.
 // ---------------------------------------------------------------------------------------------------------------
 export const POLICY = {
+  /** S16: claim daily goals and achievements and spend 好烟 on 10-pulls. Set false to see the game without the gacha. */
+  gacha: true,
   /** Fight the next node when squad power ≥ this × enemy power. */
   attackRatio: 1.0,
   /** After a lost fight, wait until squad power has grown by this factor before trying again. */
@@ -120,6 +123,25 @@ export const TARGETS: Record<Profile['id'], Record<MilestoneKey, Target>> = {
 export type MilestoneKey = 'firstNode' | 'boss1' | 'boss2' | 'boss3' | 'final';
 
 export interface BossDiag { era: number; wallSec: number; incomePerSec: number; squadPower: number; bossPower: number }
+/** S16: what the 好烟 economy did during a run. */
+export interface GachaReport {
+  /** 好烟 earned by source (turf first clears, daily goals, achievements, refunds) and spent. */
+  earned: Record<string, number>;
+  spent: number;
+  pulls: number;
+  legends: number;
+  /** Pulls per rarity id. */
+  byRarity: Record<string, number>;
+  /** Gacha 兄弟 at the end (distinct recruits) and the star level of each. */
+  brothers: number;
+  stars: number[];
+  /** Gacha 兄弟 in the final squad. */
+  inSquad: number;
+  /** Daily goals and achievements claimed. */
+  dailyClaimed: number;
+  achievementsClaimed: number;
+}
+
 export interface RunResult {
   profile: Profile['id'];
   seed: number;
@@ -139,6 +161,7 @@ export interface RunResult {
   /** Play seconds of each purchase made in the first 10 play minutes. */
   earlyPurchases: number[];
   finalState: { fame: number; incomePerSec: number; squadPower: number; money: number; squad: string[] };
+  gacha: GachaReport;
 }
 
 type Cand = { cost: number; gain: number; apply: () => boolean; label: string };
@@ -193,6 +216,7 @@ export function runProfile(opts: RunOptions): RunResult {
   const res: RunResult = {
     profile: profile.id, seed, daysSimulated: 0, milestones: {}, bosses: [], longestWall: { beforeNode: '', seconds: 0 },
     battles: 0, losses: 0, sweeps: 0, sweepMoney: 0, nodesCleared: 0, nodeClearSec: [], earlyPurchases: [], finalState: { fame: 0, incomePerSec: 0, squadPower: 0, money: 0, squad: [] },
+    gacha: { earned: {}, spent: 0, pulls: 0, legends: 0, byRarity: {}, brothers: 0, stars: [], inSquad: 0, dailyClaimed: 0, achievementsClaimed: 0 },
   };
   let lastClearAt = 0;
   let failed: { node: string; power: number } | null = null;
@@ -238,7 +262,9 @@ export function runProfile(opts: RunOptions): RunResult {
     const fighters = free.filter((b) => b.role !== 'zhangFang').sort((a, b) => brotherPower(b, data) - brotherPower(a, data));
     for (const b of fighters.slice(0, data.battle.squadMax)) assign(state, b.id, { kind: 'squad' }, data);
     const bizByIncome = Object.keys(state.businesses).sort((a, b) => income1(b) - income1(a));
-    const mgrs = [...free.filter((b) => b.role === 'zhangFang'), ...fighters.slice(data.battle.squadMax)];
+    // gacha 兄弟 only manage if the bot has no other idle hand: they are a squad resource, and keeping them out of the
+    // manager pool keeps this model of the gacha from silently adding income through the +15 % manager bonus
+    const mgrs = [...free.filter((b) => b.role === 'zhangFang' && b.kind !== 'gacha'), ...fighters.slice(data.battle.squadMax).filter((b) => b.kind !== 'gacha')];
     mgrs.forEach((b, i) => { if (bizByIncome[i]) assign(state, b.id, { kind: 'manager', businessId: bizByIncome[i] }, data); });
   }
   const income1 = (id: string) => {
@@ -427,11 +453,29 @@ export function runProfile(opts: RunOptions): RunResult {
     return spent;
   }
 
+  // --- 好烟: daily goals, achievements and gacha pulls (S16) ------------------------------------------------
+  /** Claims every finished daily goal and achievement, then spends 好烟 on 10-pulls (the bot never waits for a better moment). */
+  const gachaRng = new Rng((seed * 7919 + 13) >>> 0); // own stream: pulling must not reshuffle the battle seeds of the main RNG
+  function smokeRound(): void {
+    if (!P.gacha) return;
+    refreshDaily(state, T0 + clock.ms, data);
+    state.daily.goals.forEach((g, i) => { if (!g.claimed && dailyDone(state, g, data) && claimDaily(state, i, data).ok) res.gacha.dailyClaimed += 1; });
+    for (const a of data.achievements.achievements) {
+      if (!achievementClaimed(state, a.id) && achievementDone(state, a) && claimAchievement(state, a.id, data).ok) res.gacha.achievementsClaimed += 1;
+    }
+    while (state.smokes >= pullCost(10, data)) {
+      const out = pull(state, 10, gachaRng, data);
+      if (!out.ok) break;
+      for (const r of out.results) res.gacha.byRarity[r.rarity.id] = (res.gacha.byRarity[r.rarity.id] ?? 0) + 1;
+    }
+  }
+
   // --- one pass of "what a sensible player does" ----------------------------------------------------------
   function pass(budgetSec: number): number {
     handleEvents();
     manageHeat();
     useBreakthroughs();
+    smokeRound();
     reassign();
     spendAll();
     let spent = 0;
@@ -520,6 +564,12 @@ export function runProfile(opts: RunOptions): RunResult {
     }
     res.daysSimulated = d + 1;
   }
+  res.gacha = {
+    ...res.gacha, earned: { ...state.gacha.earned }, spent: state.gacha.spent, pulls: state.gacha.pulls, legends: state.gacha.legends,
+    brothers: state.brothers.filter((b) => b.kind === 'gacha').length,
+    stars: state.brothers.filter((b) => b.kind === 'gacha').map((b) => b.gacha?.stars ?? 1),
+    inSquad: squadMembers(state).filter((b) => b.kind === 'gacha').length,
+  };
   res.finalState = {
     fame: state.fame, incomePerSec: income(), squadPower: sqPower(), money: state.money,
     squad: squadMembers(state).map((b) => `${b.role} L${b.level} gear ${Object.values(b.gear).map((g) => g.split('_t')[1]).join('')} p${brotherPower(b, data).toFixed(0)}`),

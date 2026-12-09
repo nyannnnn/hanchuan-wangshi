@@ -2,7 +2,7 @@
 import { Rng, saveGame, type StorageLike } from '../core';
 import type { GameState, UiHooks } from '../types';
 import {
-  defaultData, earn, hustleExtraPerSec, incomeOf, resolveCounterattacks, rollDepartures, tickEvents, tickHeat, tickHustle, tickPatrons,
+  defaultData, earn, hustleExtraPerSec, incomeOf, refreshDaily, resolveCounterattacks, rollDepartures, tickEvents, tickHeat, tickHustle, tickPatrons,
   turfFamePerHour, turfIncomePerSec, type GameData, type HustleEvents,
 } from '../systems';
 
@@ -70,6 +70,8 @@ export interface StepNotes {
   counterattacks: string[];
   departed: number;
   hustle: HustleEvents;
+  /** A new game day began (04:00 local) and new daily goals were drawn. */
+  newDay: boolean;
 }
 
 /** One fixed simulation step while the app is open: income, 名声, heat, events, patrons, counterattacks. */
@@ -78,7 +80,7 @@ export function stepGame(game: Game, dtSec: number): StepNotes {
   const now = game.now();
   earn(state, (incomeAt(state, data, now) + (game.hustleEnabled ? hustleExtraPerSec(state, now, data) : 0)) * dtSec);
   state.fame += (turfFamePerHour(state, data) * dtSec) / 3600;
-  const notes: StepNotes = { newEvent: false, counterattacks: [], departed: 0, hustle: {} };
+  const notes: StepNotes = { newEvent: false, counterattacks: [], departed: 0, hustle: {}, newDay: false };
   game.withRng((rng) => {
     tickHeat(state, dtSec, now, rng, data);
     notes.newEvent = tickEvents(state, rng, data) !== null;
@@ -91,6 +93,7 @@ export function stepGame(game: Game, dtSec: number): StepNotes {
     if (game.hustleEnabled) notes.hustle = tickHustle(state, dtSec, { now, hubOpen: game.hubOpen }, rng, data);
   });
   tickPatrons(state, now, data);
+  notes.newDay = refreshDaily(state, now, data);
   state.clock.playSeconds += dtSec;
   state.clock.lastSeenAt = now;
   return notes;

@@ -50,5 +50,6 @@ export function applyOfflineProgress(state: GameState, now: number, data: GameDa
   tickPatrons(state, now, data);
   refreshClosures(state, now, data);
   state.rngState = rng.state;
+  if (summary.creditedSeconds >= 60 && summary.moneyEarned > 0) state.stats.offlineCollects = (state.stats.offlineCollects ?? 0) + 1; // daily goal "collect offline earnings"
   return summary;
 }

@@ -43,6 +43,15 @@ export const MIGRATIONS: Migrations = {
   2: (old) => ({ ...old, story: { current: null, read: {} } }),
   // v3 -> v4 (S14): hub active play (tap bank, combo, rush, walkers, brawls, night market).
   3: (old) => ({ ...old, hustle: createHustleState() }),
+  // v4 -> v5 (S16): 好烟, gacha pity, daily goals, achievements, and the counters their goals read.
+  4: (old) => ({
+    ...old,
+    stats: { upgrades: 0, levelUps: 0, nodesTaken: 0, offlineCollects: 0, ...((old.stats as object) ?? {}) },
+    smokes: 0,
+    gacha: { pulls: 0, pityLegend: 0, legends: 0, earned: {}, spent: 0 },
+    daily: { dayKey: '', goals: [] },
+    achievements: { claimed: [] },
+  }),
 };
 
 function renameTrinket(gear: unknown): unknown {

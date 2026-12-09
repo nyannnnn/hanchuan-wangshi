@@ -1,6 +1,7 @@
 // Save state types.
 import type { HustleState } from './hustle';
 import type { StoryState } from './story';
+import type { DailyState, GachaBrotherInfo, GachaState } from './gacha';
 
 // ---------------------------------------------------------------------------
 // Save state (task S2). Systems (S3+) read and write this object; add fields via a save migration.
@@ -25,8 +26,10 @@ export interface Stats {
 export interface BrotherState {
   /** Data id (story 兄弟 use their char_xx id; 小弟 get generated ids). */
   id: string;
-  /** 'story' (joined through a chapter) or 'recruit' (generic 小弟). */
-  kind: 'story' | 'recruit';
+  /** 'story' (joined through a chapter), 'recruit' (generic 小弟 bought with ¥) or 'gacha' (递烟招人, paid in 好烟). */
+  kind: 'story' | 'recruit' | 'gacha';
+  /** Set when kind is 'gacha'. */
+  gacha?: GachaBrotherInfo;
   /** Role id from roles.json. */
   role: string;
   /** Level-1 stats; current stats come from systems/brothers.ts. */
@@ -106,7 +109,17 @@ export interface GameState {
     /** Seconds of active play. */
     playSeconds: number;
   };
-  stats: { totalMoneyEarned: number; battlesWon: number; recruited: number };
+  stats: {
+    totalMoneyEarned: number; battlesWon: number; recruited: number;
+    /** Business builds/upgrades, 兄弟 level-ups, nodes taken and offline collections (daily goals, achievements). */
+    upgrades: number; levelUps: number; nodesTaken: number; offlineCollects: number;
+  };
+  /** 好烟: handed out to win people over. Never bought with ¥. */
+  smokes: number;
+  gacha: GachaState;
+  daily: DailyState;
+  /** Achievement ids already claimed. */
+  achievements: { claimed: string[] };
   /** Inventory: gear items "<slot>_t<tier>" and breakthrough items "breakthrough_<level>" -> count. */
   items: Record<string, number>;
   heatState: HeatState;

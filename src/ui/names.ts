@@ -7,6 +7,7 @@ import { PLAYER_ID } from '../systems/newGame';
 import { storyBrotherName } from '../systems/story';
 import { currentEraNumber } from '../systems/era';
 import { roleTitle } from '../systems/roles';
+import { recruitOf } from '../systems/gacha';
 
 /** Role display name for the current era (pass state; without it the era-1 name). */
 export function roleName(data: GameData, roleId: string, state?: GameState): string {
@@ -34,6 +35,7 @@ export function brotherName(state: GameState, b: BrotherState, data: GameData): 
   const storyName = storyBrotherName(b.id, data);
   if (storyName) return storyName;
   if (b.kind === 'story') return t('brothers.nameStory', { id: b.id });
+  if (b.kind === 'gacha' && b.gacha) return recruitOf(data, b.gacha.recruitId)?.name ?? b.id;
   const sameRole = state.brothers.filter((o) => o.kind === 'recruit' && o.role === b.role);
   return t('brothers.name', { role: roleName(data, b.role, state), n: sameRole.indexOf(b) + 1 });
 }

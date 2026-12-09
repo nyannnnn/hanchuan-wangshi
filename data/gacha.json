@@ -1,0 +1,48 @@
+{
+  "_note": "S16 递烟招人. Rates are percent and sum to 100. Pity counts pulls since the last 传说: soft pity from pull softStart (传说 rate climbs by softStep per pull), guaranteed 传说 on pull `hard`. Recruits are generic street types (外号 only); stats are rolled from the player's current 名声 rank quality x rarity statMult (see src/systems/gacha.ts). Adding a recruit or passive needs no code change.",
+  "cost": { "single": 10, "ten": 100 },
+  "tenPullMinRarity": "fine",
+  "pity": { "hard": 60, "softStart": 45, "softStep": 0.06 },
+  "qualityScale": 0.7,
+  "maxStars": 5,
+  "starStatBonus": 0.12,
+  "turfFirstClear": { "node": 8, "boss": 30 },
+  "rarities": [
+    { "id": "common", "name": "普通", "rate": 70, "statMult": 1.0, "color": "#9babb2", "tint": 16777215, "maxStarRefund": 2, "badge": "icon_rarity_common" },
+    { "id": "fine", "name": "精良", "rate": 22, "statMult": 1.2, "color": "#8fd3ff", "tint": 9425919, "maxStarRefund": 5, "badge": "icon_rarity_fine" },
+    { "id": "rare", "name": "稀有", "rate": 7, "statMult": 1.45, "color": "#a884f3", "tint": 11043059, "maxStarRefund": 15, "badge": "icon_rarity_rare" },
+    { "id": "legend", "name": "传说", "rate": 1, "statMult": 1.8, "color": "#f9c22b", "tint": 16367147, "maxStarRefund": 40, "badge": "icon_rarity_legend" }
+  ],
+  "passives": [
+    { "id": "p_tough", "name": "皮实", "text": "体魄 +{v}%", "kind": "stat", "params": { "stat": "vitality", "pct": 6 }, "perStar": 1 },
+    { "id": "p_fist", "name": "手黑", "text": "武力 +{v}%", "kind": "stat", "params": { "stat": "attack", "pct": 6 }, "perStar": 1 },
+    { "id": "p_quick", "name": "腿脚快", "text": "身法 +{v}%", "kind": "stat", "params": { "stat": "agility", "pct": 8 }, "perStar": 1 },
+    { "id": "p_brain", "name": "心眼多", "text": "智谋 +{v}%", "kind": "stat", "params": { "stat": "wisdom", "pct": 8 }, "perStar": 1 },
+    { "id": "p_eye", "name": "眼毒", "text": "暴击率 +{v}%", "kind": "crit", "params": { "pct": 4 }, "perStar": 1 },
+    { "id": "p_leech", "name": "喝口热的", "text": "造成伤害的 {v}% 回给自己", "kind": "lifesteal", "params": { "pct": 8 }, "perStar": 2 },
+    { "id": "p_first", "name": "先下手", "text": "开场行动条先走 {v}%", "kind": "firstStrike", "params": { "gauge": 50 }, "perStar": 5 },
+    { "id": "p_ult_daShou", "name": "狠活", "text": "绝技变为「板砖拍下·狠」", "kind": "ultimate", "params": { "skillId": "banzhuan_paixia_plus" } },
+    { "id": "p_ult_shenShou", "name": "快", "text": "绝技变为「疾风连击·快」", "kind": "ultimate", "params": { "skillId": "jifeng_lianji_plus" } },
+    { "id": "p_ult_zhangFang", "name": "大手笔", "text": "绝技变为「重金悬赏·加码」", "kind": "ultimate", "params": { "skillId": "zhongjin_xuanshang_plus" } },
+    { "id": "p_ult_dingMen", "name": "铁打的", "text": "绝技变为「一夫当关·死守」", "kind": "ultimate", "params": { "skillId": "yifu_dangguan_plus" } },
+    { "id": "p_ult_junShi", "name": "高见", "text": "绝技变为「运筹帷幄·高见」", "kind": "ultimate", "params": { "skillId": "yunchou_weiwo_plus" } }
+  ],
+  "recruits": [
+    { "id": "tiedan", "name": "铁蛋", "role": "dingMen", "rarity": "common", "blurb": "皮实，挨打不吭声。" },
+    { "id": "erlengzi", "name": "二愣子", "role": "daShou", "rarity": "common", "blurb": "脑子慢半拍，拳头快一拍。" },
+    { "id": "dayanzhuzi", "name": "大眼珠子", "role": "shenShou", "rarity": "common", "blurb": "瞪谁谁往后退半步。" },
+    { "id": "soushou", "name": "瘦猴", "role": "junShi", "rarity": "common", "blurb": "个头小，点子不少。" },
+    { "id": "suanpanzhuzi", "name": "算盘珠子", "role": "zhangFang", "rarity": "common", "blurb": "拨一下动一下，账从不错。" },
+    { "id": "laogeda", "name": "老疙瘩", "role": "daShou", "rarity": "fine", "passive": "p_fist", "blurb": "家里最小，下手最黑。" },
+    { "id": "huoyazi", "name": "豁牙子", "role": "shenShou", "rarity": "fine", "passive": "p_quick", "blurb": "漏风的嘴，不漏风的腿。" },
+    { "id": "hamajing", "name": "蛤蟆镜", "role": "junShi", "rarity": "fine", "passive": "p_brain", "blurb": "戴着墨镜看人，看得挺准。" },
+    { "id": "shanpao", "name": "山炮", "role": "dingMen", "rarity": "fine", "passive": "p_tough", "blurb": "一根筋，撞不倒。" },
+    { "id": "xiaoxiong", "name": "黑熊", "role": "dingMen", "rarity": "rare", "passive": "p_leech", "blurb": "越打越来劲，打完还要吃两碗饭。" },
+    { "id": "dalang", "name": "刀螂", "role": "shenShou", "rarity": "rare", "passive": "p_eye", "blurb": "出手一下，专找要害。" },
+    { "id": "xiucai", "name": "秀才", "role": "junShi", "rarity": "rare", "passive": "p_first", "blurb": "念过两年书，算计在人前头。" },
+    { "id": "xiaokoumen", "name": "小抠门", "role": "zhangFang", "rarity": "rare", "passive": "p_brain", "blurb": "一分钱掰成两半花。" },
+    { "id": "guandonghu", "name": "关东虎", "role": "daShou", "rarity": "legend", "passive": "p_ult_daShou", "blurb": "一声吼，半条街静下来。" },
+    { "id": "guosanfeng", "name": "过山风", "role": "shenShou", "rarity": "legend", "passive": "p_ult_shenShou", "blurb": "刀还没看清，人已经过去了。" },
+    { "id": "tiesuanpan", "name": "铁算盘", "role": "zhangFang", "rarity": "legend", "passive": "p_ult_zhangFang", "blurb": "银子过他手，一个子儿也飞不了。" }
+  ]
+}

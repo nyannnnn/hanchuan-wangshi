@@ -6,6 +6,7 @@ export * from './battle';
 export * from './content';
 export * from './fx';
 export * from './hustle';
+export * from './gacha';
 export * from './state';
 export * from './story';
 export * from './systems';
