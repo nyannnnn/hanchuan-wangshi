@@ -28,9 +28,9 @@ async function touch(type, id, vx, vy) {
   const y = b.y + vy * b.s;
   if (type === 'start') touches.set(id, { x, y });
   if (type === 'move') touches.set(id, { x, y });
-  if (type === 'end') touches.delete(id);
+  if (type === 'end') touches.clear(); // CDP touchEnd releases every touch point
   const pts = [...touches.entries()].map(([i, p]) => ({ x: p.x, y: p.y, id: i }));
-  await cdp.send('Input.dispatchTouchEvent', { type: type === 'start' ? 'touchStart' : type === 'move' ? 'touchMove' : 'touchEnd', touchPoints: type === 'end' ? pts : pts });
+  await cdp.send('Input.dispatchTouchEvent', { type: type === 'start' ? 'touchStart' : type === 'move' ? 'touchMove' : 'touchEnd', touchPoints: type === 'end' ? [] : pts });
 }
 async function tap(id, vx, vy, hold = 60) { await touch('start', id, vx, vy); await sleep(hold); await touch('end', id, vx, vy); }
 const BTN = { attack: [570, 264], jump: [468, 296], dodge: [579, 153], ult: [479, 195] };
@@ -92,6 +92,7 @@ if (mode === 'run') {
       await sleep(250);
       continue;
     }
+    stickOn = touches.has(1);
     // joystick
     const i = st.i;
     const mag = Math.hypot(i.moveX, i.moveY);
@@ -111,6 +112,7 @@ if (mode === 'run') {
     if (st.room === 3 && st.boss === 'windup' && !done.has('boss')) { done.add('boss'); await shot('boss-telegraph'); }
     if (st.room === 3 && st.bossHp < 0.5 && !done.has('boss2')) { done.add('boss2'); await shot('boss-fight'); }
     if (st.boss === 'ko' && !done.has('ko')) { done.add('ko'); await shot('boss-ko'); }
+    if (Date.now() - (globalThis.__lastLog ?? 0) > 5000) { globalThis.__lastLog = Date.now(); console.log('STATE', JSON.stringify({ ...st, i: undefined, in: st.i })); }
     await sleep(10);
   }
   console.log('RUN done', JSON.stringify([...done]), 'secs', Math.round((Date.now() - t0) / 1000));
