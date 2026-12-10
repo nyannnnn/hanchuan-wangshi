@@ -536,7 +536,7 @@
       "role": "junShi",
       "description": "Pistol: six rapid shots at random enemies, extra damage on the weakened (slow to charge)",
       "cooldown": 0,
-      "mSkill": 0.8,
+      "mSkill": 0.95,
       "hits": 6,
       "charge": 1.6,
       "gun": true,
@@ -557,7 +557,7 @@
       "role": "daShou",
       "description": "Hunting rifle: one piercing shot through a whole line, huge damage and knockback (slow to charge)",
       "cooldown": 0,
-      "mSkill": 3.2,
+      "mSkill": 3.8,
       "hits": 1,
       "charge": 1.8,
       "gun": true,
@@ -619,12 +619,12 @@
       "role": "shenShou",
       "description": "A frenzy of bites, each one adds to the bleeding",
       "cooldown": 0,
-      "mSkill": 0.55,
+      "mSkill": 0.45,
       "hits": 5,
       "effect": {
         "kind": "bleed",
         "duration": 5,
-        "value": 0.2,
+        "value": 0.16,
         "params": {
           "tick": 0.5,
           "stack": 4
@@ -658,7 +658,7 @@
       "role": "junShi",
       "description": "Firecrackers all over the field, everyone is dazed",
       "cooldown": 0,
-      "mSkill": 1.25,
+      "mSkill": 1.1,
       "hits": 0,
       "effect": {
         "kind": "aoe_damage",

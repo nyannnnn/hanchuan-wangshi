@@ -98,8 +98,7 @@ describe('new 绝技 effects', () => {
     expect(hitsOf(one.events, 'sig_fenggou')).toHaveLength(5);
     expect(ticks.length).toBeGreaterThan(3);
     const one1 = (80 * D.skills.skills.find((x) => x.id === 'sig_fenggou')!.effect.value * 100 / (100 + 300)) * 0.5; // one stack per tick
-    expect(Math.max(...ticks)).toBeGreaterThanOrEqual(3.5 * one1); // 5 bites stack to the cap of 4
-    expect(Math.max(...ticks)).toBeLessThanOrEqual(4.5 * one1);
+    expect(Math.max(...ticks)).toBe(4 * Math.max(1, Math.round(one1))); // 5 bites stack to the cap of 4
 
     const roll = cast('sig_shinianzi', [dummy({ row: 'front', slot: 0 }), dummy({ row: 'back', slot: 0 })], [], 'dingMen');
     expect(hitsOf(roll.events, 'sig_shinianzi')).toHaveLength(1);
