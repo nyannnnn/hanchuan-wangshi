@@ -3,6 +3,7 @@
 export * from './assets';
 export * from './audio';
 export * from './battle';
+export * from './brawl';
 export * from './content';
 export * from './formation';
 export * from './fx';

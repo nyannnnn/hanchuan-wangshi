@@ -1,0 +1,48 @@
+{
+  "id": "boss1",
+  "name": "拦路头目",
+  "hitsToKill": 42,
+  "speed": 38,
+  "scale": 1.35,
+  "palette": "wine",
+  "moves": {
+    "charge": {
+      "windup": 0.85,
+      "speed": 330,
+      "dur": 0.9,
+      "recover": 0.9,
+      "dmgPct": 0.4
+    },
+    "pound": {
+      "windup": 0.95,
+      "radius": 62,
+      "recover": 0.8,
+      "dmgPct": 0.35
+    },
+    "summon": {
+      "at": 0.5,
+      "adds": {
+        "type": "hunhun",
+        "n": 2
+      },
+      "roar": 1.1
+    }
+  },
+  "cooldown": [
+    0.6,
+    1.2
+  ],
+  "downCooldown": 6,
+  "platforms": [
+    {
+      "x": 60,
+      "w": 110,
+      "z": 54
+    },
+    {
+      "x": 470,
+      "w": 110,
+      "z": 54
+    }
+  ]
+}

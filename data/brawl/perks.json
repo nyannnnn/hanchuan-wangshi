@@ -1,0 +1,58 @@
+[
+ {
+  "id": "p_attack",
+  "name": "力道",
+  "text": "攻击力 +20%",
+  "kind": "attack_pct",
+  "value": 0.2
+ },
+ {
+  "id": "p_wave",
+  "name": "震地",
+  "text": "连招最后一拳带冲击波",
+  "kind": "finisher_wave",
+  "value": 0.8
+ },
+ {
+  "id": "p_leech",
+  "name": "回血",
+  "text": "每次命中回复 1.5% 气血",
+  "kind": "lifesteal",
+  "value": 0.015
+ },
+ {
+  "id": "p_trail",
+  "name": "留痕",
+  "text": "闪避会留下伤害轨迹",
+  "kind": "dodge_trail",
+  "value": 0.45
+ },
+ {
+  "id": "p_ult",
+  "name": "蓄势",
+  "text": "绝技充能加快 30%",
+  "kind": "ult_charge",
+  "value": 0.3
+ },
+ {
+  "id": "p_combo",
+  "name": "连环",
+  "text": "连招多一拳",
+  "kind": "combo_plus",
+  "value": 1
+ },
+ {
+  "id": "p_heal",
+  "name": "喘口气",
+  "text": "立刻回复 20% 气血（只此一次的机会）",
+  "kind": "heal_now",
+  "value": 0.2
+ },
+ {
+  "id": "p_crit",
+  "name": "致命",
+  "text": "暴击伤害 ×2，暴击率 +10%",
+  "kind": "crit_boost",
+  "value": 0.1
+ }
+]

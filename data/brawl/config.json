@@ -1,0 +1,86 @@
+{
+  "dt": 0.016666667,
+  "room": {
+    "w": 640,
+    "yMax": 0,
+    "marginX": 18,
+    "exitX": 618
+  },
+  "player": {
+    "speed": 118,
+    "depthSpeed": 60,
+    "baseSpeed": 1,
+    "hpScale": 1.1,
+    "baseCrit": 0.06,
+    "critPerAgility": 0.004,
+    "critMult": 1.5,
+    "hurtInv": 0.5,
+    "stagger": 0.28,
+    "buffer": 0.16,
+    "jump": 330
+  },
+  "combo": [
+    {
+      "startup": 0.083,
+      "active": 0.07,
+      "recover": 0.16,
+      "mult": 1.0,
+      "reach": 36,
+      "push": 60,
+      "kd": false
+    },
+    {
+      "startup": 0.083,
+      "active": 0.07,
+      "recover": 0.16,
+      "mult": 1.15,
+      "reach": 36,
+      "push": 60,
+      "kd": false
+    },
+    {
+      "startup": 0.1,
+      "active": 0.09,
+      "recover": 0.34,
+      "mult": 2.0,
+      "reach": 42,
+      "push": 190,
+      "kd": true
+    }
+  ],
+  "chainWindow": 0.32,
+  "dodge": {
+    "dur": 0.22,
+    "speed": 270,
+    "inv": 0.27,
+    "cd": 0.6
+  },
+  "ult": {
+    "max": 100,
+    "perHit": 7,
+    "perHurt": 12
+  },
+  "depthTol": 13,
+  "knock": {
+    "vz": 150,
+    "vx": 150,
+    "gravity": 640,
+    "down": 0.55,
+    "getup": 0.4,
+    "stagger": 0.3
+  },
+  "enemyVitRatio": 0.8,
+  "maxAttackers": 3,
+  "spawnDelay": 0.9,
+  "clearBanner": 1.4,
+  "reward": {
+    "winMoneySec": 120,
+    "minMoney": 800,
+    "smokes": 4,
+    "loseShare": 0.5
+  },
+  "easy": {
+    "hpMul": 3,
+    "dmgMul": 0.4
+  }
+}
