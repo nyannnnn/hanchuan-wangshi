@@ -62,6 +62,8 @@ export interface GearDropsDef {
   bossMinTier: number;
   /** Chance that a won sweep drops one item. */
   sweepChance: number;
+  /** Gear chance of a rewarded sweep (one of the daily rewarded ones). */
+  sweepRewardedChance?: number;
   /** Chance that a drop is a piece of a named set. */
   setBias: number;
   /** Affix ids each slot can roll. */

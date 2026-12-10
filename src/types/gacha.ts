@@ -82,6 +82,8 @@ export interface GoalDef {
   metric: GoalMetric;
   target: number;
   reward: number;
+  /** Also pays a gear item of at least this tier. */
+  itemTier?: number;
   icon: string;
   /** Only offered when the player has at least this many owned turf nodes. */
   minNodes?: number;

@@ -228,7 +228,7 @@ describe('gauge, energy and 绝技', () => {
   it('一夫当关 halves damage to allies for 3 s (no full block)', () => {
     const tank = unit('ally', 'dingMen', { id: 'hero', stats: st(1, 1000, 50, 0) });
     const foe = unit('enemy', 'shenShou', { stats: st(500, 1000, 100, 0) }); // its 绝技 does not stun
-    const b = new Battle({ seed: 3, allies: [tank], enemies: [foe] }, D);
+    const b = new Battle({ seed: 3, allies: [tank], enemies: [foe] }, withBattle({ energyGain: { dealt: 12, received: { perHpShare: 120, min: 2, max: 14 } } }));
     while (!b.status('hero')!.ready && !b.over && b.time < 80) b.step();
     const tFire = b.time;
     expect(b.fireUltimate('hero')).toBe(true);

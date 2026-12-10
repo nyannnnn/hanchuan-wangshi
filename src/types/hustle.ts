@@ -56,6 +56,8 @@ export interface HustleFile extends DataNote {
     rewardFameMin: number;
     /** 好烟 paid for a won brawl. */
     rewardSmokes?: number;
+    /** Chance that a won brawl also drops a gear item. */
+    itemChance?: number;
     heatOnWin: number;
   };
   nightMarket: { everyPlaySec: number; durationSec: number; incomeMultiplier: number };
@@ -82,6 +84,9 @@ export interface HustleState {
   /** Real calendar day (local, YYYY-MM-DD) the brawl counter belongs to. */
   brawlDay: string;
   brawlsToday: number;
+  /** Local day of the rewarded-sweep counter, and rewarded sweeps used that day. */
+  sweepDay?: string;
+  sweepsToday?: number;
   /** Play seconds accrued towards the next night market. */
   nightAcc: number;
   nightLeft: number;

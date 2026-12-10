@@ -3,11 +3,12 @@ import type { Rng } from '../core/rng';
 import type { GameState, TurfNodeDef } from '../types';
 import { OK, fail, type GameData, type Result } from './data';
 import { bossPower, earn, nodePower } from './economy';
-import { currentEraNumber } from './era';
+import { currentEra, currentEraNumber } from './era';
 import { brotherPower, loyaltyOutput } from './brothers';
 import { addHeat } from './heat';
 import { grantSmokes } from './smokes';
 import { grantDrops } from './gearItems';
+import { baseIncomePerSec, dayKey } from './hustle';
 import { bossFirstClear } from './rewards';
 import { collectorBonus, guardDefenseMult } from './jobs';
 
@@ -95,14 +96,36 @@ export function sweepReward(node: TurfNodeDef, data: GameData): { money: number;
   return { money: nodeRewardMoney(node, data) * f, fame: nodeRewardFame(node, data) * f };
 }
 
-export function grantSweep(state: GameState, nodeId: string, data: GameData): Result {
+/** S22: rewarded sweeps left today (the counter resets when the local calendar day changes). */
+export function sweepsLeft(state: GameState, now: number, data: GameData): number {
+  const h = state.hustle;
+  const day = dayKey(now);
+  if (h.sweepDay !== day) {
+    h.sweepDay = day;
+    h.sweepsToday = 0;
+  }
+  return Math.max(0, (data.systems.turf.sweepsPerDay ?? 0) - (h.sweepsToday ?? 0));
+}
+
+/** What a sweep pays now: a rewarded one pays minutes of income (at least a share of the first clear), else the small base. */
+export function sweepPay(state: GameState, node: TurfNodeDef, now: number | undefined, data: GameData): { money: number; fame: number; rewarded: boolean } {
+  const t = data.systems.turf;
+  if (now === undefined || sweepsLeft(state, now, data) <= 0) return { ...sweepReward(node, data), rewarded: false };
+  const share = t.sweepMinFirstClearShare ?? 0;
+  const money = Math.max(nodeRewardMoney(node, data) * share * currentEra(state, data).costMultiplier, (t.sweepIncomeSeconds ?? 0) * baseIncomePerSec(state, now, data));
+  return { money, fame: nodeRewardFame(node, data) * share, rewarded: true };
+}
+
+/** Pays a won sweep. Without `now` (tests, old callers) it pays the small base reward and never uses a daily charge. */
+export function grantSweep(state: GameState, nodeId: string, data: GameData, now?: number): Result {
   const node = findNode(data, nodeId);
   if (!node || !state.turf[nodeId]?.cleared) return fail('node not cleared');
-  const r = sweepReward(node, data);
+  const r = sweepPay(state, node, now, data);
+  if (r.rewarded) state.hustle.sweepsToday = (state.hustle.sweepsToday ?? 0) + 1;
   earn(state, r.money);
   state.fame += r.fame;
   state.stats.sweeps = (state.stats.sweeps ?? 0) + 1;
-  grantDrops(state, node, 'sweep', data); // S17: a sweep sometimes drops an item
+  grantDrops(state, node, r.rewarded ? 'sweep_rewarded' : 'sweep', data); // S17: a sweep sometimes drops an item
   return OK;
 }
 

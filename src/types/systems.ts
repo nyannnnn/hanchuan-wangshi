@@ -27,6 +27,10 @@ export interface SystemsFile extends DataNote {
     incomePerSecBase: number;
     famePerHourBase: number;
     sweepRewardFactor: number;
+    /** Rewarded sweeps per local day; each pays sweepIncomeSeconds of income (at least sweepMinFirstClearShare of the first-clear reward). */
+    sweepsPerDay?: number;
+    sweepIncomeSeconds?: number;
+    sweepMinFirstClearShare?: number;
     heatPerNodeTaken: number;
     heatPerBattle: number;
     counterattack: { chancePerHourPerNode: number; powerFactor: number; maxTrialsPerNode: number };

@@ -1,6 +1,7 @@
 // Daily goals (3 a day from data/goals.json, reset at 04:00 local) and achievements (data/achievements.json).
 // Both pay 好烟 once. Goal progress is derived from counters already in the save, so no battle or UI code has to report events.
-import type { AchievementDef, AchievementMetric, DailyGoalState, GameState, GoalDef, GoalMetric } from '../types';
+import type { AchievementDef, AchievementMetric, DailyGoalState, GameState, GearItem, GoalDef, GoalMetric } from '../types';
+import { grantEraItem } from './gearItems';
 import { Rng } from '../core/rng';
 import { fail, OK, type GameData, type Result } from './data';
 import { grantSmokes } from './smokes';
@@ -100,13 +101,15 @@ export function dailyDone(state: GameState, g: DailyGoalState, data: GameData): 
   return dailyProgress(state, g, data) >= g.target;
 }
 
-export function claimDaily(state: GameState, index: number, data: GameData): Result & { reward?: number } {
+export function claimDaily(state: GameState, index: number, data: GameData): Result & { reward?: number; item?: GearItem } {
   const g = state.daily.goals[index];
   if (!g) return fail('no such goal');
   if (g.claimed) return fail('already claimed');
   if (!dailyDone(state, g, data)) return fail('goal not done');
   g.claimed = true;
-  return { ...OK, reward: grantSmokes(state, g.reward, 'daily') };
+  const tier = data.goals.goals.find((d) => d.id === g.id)?.itemTier;
+  const item = tier ? grantEraItem(state, data, tier) : undefined;
+  return { ...OK, reward: grantSmokes(state, g.reward, 'daily'), item };
 }
 
 export function achievementProgress(state: GameState, a: AchievementDef): number {

@@ -444,14 +444,14 @@ export function runProfile(opts: RunOptions): RunResult {
       const node = data.turf.nodes.find((n) => n.id === id)!;
       if (sp < P.attackRatio * enemyPowerAt(node, data)) continue;
       const r = fight(id);
-      finishNodeBattle(state, id, r.won, data);
+      finishNodeBattle(state, id, r.won, data, T0 + clock.ms);
       spent += r.sec;
     }
     const node = nextNode();
     if (!node || !canAttack(state, node.id, data).ok || isBlocked()) return spent;
     const r = fight(node.id);
     const wasCleared = state.turf[node.id]?.cleared;
-    finishNodeBattle(state, node.id, r.won, data);
+    finishNodeBattle(state, node.id, r.won, data, T0 + clock.ms);
     if (r.won && !wasCleared) { failed = null; onNodeCleared(node.id); } else if (!r.won) failed = { node: node.id, power: sqPower() };
     return spent + r.sec;
   }
@@ -468,7 +468,7 @@ export function runProfile(opts: RunOptions): RunResult {
     const reward = data.systems.turf.rewardMoneyBase * data.economy.nodePowerGrowth ** best.index * data.systems.turf.sweepRewardFactor;
     if (reward <= heatCost) return 0;
     while (spent + P.sweepSec <= budgetSec) {
-      const r = sweepNode(state, best.id, data);
+      const r = sweepNode(state, best.id, data, T0 + clock.ms);
       if (!r.ok) break;
       res.sweeps += 1;
       res.sweepMoney += r.money ?? 0;

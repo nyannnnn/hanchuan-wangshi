@@ -33,7 +33,7 @@ export interface SweepResult {
  * Auto-resolves a battle on a cleared node with the real simulator (auto 绝技 on). The seed comes from the
  * save's RNG, so a given save state always sweeps the same way. A win pays the sweep reward.
  */
-export function sweepNode(state: GameState, nodeId: string, data: GameData): SweepResult {
+export function sweepNode(state: GameState, nodeId: string, data: GameData, now?: number): SweepResult {
   const can = canSweep(state, nodeId, data);
   if (!can.ok) return { ok: false, reason: can.reason };
   const node = findNode(data, nodeId)!;
@@ -47,7 +47,7 @@ export function sweepNode(state: GameState, nodeId: string, data: GameData): Swe
   const won = result.winner === 'ally';
   const before = { money: state.money, fame: state.fame };
   settle(state, squad.map((b) => b.id), won, data);
-  if (won) grantSweep(state, nodeId, data);
+  if (won) grantSweep(state, nodeId, data, now);
   return {
     ok: true, won, duration: result.duration, money: state.money - before.money, fame: state.fame - before.fame,
   };
@@ -65,14 +65,14 @@ function settle(state: GameState, squadIds: string[], won: boolean, data: GameDa
  * Applies the outcome of a battle the player watched on a node: a pending defense is resolved, a first win
  * takes the node, a win on a cleared node pays the sweep reward. Fight requests from patrons complete on a win.
  */
-export function finishNodeBattle(state: GameState, nodeId: string, won: boolean, data: GameData): Result {
+export function finishNodeBattle(state: GameState, nodeId: string, won: boolean, data: GameData, now?: number): Result {
   const node = findNode(data, nodeId);
   if (!node) return fail('no such node');
   const squadIds = squadMembers(state).map((b) => b.id);
   let r: Result = OK;
   if (state.pendingDefense.includes(nodeId)) r = resolveDefense(state, nodeId, won, data);
   else if (won && !state.turf[nodeId]?.cleared) r = takeNode(state, nodeId, data);
-  else if (won) r = grantSweep(state, nodeId, data);
+  else if (won) r = grantSweep(state, nodeId, data, now);
   if (!r.ok) return r;
   settle(state, squadIds, won, data);
   if (won) completeFightRequest(state, nodeId, data);

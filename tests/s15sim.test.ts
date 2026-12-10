@@ -33,4 +33,4 @@ describe('S15 leaves the sim untouched', () => {
     expect(got).toEqual(GOLDEN);
   });
 });
-const GOLDEN: string[] = ['326:ade8233b', '278:d56fa632', '248:5701f915'];
+const GOLDEN: string[] = ['458:5fd298a9', '345:b365cef1', '296:349ec897'];

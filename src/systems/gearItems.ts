@@ -186,6 +186,18 @@ export function dropRng(state: GameState): Rng {
   return new Rng((state.rngState ^ Math.imul(state.gear.rolls, 0x9e3779b1) ^ Math.imul(state.stats.battlesWon + 1, 0x85ebca6b)) >>> 0);
 }
 
+/** S22: one item from outside the turf map (brawls, walkers, goals): current-era weights, at least minTier, capped by the era. */
+export function grantEraItem(state: GameState, data: GameData, minTier = 1): GearItem {
+  const era = currentEra(state, data);
+  const w = data.gear.drops.eraTierWeights;
+  const weights = w[Math.min(w.length, Math.max(1, era.era)) - 1].map((x, i) => (i + 1 <= era.maxGearTier ? x : 0));
+  const rng = dropRng(state);
+  const item = addToBag(state, rollItem(rng, Math.min(era.maxGearTier, rollTier(rng, weights, minTier)), data));
+  state.gear.lastDrops = [item];
+  autoTrim(state, data);
+  return item;
+}
+
 /** Puts an item in the bag (assigns its uid). */
 export function addToBag(state: GameState, item: GearItem): GearItem {
   state.gear.seq += 1;
@@ -194,7 +206,7 @@ export function addToBag(state: GameState, item: GearItem): GearItem {
   return it;
 }
 
-export type DropKind = 'first' | 'sweep';
+export type DropKind = 'first' | 'sweep' | 'sweep_rewarded';
 
 /** Items a node pays: first clear 1 (boss 2, at least tier bossMinTier for the best one), a sweep has a chance of 1. */
 export function rollDrops(state: GameState, node: TurfNodeDef, kind: DropKind, data: GameData): GearItem[] {
@@ -205,7 +217,7 @@ export function rollDrops(state: GameState, node: TurfNodeDef, kind: DropKind, d
   if (kind === 'first') {
     const n = node.eraBoss ? d.firstClear.boss : d.firstClear.node;
     for (let i = 0; i < n; i++) out.push(rollItem(rng, rollTier(rng, weights, node.eraBoss && i === 0 ? d.bossMinTier : 1), data));
-  } else if (rng.chance(d.sweepChance)) {
+  } else if (rng.chance(kind === 'sweep_rewarded' ? d.sweepRewardedChance ?? d.sweepChance : d.sweepChance)) {
     out.push(rollItem(rng, rollTier(rng, weights), data));
   }
   return out;

@@ -41,13 +41,13 @@ export async function launchBattle(host: HTMLElement, game: Game, req: BattleReq
   state.gear.lastDrops = []; // S17: whatever this battle drops
   let won: boolean;
   if (req.mode === 'sweep') {
-    const r = sweepNode(state, req.nodeId, data);
+    const r = sweepNode(state, req.nodeId, data, game.now());
     won = r.ok && r.won === true;
   } else {
     const seed = game.withRng((rng: Rng) => rng.int(0, 0x7fffffff));
     const outcome = await playBattle(host, game, req.nodeId, seed);
     won = outcome.won;
-    finishNodeBattle(state, req.nodeId, won, data);
+    finishNodeBattle(state, req.nodeId, won, data, game.now());
     // the battle track ends with the fight: a win plays the sting, then the hub track returns
     if (won) playMusicOnce('victory_sting');
     else releaseMusic();

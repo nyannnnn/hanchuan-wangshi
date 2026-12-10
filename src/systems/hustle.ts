@@ -3,7 +3,8 @@
 // All timers run on play time (stepGame), so none of this accrues offline and offline earnings never see it.
 import { grantSmokes } from './smokes';
 import type { Rng } from '../core/rng';
-import type { GameState, HustleState } from '../types';
+import type { GameState, GearItem, HustleState } from '../types';
+import { dropRng, grantEraItem } from './gearItems';
 import type { GameData } from './data';
 import { incomeOf } from './businesses';
 import { earn } from './economy';
@@ -106,8 +107,8 @@ export function tapBusiness(state: GameState, businessId: string, now: number, d
 
 // --- street walkers ----------------------------------------------------------------------------
 
-export type WalkerOutcomeKind = 'tip' | 'fame' | 'heatDown' | 'heatUp' | 'smokes';
-export interface WalkerOutcome { kind: WalkerOutcomeKind; amount: number }
+export type WalkerOutcomeKind = 'tip' | 'fame' | 'heatDown' | 'heatUp' | 'smokes' | 'item';
+export interface WalkerOutcome { kind: WalkerOutcomeKind; amount: number; item?: GearItem }
 
 function pickWeighted<T>(items: [T, number][], rng: Rng): T {
   const sum = items.reduce((s, [, w]) => s + w, 0);
@@ -138,6 +139,9 @@ export function claimWalker(state: GameState, kindId: string, now: number, rng: 
     state.fame += amount;
   } else if (outcome === 'smokes') {
     amount = grantSmokes(state, w.smokes ?? 1, 'brawl');
+  } else if (outcome === 'item') {
+    const item = grantEraItem(state, data);
+    return { kind: outcome, amount: 1, item };
   } else if (outcome === 'heatDown') {
     amount = Math.min(w.heatDown, state.heat);
     addHeat(state, -w.heatDown, data);
@@ -200,7 +204,7 @@ export function brawlTick(brawl: Brawl, dtSec: number): void {
 }
 
 /** Pays the reward of a won brawl (a few minutes of income + 名声). Losing pays nothing and costs nothing. */
-export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: GameData): { money: number; fame: number; smokes: number } | null {
+export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: GameData): { money: number; fame: number; smokes: number; item?: GearItem } | null {
   if (brawl.result !== 'win') return null;
   const b = data.hustle.brawl;
   const money = Math.max(b.rewardMinMoney * currentEra(state, data).costMultiplier, b.rewardIncomeSeconds * baseIncomePerSec(state, now, data));
@@ -210,7 +214,9 @@ export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: G
   addHeat(state, b.heatOnWin, data);
   const smokes = grantSmokes(state, b.rewardSmokes ?? 0, 'brawl');
   state.stats.brawlsWon = (state.stats.brawlsWon ?? 0) + 1;
-  return { money, fame, smokes };
+  // S22: a won brawl sometimes drops gear (drop RNG, never the save's main RNG)
+  const item = dropRng(state).chance(b.itemChance ?? 0) ? grantEraItem(state, data) : undefined;
+  return { money, fame, smokes, item };
 }
 
 // --- night market ----------------------------------------------------------------------------

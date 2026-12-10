@@ -3,7 +3,7 @@ import {
   buyBreakthrough, buyStallSmoke, claimLogin, claimWeekly, exchangeTokens, loginReward, openGates, stallBreakthroughLeft, stallBreakthroughPrice,
   stallSmokePrice, stallSmokesLeft, TOKEN_ITEM, weeklyDef, weeklyProgress,
   achievementClaimed, achievementDone, achievementProgress, claimAchievement, claimDaily, dailyDone, dailyProgress,
-  goalDef, nextResetAt,
+  goalDef, itemName, nextResetAt,
 } from '../../systems';
 import type { Ui } from '../context';
 import { formatMoney } from '../../systems/format';
@@ -65,11 +65,12 @@ export function openGoals(ui: Ui, open?: 'daily' | 'weekly' | 'ach' | 'stall'): 
         const def = goalDef(data, g.id);
         if (!def) return;
         const done = dailyDone(state, g, data);
-        body.append(goalRow(def.icon, def.text.replace('{n}', String(g.target)), null, dailyProgress(state, g, data), g.target, g.reward,
+        body.append(goalRow(def.icon, def.text.replace('{n}', String(g.target)) + (def.itemTier ? ` ${t('goals.itemTag')}` : ''), null, dailyProgress(state, g, data), g.target, g.reward,
           g.claimed ? 'claimed' : done ? 'ready' : 'locked', () => {
             const r = claimDaily(state, i, data);
             if (!r.ok) return refuse(failText(r.reason));
             claimed(r.reward ?? 0);
+            if (r.item) toast(t('goals.itemGot', { name: itemName(data, r.item) }));
           }));
       });
       if (state.daily.goals.length && state.daily.goals.every((g) => g.claimed)) body.append(h('div', 'note good', t('goals.allDone')));
