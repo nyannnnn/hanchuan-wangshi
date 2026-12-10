@@ -4,6 +4,7 @@ import type { AchievementDef, AchievementMetric, DailyGoalState, GameState, Goal
 import { Rng } from '../core/rng';
 import { fail, OK, type GameData, type Result } from './data';
 import { grantSmokes } from './smokes';
+import { weeklyProgress } from './rewards';
 
 /** Local date key (YYYY-MM-DD) of the "game day" `now` belongs to; the day starts at `resetHour` local time. */
 export function dayKeyOf(now: number, resetHour: number): string {
@@ -129,5 +130,7 @@ export function claimAchievement(state: GameState, id: string, data: GameData): 
 export function claimableCount(state: GameState, data: GameData): number {
   const daily = state.daily.goals.filter((g) => !g.claimed && dailyDone(state, g, data)).length;
   const ach = data.achievements.achievements.filter((a) => !achievementClaimed(state, a.id) && achievementDone(state, a)).length;
-  return daily + ach;
+  const login = state.rewards.login.streak > 0 && !state.rewards.login.claimed ? 1 : 0;
+  const weekly = state.rewards.weekly.goals.filter((g) => !g.claimed && weeklyProgress(state, g, data) >= g.target).length;
+  return daily + ach + login + weekly;
 }

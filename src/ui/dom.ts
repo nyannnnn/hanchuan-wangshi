@@ -141,6 +141,20 @@ export function toast(text: string): void {
   window.setTimeout(() => el.remove(), 2600);
 }
 
+/** "+N 好烟"-style toast whose number counts up from 0 (template has {n}). */
+export function toastCount(template: string, n: number): void {
+  toast(template.replace('{n}', '0'));
+  const el = toastLayer?.lastElementChild as HTMLElement | null;
+  if (!el || !motionOk()) { if (el) el.textContent = template.replace('{n}', String(n)); return; }
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / 500);
+    el.textContent = template.replace('{n}', String(Math.round(n * k)));
+    if (k < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 /** A refused action (not enough money, locked, failed rule): error sound, then the reason as a toast. */
 export function refuse(text: string): void {
   playSfx('error');

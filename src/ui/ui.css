@@ -370,3 +370,11 @@
 
 .sheet:has(.fm) { max-height: 94%; }
 .sheet:has(.traits) { max-height: 94%; }
+
+/* S20: login streak stamps in the goals sheet */
+.login-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.login-day { border: 2px solid var(--line, #4a4a5e); background: rgba(0, 0, 0, 0.25); padding: 4px 2px; text-align: center; font-size: 11px; line-height: 1.25; }
+.login-day.got { opacity: 0.5; }
+.login-day.today { border-color: var(--amber, #f9c22b); box-shadow: 0 0 0 1px var(--amber, #f9c22b) inset; }
+.login-day.big { border-color: var(--teal, #6fd3d3); }
+.login-day-r { display: flex; justify-content: center; align-items: center; gap: 2px; margin-top: 2px; }

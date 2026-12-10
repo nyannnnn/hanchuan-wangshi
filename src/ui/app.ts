@@ -10,7 +10,7 @@ import { showCreate } from '../scenes/create';
 import { playStory } from '../scenes/story';
 import { showTitle } from '../scenes/title';
 import { TAB_ORDER, type GameState, type MusicId, type OfflineSummary, type TabId, type UiHooks } from '../types';
-import { StoryRunner, applyOfflineProgress, refreshDaily, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, pull, addToBag, rollItem, equipItem, resetTransient, startNightMarket, type GameData } from '../systems';
+import { StoryRunner, applyOfflineProgress, refreshDaily, refreshLogin, refreshWeekly, createNewGame, currentEraNumber, defaultData, nextReadyChapter, recruit, pull, addToBag, rollItem, equipItem, resetTransient, startNightMarket, type GameData } from '../systems';
 import { chapters, findChapter } from '../systems/storyData';
 import type { Ui } from './context';
 import { finishBoot, setBootProgress } from './boot';
@@ -149,6 +149,8 @@ async function mountGame(
   if (state.events.active.length === 0 && state.events.nextAtPlaySec <= state.clock.playSeconds) {
     state.events.nextAtPlaySec = state.clock.playSeconds + data.systems.events.minIntervalSec; // no street event the instant the game opens
   }
+  refreshLogin(state, now, data);
+  refreshWeekly(state, now, data);
   refreshDaily(state, now, data); // draw today's goals first, so collecting the offline earnings counts towards them
   if (loaded) pendingSummary = applyOfflineProgress(game.state, now, data);
   resetTransient(state); // a rush, night market or brawl offer from the last run does not carry over

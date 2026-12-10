@@ -2,7 +2,7 @@
 import { claimableCount, reputationRank } from '../systems';
 import { formatMoney } from '../systems/format';
 import { TAB_ORDER, type TabId } from '../types';
-import { btn, clear, closeAnimated, h, pop, stagger } from './dom';
+import { btn, clear, closeAnimated, h, pop, stagger, toastCount } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
 import { formatRate } from './names';
@@ -97,6 +97,7 @@ export function createShell(game: Game): Shell {
     if (game.state.smokes > lastSmokes) {
       playSfx('coin');
       pop(smokeChip);
+      toastCount(t('toast.smokes'), Math.round(game.state.smokes - lastSmokes)); // "+N 好烟" with a count-up
     }
     lastSmokes = game.state.smokes;
   });

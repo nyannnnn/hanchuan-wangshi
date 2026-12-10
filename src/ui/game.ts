@@ -2,7 +2,7 @@
 import { Rng, saveGame, type StorageLike } from '../core';
 import type { GameState, UiHooks } from '../types';
 import {
-  defaultData, earn, hustleExtraPerSec, incomeOf, refreshDaily, resolveCounterattacks, rollDepartures, tickEvents, tickHeat, tickHustle, tickPatrons,
+  defaultData, earn, hustleExtraPerSec, incomeOf, refreshDaily, refreshLogin, refreshWeekly, resolveCounterattacks, rollDepartures, tickEvents, tickHeat, tickHustle, tickPatrons,
   turfFamePerHour, turfIncomePerSec, type GameData, type HustleEvents,
 } from '../systems';
 
@@ -94,6 +94,8 @@ export function stepGame(game: Game, dtSec: number): StepNotes {
   });
   tickPatrons(state, now, data);
   notes.newDay = refreshDaily(state, now, data);
+  refreshLogin(state, now, data);
+  refreshWeekly(state, now, data);
   state.clock.playSeconds += dtSec;
   state.clock.lastSeenAt = now;
   return notes;

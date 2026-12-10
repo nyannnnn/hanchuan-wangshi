@@ -132,3 +132,9 @@
 .cv-set-bonus { font-size: var(--fs-cap); color: #6a6488; }
 .cv-set-bonus.on { color: #91db69; }
 .cv-card .seg .btn { min-width: 0; }
+
+/* S20: where to get a 突破令 */
+.cv-bk { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; font-size: 13px; line-height: 1.4; }
+.cv-bk-need { font-weight: 700; }
+.cv-bk-locked { color: var(--red, #ef7d57); }
+.cv-bk-where { opacity: 0.8; margin-top: 2px; }

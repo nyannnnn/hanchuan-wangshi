@@ -173,7 +173,7 @@ export function stallBreakthroughPrice(state: GameState, now: number, data: Game
 export function buyBreakthrough(state: GameState, level: number, now: number, data: GameData): Result {
   if (!openGates(state, data).includes(level)) return fail('era has not unlocked this 突破');
   if (stallBreakthroughLeft(state, now, data) <= 0) return fail('sold out today');
-  if (!spendSmokes(state, stallBreakthroughPrice(state, now, data))) return fail('not enough 好烟');
+  if (!spendSmokes(state, stallBreakthroughPrice(state, now, data))) return fail('not enough smokes');
   stallToday(state, now, data).breakthroughBought += 1;
   state.items[`breakthrough_${level}`] = (state.items[`breakthrough_${level}`] ?? 0) + 1;
   return OK;
@@ -192,7 +192,7 @@ export function addTokens(state: GameState, rarity: string, data: GameData): num
 export function exchangeTokens(state: GameState, level: number, data: GameData): Result {
   if (!openGates(state, data).includes(level)) return fail('era has not unlocked this 突破');
   const need = data.rewards.stall.tokens.perBreakthrough;
-  if ((state.items[TOKEN_ITEM] ?? 0) < need) return fail('not enough 信物');
+  if ((state.items[TOKEN_ITEM] ?? 0) < need) return fail('not enough tokens');
   state.items[TOKEN_ITEM] -= need;
   state.items[`breakthrough_${level}`] = (state.items[`breakthrough_${level}`] ?? 0) + 1;
   return OK;

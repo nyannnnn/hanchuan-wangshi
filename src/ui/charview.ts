@@ -6,7 +6,7 @@ import { unitFromBrother } from '../battle/squads';
 import type { BattleUnitView } from '../battle/sim';
 import type { BarkDef, BrotherState } from '../types';
 import {
-  assign, breakthrough, breakthroughBlock, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
+  assign, breakthrough, breakthroughBlock, breakthroughNeed, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
   levelUp, levelUpCost, maxHp, paletteIdFor, payBrother, type GameData,
 } from '../systems';
 import { PLAYER_ID } from '../systems/newGame';
@@ -22,6 +22,7 @@ import { brotherName, brotherTitle } from './names';
 import { assignmentText, loyaltyBar, openPicker } from './pickers';
 import { brotherPortraitId, iconImg, rarityStyle, starsEl } from './portraits';
 import { playSfx } from './sound';
+import { openGoals } from './panels/goals';
 
 const STAT_KEYS = ['attack', 'vitality', 'agility', 'wisdom'] as const;
 const EMOTE_INFO = emotes as Record<string, { id: string; frames: number; fps: number; loop: boolean; w: number; h: number }>;
@@ -329,13 +330,21 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       if (c.level >= data.roles.levelCap) lvl.push(btn(t('brothers.atCap'), () => {}, { disabled: true, wide: true }));
       else if (block) {
         const key = `breakthrough_${c.level}`;
+        const need = breakthroughNeed(state, c.level, data);
         lvl.push(h('div', 'cv-note', t('brothers.needBreakthrough', { name: block })));
+        lvl.push(h('div', 'cv-bk',
+          h('div', 'cv-bk-need', t('char.bk.need', { name: block, owned: need.owned })),
+          need.eraOpen ? null : h('div', 'cv-bk-locked', t('char.bk.locked', { era: need.unlockEra })),
+          h('div', 'cv-bk-where', t('char.bk.where')),
+          ...['boss', 'stall', 'token', 'story'].map((k) => h('div', 'cv-bk-line', t(`char.bk.${k}`))),
+        ));
+        lvl.push(btn(t('char.bk.goStall'), () => openGoals(ui, 'stall'), { wide: true }));
         lvl.push(btn(t('brothers.breakthrough'), () => {
           const r = breakthrough(state, c.id, data);
           if (!r.ok) return refuse(failText(r.reason));
           buyFx();
           done(t('brothers.breakthroughDone'));
-        }, { wide: true, disabled: (state.items[key] ?? 0) < 1, reason: t('brothers.breakthroughNeed') }));
+        }, { wide: true, disabled: (state.items[key] ?? 0) < 1, reason: need.owned < 1 ? t('char.bk.short', { name: block }) : t('brothers.breakthroughNeed') }));
       } else {
         lvl.push(btn(t('brothers.levelUp'), () => {
           const r = levelUp(state, c.id, data);

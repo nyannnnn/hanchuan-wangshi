@@ -155,7 +155,7 @@
     "levelUpCost": "升级 {cost}",
     "atCap": "满级",
     "needBreakthrough": "需要{name}",
-    "breakthroughNeed": "需要突破道具，剧情或Boss掉落",
+    "breakthroughNeed": "缺突破令，往上看哪里能拿",
     "breakthroughDone": "突破成功",
     "equip": "换上",
     "buy": "买 {name} {cost}",
@@ -408,7 +408,8 @@
     "saved": "已保存",
     "notEnough": "钱不够",
     "error": "做不到：{why}",
-    "chapterReady": "新章节"
+    "chapterReady": "新章节",
+    "smokes": "+{n} 好烟"
   },
   "reason": {
     "business not available": "这门生意还没开放",
@@ -433,16 +434,19 @@
     "tier not unlocked": "这个档次还没开放",
     "not in inventory": "库存里没有",
     "missing 突破 item": "缺少突破道具",
-    "era has not unlocked this 突破": "这个阶段还不能突破",
+    "era has not unlocked this 突破": "这个突破还没开放",
     "no 突破 available": "现在不用突破",
     "business not built": "这家生意还没开",
-    "not enough 好烟": "好烟不够",
     "empty pool": "卡池是空的",
     "goal not done": "目标还没完成",
     "already claimed": "已经领过了",
     "not reached": "还没达成",
     "no such goal": "没有这个目标",
-    "no such achievement": "没有这个成就"
+    "no such achievement": "没有这个成就",
+    "sold out today": "今天卖完了",
+    "nothing to claim": "没有可领的",
+    "not enough smokes": "好烟不够",
+    "not enough tokens": "信物不够"
   },
   "debugStory": {
     "done": "示例播放完毕",
@@ -563,7 +567,14 @@
     "allDone": "今天的目标都完成了",
     "badge": "{n}",
     "dailyList": "今日",
-    "newDay": "新的一天，每日目标换新了"
+    "newDay": "新的一天，每日目标换新了",
+    "weekly": "每周目标",
+    "stall": "夜市摊",
+    "loginTitle": "每日上门",
+    "loginHint": "连着来 7 天，第 7 天给大的；断一天从头算。",
+    "loginDay": "第 {n} 天",
+    "weeklyHint": "每周一凌晨 {hour} 点换新，没领的作废。",
+    "weeklyResetIn": "本周还剩 {d} 天"
   },
   "char": {
     "close": "关闭",
@@ -640,7 +651,19 @@
     "kindPlayer": "主角",
     "bagButton": "背包",
     "noItems": "背包是空的。打赢地盘战会掉装备。",
-    "demo": "演示绝技"
+    "demo": "演示绝技",
+    "bkItem": "{name}令 · 手里 {n} 个",
+    "bk": {
+      "need": "需要 1 个「{name}令」，手里有 {owned} 个",
+      "locked": "第 {era} 个时代的头目打过之后才能用",
+      "where": "哪里能拿到：",
+      "boss": "· 每个时代的头目第一次打赢，掉落突破令",
+      "stall": "· 夜市摊，拿好烟换，每天限量",
+      "token": "· 递烟招到已经满星的兄弟，留下信物，凑够就换",
+      "story": "· 往下推故事，有的章节也会给",
+      "goStall": "去夜市摊看看",
+      "short": "手里没有{name}令"
+    }
   },
   "gearName": {
     "full": "{tier}·{name}"
@@ -658,5 +681,25 @@
     "auto": "自动整队",
     "btn": "阵型",
     "active": "默契 {n}"
+  },
+  "stall": {
+    "title": "夜市摊",
+    "hint": "摊主手里总压着几根好烟，肯出钱就卖，越买越贵，每天换新。",
+    "smokeName": "好烟",
+    "smokeLeft": "今天还剩 {n} 根",
+    "buy": "买一根",
+    "soldOut": "今天卖完了",
+    "bkTitle": "突破令",
+    "bkHint": "兄弟到 10 级、20 级要用突破令才能再往上升。拿好烟换，每天限量。",
+    "bkLeft": "今天还能换 {n} 次",
+    "bkBuy": "换 {name}",
+    "bkLocked": "打过前一个时代的头目才开放",
+    "tokenTitle": "兄弟信物",
+    "tokenHint": "递烟招到已经满星的兄弟，会留下信物。{need} 个信物换一个突破令。",
+    "tokenOwned": "手里有 {n} 个信物",
+    "tokenBuy": "信物换 {name}",
+    "bought": "买到了",
+    "exchanged": "换到一个突破令",
+    "tokenName": "信物"
   }
 }
