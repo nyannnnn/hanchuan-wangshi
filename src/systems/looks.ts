@@ -23,16 +23,17 @@ export function lookForBrother(b: Pick<BrotherState, 'id' | 'kind' | 'role' | 'l
   const L = data.looks;
   const key = b.look !== undefined ? String(b.look) : b.id;
   const hand = b.kind === 'gacha' && b.gacha ? L.gacha[b.gacha.recruitId] : undefined;
-  const outer = hand?.outer ? L.pools.outer.find((o) => o.id === hand.outer) ?? pick(L.pools.outer, key, 'outer') : pick(L.pools.outer, key, 'outer');
+  const outer = hand?.outer ? L.pools.outer.find((o) => o.id === hand.outer) ?? L.handOuter?.find((o) => o.id === hand.outer) ?? pick(L.pools.outer, key, 'outer') : pick(L.pools.outer, key, 'outer');
   const acc = hand ? hand.acc : [pick(L.pools.acc, key, 'acc')].filter((a) => a !== 'none');
   const weapons = L.pools.weapons[b.role] ?? [];
   return {
     head: hand ? hand.head : pick(L.pools.head, key, 'head'),
     acc,
     ...(outer.extra ? { extra: outer.extra } : {}),
-    ...(weapons.length && !L.roleBaked.includes(b.role) ? { weapon: pick(weapons, key, 'weapon') } : {}),
+    ...(hand?.weapon ? { weapon: hand.weapon } : weapons.length && !L.roleBaked.includes(b.role) ? { weapon: pick(weapons, key, 'weapon') } : {}),
     palette: outer.palette,
     heavy: hand?.heavy ?? (hashStr(`heavy:${key}`) % 100 < L.pools.heavyChance * 100),
+    ...(hand?.big ? { big: hand.big } : {}),
   };
 }
 

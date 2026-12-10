@@ -93,6 +93,8 @@ function openRecruitInfo(ui: Ui, rc: RecruitDef): void {
   const body = h('div', 'sheet-body', sheetHeader(rc.name, shell.closeSheet), head, h('div', 'note', rc.blurb));
   body.append(h('div', 'kv', h('span', 'k', t('gacha.passive')), h('span', 'v', passive ? `${passive.name}` : t('gacha.noPassive'))));
   if (passive) body.append(h('div', 'note', card?.passiveText ?? passive.text.replace('{v}', String(passive.params.pct ?? passive.params.gauge ?? ''))));
+  const sig = rc.signature ? data.skills.skills.find((s) => s.id === rc.signature) : undefined;
+  if (sig) body.append(h('div', 'kv', h('span', 'k', t('gacha.signature')), h('span', 'v', sig.name)));
   shell.openSheet(body);
 }
 

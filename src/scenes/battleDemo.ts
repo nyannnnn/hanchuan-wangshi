@@ -1,5 +1,6 @@
 // `?debug=battle`: a demo squad against a node from the data, looping forever. Query options:
 // node=<turf node id> boss=1 player=1 (one unit becomes the protagonist) seed=<n> power=<squad/enemy power ratio> cleared=1 (skip button) weather=rain|snow auto=1
+// recruit=<gacha recruit id>[,id] (those recruits, with their looks and signature 绝技, replace the demo brother of their role)
 // ults=1|2|3 (every unit fights with its role's 1st/2nd/3rd 绝技) only=<role id> (a squad of that role plus a tank)
 import { startBattleScene, battleDebug } from './battle';
 import { createInitialState } from '../core/state';
@@ -17,12 +18,18 @@ const ROLES: [string, Stats][] = [
   ['zhangFang', { attack: 4, vitality: 5, agility: 4, wisdom: 10 }],
 ];
 
-function demoSquad(k: number, hero = false, ult = 0, only = ''): BrotherState[] {
-  return ROLES.filter(([r]) => !only || r === only || r === 'dingMen').map(([role, s], i) => ({
+function demoSquad(k: number, hero = false, ult = 0, only = '', recruits: string[] = []): BrotherState[] {
+  const squad: BrotherState[] = ROLES.filter(([r]) => !only || r === only || r === 'dingMen').map(([role, s], i): BrotherState => ({
     id: hero && i === 3 ? 'player' : `demo${i}`, kind: 'recruit', role, level: ult > 1 ? 10 : 1, loyalty: 60, breakthroughs: ult > 2 ? [10] : [], gear: {}, assignment: { kind: 'squad' },
     baseStats: { attack: s.attack * k, vitality: s.vitality * k, agility: s.agility * k, wisdom: s.wisdom * k },
     ...(ult > 0 ? { ult: ultsOf(role, defaultData)[ult - 1] } : {}),
   }));
+  for (const id of recruits) {
+    const rc = defaultData.gacha.recruits.find((r) => r.id === id);
+    const b = rc && squad.find((x) => x.role === rc.role && x.kind === 'recruit');
+    if (rc && b) Object.assign(b, { kind: 'gacha' as const, gacha: { recruitId: rc.id, rarity: rc.rarity, stars: 1 } });
+  }
+  return squad;
 }
 
 export async function runBattleDemo(root: HTMLElement, params: URLSearchParams): Promise<void> {
@@ -37,8 +44,9 @@ export async function runBattleDemo(root: HTMLElement, params: URLSearchParams):
   const hero = params.get('player') === '1';
   const ult = Number(params.get('ults') ?? 0);
   const only = params.get('only') ?? '';
-  state.brothers = demoSquad(k, hero, ult, only);
-  while (squadPower(state.brothers, data) < ratio * enemyPowerAt(node, data) && k < 5000) state.brothers = demoSquad((k *= 1.05), hero, ult, only);
+  const recruits = (params.get('recruit') ?? '').split(',').filter(Boolean);
+  state.brothers = demoSquad(k, hero, ult, only, recruits);
+  while (squadPower(state.brothers, data) < ratio * enemyPowerAt(node, data) && k < 5000) state.brothers = demoSquad((k *= 1.05), hero, ult, only, recruits);
   state.settings.autoUltimate = params.get('auto') === '1';
   if (params.get('cleared')) state.turf[nodeId] = { owned: true, cleared: true };
   const w = params.get('weather');

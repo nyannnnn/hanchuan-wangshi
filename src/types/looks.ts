@@ -15,6 +15,8 @@ export interface LookSpec {
   palette: string;
   /** A broader build (drawn 12% wider). */
   heavy: boolean;
+  /** S21: a bigger body overall (1.18 = a head taller). */
+  big?: number;
 }
 
 export interface LookArt {
@@ -42,7 +44,9 @@ export interface LooksFile extends DataNote {
     enemyHead: string[];
     enemyAcc: string[];
   };
-  gacha: Record<string, { head: string; acc: string[]; outer?: string; heavy?: boolean }>;
+  /** S21: outerwear only hand-picked recruits wear (kept apart from pools.outer so the id-hashed picks never shift). */
+  handOuter?: LookOuter[];
+  gacha: Record<string, { head: string; acc: string[]; outer?: string; heavy?: boolean; big?: number; weapon?: string }>;
   /** Roles whose sheet already holds a weapon in its hand. */
   roleBaked: string[];
 }

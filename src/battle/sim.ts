@@ -143,7 +143,7 @@ interface Fighter {
 }
 
 /** Ultimate effect kinds the S20 rework added; each is handled in castSpecial. */
-const SPECIAL_KINDS = new Set(['aoe_damage', 'bleed', 'execute', 'bounty', 'plan_allies', 'heal_allies', 'energy_drain', 'counter_stance', 'cleanse', 'knockback']);
+const SPECIAL_KINDS = new Set(['aoe_damage', 'bleed', 'execute', 'bounty', 'plan_allies', 'heal_allies', 'energy_drain', 'counter_stance', 'cleanse', 'knockback', 'volley', 'pierce']);
 
 export class Battle {
   readonly events: BattleEvent[] = [];
@@ -452,6 +452,47 @@ export class Battle {
         }
         const live = targets.filter((o) => o.alive);
         if (live.length && num('stun', 0) > 0) this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'stun', targets: ids(live), duration: num('stun', 0), value: 0 });
+        // S21 extras: bleed on every survivor, a short team damage reduction, and energy drain
+        if (live.length && num('bleed', 0) > 0) {
+          for (const o of live) this.applyBleed(f, o, num('bleed', 0), num('bleedSeconds', 4), num('tick', 0.5), false);
+          this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'bleed', targets: ids(live), duration: num('bleedSeconds', 4), value: num('bleed', 0) });
+        }
+        if (num('reduce', 0) > 0) {
+          this.reduceUntil[f.def.side] = this.time + num('reduceSeconds', 4);
+          this.reduceValue[f.def.side] = num('reduce', 0);
+          this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'reduce_damage_allies', targets: ids(allies), duration: num('reduceSeconds', 4), value: num('reduce', 0) });
+        }
+        if (num('drain', 0) > 0) this.drainEnergy(f, foes, num('drain', 0), num('gain', 0));
+        break;
+      }
+      case 'volley': {
+        // a rapid volley: every shot picks a random enemy, shots at weakened enemies hit harder
+        const first = this.pickTarget(f, true);
+        if (!first) return;
+        const thr = num('threshold', 0.4);
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: [first.def.id] });
+        let target: Fighter | null = first;
+        for (let i = 0; i < Math.max(1, s.hits) && target; i++) {
+          this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
+          const weak = target.hp / target.maxHp <= thr;
+          this.hit(f, target, s.mSkill, s.id, false, { mult: weak ? num('mult', 1) : undefined, executed: weak });
+          target = this.pickTarget(f, true);
+        }
+        break;
+      }
+      case 'pierce': {
+        // one shot down the busiest lane: everything standing in it is hit, front first, and thrown back
+        if (!foes.length) return;
+        const lanes = new Map<number, Fighter[]>();
+        for (const o of foes) lanes.set(o.def.slot, [...(lanes.get(o.def.slot) ?? []), o]);
+        const lane = [...lanes.values()].reduce((best, l) => (l.length > best.length || (l.length === best.length && l.reduce((a, o) => a + o.def.stats.attack, 0) > best.reduce((a, o) => a + o.def.stats.attack, 0)) ? l : best));
+        const line = [...lane].sort((a, b) => (a.def.row === b.def.row ? 0 : a.def.row === 'front' ? -1 : 1));
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: ids(line) });
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: line[0].def.id, skillId: s.id });
+        line.forEach((o, i) => {
+          this.hit(f, o, s.mSkill * Math.pow(num('falloff', 1), i), s.id, false, { aoe: true });
+          if (o.alive && e.value > 0) o.gauge -= e.value;
+        });
         break;
       }
       case 'bleed': {
@@ -459,11 +500,13 @@ export class Battle {
         if (!target) return;
         this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: [target.def.id] });
         this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
-        for (let i = 0; i < Math.max(1, s.hits) && target.alive; i++) this.hit(f, target, s.mSkill, s.id);
+        const stack = num('stack', 0) > 0;
+        for (let i = 0; i < Math.max(1, s.hits) && target.alive; i++) {
+          this.hit(f, target, s.mSkill, s.id);
+          if (stack && target.alive) this.applyBleed(f, target, e.value, e.duration, num('tick', 0.5), true, num('stack', 0));
+        }
         if (target.alive) {
-          const tick = num('tick', 0.5);
-          const perTick = Math.max(1, Math.round(((f.attack * e.value * 100) / (100 + target.def.stats.vitality)) * tick));
-          target.bleed = { until: this.time + e.duration, next: round(this.time + tick), perTick, tick, by: f.def.id };
+          if (!stack) this.applyBleed(f, target, e.value, e.duration, num('tick', 0.5), false);
           this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'bleed', targets: [target.def.id], duration: e.duration, value: e.value });
         }
         break;
@@ -538,6 +581,20 @@ export class Battle {
         f.counterReflect = e.value;
         f.counterReduce = num('reduce', 0);
         f.tauntUntil = f.counterUntil; // the stance draws every blow to the caster
+        if (s.mSkill > 0 || num('push', 0) > 0) {
+          // S21: the stance opens with a shove: the row is hit (if the 绝技 deals damage) and thrown back
+          const row = this.pickFoes(foes, p.row);
+          if (row.length) {
+            this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: ids(row) });
+            this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: row[0].def.id, skillId: s.id });
+            for (const o of row) {
+              if (s.mSkill > 0) this.hit(f, o, s.mSkill, s.id, false, { aoe: true });
+              if (o.alive) o.gauge -= num('push', 0);
+            }
+            this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: e.kind, targets: [f.def.id], duration: e.duration, value: e.value });
+            break;
+          }
+        }
         this.skillWithEffect(f, s, [f]);
         break;
       }
@@ -548,6 +605,14 @@ export class Battle {
         break;
       }
     }
+  }
+
+  /** Starts (or, with `stack`, adds to) a bleed: `share` of the caster's 武力 per second, softened by the target's 体魄. */
+  private applyBleed(f: Fighter, target: Fighter, share: number, seconds: number, tick: number, stacking: boolean, maxStacks = 1): void {
+    const one = Math.max(1, Math.round(((f.attack * share * 100) / (100 + target.def.stats.vitality)) * tick));
+    const cur = target.bleed;
+    const perTick = stacking && cur ? Math.min(one * Math.max(1, maxStacks), cur.perTick + one) : one;
+    target.bleed = { until: this.time + seconds, next: cur ? cur.next : round(this.time + tick), perTick, tick, by: f.def.id };
   }
 
   /** Takes up to `amount` energy from each enemy; `gain` of the total goes to the caster's team (bar units). */

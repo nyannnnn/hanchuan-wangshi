@@ -191,10 +191,12 @@ export function gachaUnitMods(b: BrotherState, data: GameData): GachaUnitMods {
   const info = b.gacha;
   if (b.kind !== 'gacha' || !info) return {};
   const mods: GachaUnitMods = { tint: rarityOf(data, info.rarity).tint };
-  const p = passiveOf(data, recruitOf(data, info.recruitId)?.passive);
+  const recruit = recruitOf(data, info.recruitId);
+  if (recruit?.signature) mods.ultimateId = recruit.signature;
+  const p = passiveOf(data, recruit?.passive);
   if (!p) return mods;
   const v = passiveValue(p, info.stars);
-  if (p.kind === 'ultimate' && p.params.skillId) mods.ultimateId = p.params.skillId;
+  if (p.kind === 'ultimate' && p.params.skillId && !recruit?.signature) mods.ultimateId = p.params.skillId;
   else if (p.kind === 'lifesteal') mods.lifesteal = v / 100;
   else if (p.kind === 'firstStrike') mods.firstStrikeGauge = Math.min(1, v / 100);
   return mods;

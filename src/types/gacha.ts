@@ -44,6 +44,8 @@ export interface RecruitDef {
   role: string;
   rarity: string;
   passive?: string;
+  /** S21: a fixed signature 绝技 (skill id) for recruits whose passive is something else (rares). Legends use an 'ultimate' passive instead. */
+  signature?: string;
   /** One line of street flavour; generic, never plot. */
   blurb: string;
 }

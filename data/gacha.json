@@ -205,6 +205,42 @@
       "params": {
         "skillId": "sig_tiesuanpan"
       }
+    },
+    {
+      "id": "p_sig_tieta",
+      "name": "压顶",
+      "text": "绝技变为「泰山压顶」",
+      "kind": "ultimate",
+      "params": {
+        "skillId": "sig_tieta"
+      }
+    },
+    {
+      "id": "p_sig_duyanlong",
+      "name": "盒子炮",
+      "text": "绝技变为「盒子炮」",
+      "kind": "ultimate",
+      "params": {
+        "skillId": "sig_duyanlong"
+      }
+    },
+    {
+      "id": "p_sig_liehu",
+      "name": "穿膛",
+      "text": "绝技变为「猎枪穿膛」",
+      "kind": "ultimate",
+      "params": {
+        "skillId": "sig_liehu"
+      }
+    },
+    {
+      "id": "p_sig_yemaozi",
+      "name": "夜行",
+      "text": "绝技变为「夜袭」",
+      "kind": "ultimate",
+      "params": {
+        "skillId": "sig_yemaozi"
+      }
     }
   ],
   "recruits": [
@@ -330,6 +366,74 @@
       "rarity": "legend",
       "passive": "p_sig_tiesuanpan",
       "blurb": "银子过他手，一个子儿也飞不了。"
+    },
+    {
+      "id": "tieta",
+      "name": "铁塔",
+      "role": "dingMen",
+      "rarity": "legend",
+      "passive": "p_sig_tieta",
+      "blurb": "往那一站，门框都矮了半截。"
+    },
+    {
+      "id": "duyanlong",
+      "name": "独眼龙",
+      "role": "junShi",
+      "rarity": "legend",
+      "passive": "p_sig_duyanlong",
+      "blurb": "一只眼看人，比两只眼都准。"
+    },
+    {
+      "id": "liehu",
+      "name": "猎户",
+      "role": "daShou",
+      "rarity": "legend",
+      "passive": "p_sig_liehu",
+      "blurb": "山里长大的，枪响一声，只用一发。"
+    },
+    {
+      "id": "yemaozi",
+      "name": "夜猫子",
+      "role": "shenShou",
+      "rarity": "legend",
+      "passive": "p_sig_yemaozi",
+      "blurb": "白天不见人，夜里满街走。"
+    },
+    {
+      "id": "dajinlian",
+      "name": "大金链",
+      "role": "zhangFang",
+      "rarity": "rare",
+      "passive": "p_brain",
+      "signature": "sig_dajinlian",
+      "blurb": "脖子上的比兜里的还沉。"
+    },
+    {
+      "id": "fenggou",
+      "name": "疯狗",
+      "role": "shenShou",
+      "rarity": "rare",
+      "passive": "p_leech",
+      "signature": "sig_fenggou",
+      "blurb": "红了眼谁也不认，先咬再说。"
+    },
+    {
+      "id": "shinianzi",
+      "name": "石碾子",
+      "role": "dingMen",
+      "rarity": "rare",
+      "passive": "p_tough",
+      "signature": "sig_shinianzi",
+      "blurb": "慢是慢点，碾过去就是一条道。"
+    },
+    {
+      "id": "paozhang",
+      "name": "炮仗",
+      "role": "junShi",
+      "rarity": "rare",
+      "passive": "p_first",
+      "signature": "sig_paozhang",
+      "blurb": "点着就炸，全凭一股子脾气。"
     }
   ]
 }

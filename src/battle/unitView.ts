@@ -121,6 +121,8 @@ export class UnitView {
   readonly status = new Map<string, number>();
   /** S20 hat, accessories and weapon sprites riding on the sheet's anchors */
   private looks: LookRig | null = null;
+  private readonly buildX: number;
+  private readonly buildY: number;
   /** projectile art of a ranged unit (coin, firecracker, bottle, lime) */
   get projectile(): string | undefined { return this.lookSpec?.weapon; }
   private lookSpec: import('../types').LookSpec | undefined;
@@ -134,7 +136,9 @@ export class UnitView {
     this.sheet = v.palette ? variantSheet(sheet, v.palette) : sheet; // S17: per-brother colour variant
     sheet = this.sheet;
     this.scale = opts.scale ?? 1;
-    this.heightPx = Math.round(sheet.height * this.scale);
+    this.buildX = (v.look?.heavy ? 1.12 : 1) * (v.look?.big ?? 1); // a broader and/or taller build (S20 heavy, S21 big)
+    this.buildY = v.look?.big ?? 1;
+    this.heightPx = Math.round(sheet.height * this.scale * this.buildY);
     this.dirSign = v.side === 'enemy' ? -1 : 1;
     this.sil = silhouettes(sheet);
     this.ranged = v.role === 'junShi' || v.role === 'zhangFang';
@@ -195,8 +199,7 @@ export class UnitView {
     this.baseTint = sheet.anims ? v.tint ?? 0xffffff : this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
     this.sprite.tint = this.baseTint;
     this.body.addChild(this.sprite);
-    const heavy = v.look?.heavy ? 1.12 : 1; // a broader build
-    this.body.scale.set(this.dirSign * this.scale * heavy, this.scale); // sheets face right; enemies are mirrored
+    this.body.scale.set(this.dirSign * this.scale * this.buildX, this.scale * this.buildY); // sheets face right; enemies are mirrored
     if (v.look && sheet.anims) {
       this.looks = new LookRig(this.body, sheet, v.look);
       this.looks.setFrame(0, sheet.width, sheet.height);
@@ -386,7 +389,7 @@ export class UnitView {
     // squash and stretch around the feet, snapped so the drawn size is a whole number of pixels
     const w = this.sheet.width;
     const h = this.sheet.height;
-    this.body.scale.set(this.dirSign * quantScale(w, this.scale * this.sqx), quantScale(h, this.scale * this.sqy));
+    this.body.scale.set(this.dirSign * quantScale(w, this.scale * this.buildX * this.sqx), quantScale(h, this.scale * this.buildY * this.sqy));
   }
 
   setBarsVisible(v: boolean): void {

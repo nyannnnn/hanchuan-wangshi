@@ -65,9 +65,9 @@ export class LookRig {
       body.addChild(s);
       this.pieces.push({ sprite: s, art, anchor, rotate });
     };
-    add(look.extra, look.extra === 'stripe' || look.extra === 'zip' ? 'torso' : 'neck', false);
+    add(look.extra, L.art[look.extra ?? '']?.slot === 'torso' ? 'torso' : 'neck', false);
     if (look.weapon) add(look.weapon, 'hand', true);
-    for (const a of look.acc) add(a, L.art[a]?.slot === 'neck' ? 'neck' : 'head', false);
+    for (const a of look.acc) add(a, L.art[a]?.slot === 'neck' ? 'neck' : L.art[a]?.slot === 'torso' ? 'torso' : 'head', false);
     add(look.head === 'none' ? undefined : look.head, 'head', false);
   }
 

@@ -56,7 +56,7 @@ describe('绝技 choice', () => {
     expect(chooseUlt(s, 'b', 'feidao_yu', D).ok).toBe(false);
   });
   it('every 绝技 of every role and legend runs in the simulator without throwing', () => {
-    const ids = [...D.roles.roles.flatMap((r) => r.ultimates), 'sig_guandonghu', 'sig_guosanfeng', 'sig_tiesuanpan'];
+    const ids = [...D.roles.roles.flatMap((r) => r.ultimates), 'sig_guandonghu', 'sig_guosanfeng', 'sig_tiesuanpan', ...D.gacha.recruits.map((r) => r.signature ?? '').filter(Boolean), ...D.skills.skills.filter((s) => s.id.startsWith('sig_')).map((s) => s.id)];
     for (const id of ids) {
       const role = D.skills.skills.find((s) => s.id === id)!.role;
       const foes = [dummy({ row: 'front', slot: 0 }), dummy({ row: 'back', slot: 0, stats: st(30, 800, 1, 1) })];

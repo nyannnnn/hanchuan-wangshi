@@ -506,6 +506,170 @@
           "drain": 40
         }
       }
+    },
+    {
+      "id": "sig_tieta",
+      "name": "泰山压顶",
+      "kind": "ultimate",
+      "role": "dingMen",
+      "description": "Ground slam: front row hit and stunned, the team takes less for a moment",
+      "cooldown": 0,
+      "mSkill": 1.9,
+      "hits": 0,
+      "effect": {
+        "kind": "aoe_damage",
+        "duration": 0,
+        "value": 0,
+        "params": {
+          "row": "front",
+          "stun": 1.3,
+          "push": 0.7,
+          "reduce": 0.3,
+          "reduceSeconds": 4
+        }
+      }
+    },
+    {
+      "id": "sig_duyanlong",
+      "name": "盒子炮",
+      "kind": "ultimate",
+      "role": "junShi",
+      "description": "Pistol: six rapid shots at random enemies, extra damage on the weakened (slow to charge)",
+      "cooldown": 0,
+      "mSkill": 0.8,
+      "hits": 6,
+      "charge": 1.6,
+      "gun": true,
+      "effect": {
+        "kind": "volley",
+        "duration": 0,
+        "value": 0,
+        "params": {
+          "threshold": 0.4,
+          "mult": 1.8
+        }
+      }
+    },
+    {
+      "id": "sig_liehu",
+      "name": "猎枪穿膛",
+      "kind": "ultimate",
+      "role": "daShou",
+      "description": "Hunting rifle: one piercing shot through a whole line, huge damage and knockback (slow to charge)",
+      "cooldown": 0,
+      "mSkill": 3.2,
+      "hits": 1,
+      "charge": 1.8,
+      "gun": true,
+      "effect": {
+        "kind": "pierce",
+        "duration": 0,
+        "value": 0.9,
+        "params": {
+          "falloff": 0.9
+        }
+      }
+    },
+    {
+      "id": "sig_yemaozi",
+      "name": "夜袭",
+      "kind": "ultimate",
+      "role": "shenShou",
+      "description": "Blinks behind the back row, heavy hits and bleeding on each",
+      "cooldown": 0,
+      "mSkill": 1.8,
+      "hits": 0,
+      "effect": {
+        "kind": "aoe_damage",
+        "duration": 0,
+        "value": 0,
+        "params": {
+          "row": "back",
+          "bleed": 0.3,
+          "bleedSeconds": 5,
+          "tick": 0.5
+        }
+      }
+    },
+    {
+      "id": "sig_dajinlian",
+      "name": "撒金",
+      "kind": "ultimate",
+      "role": "zhangFang",
+      "description": "Throws coins over the enemy and drains their energy",
+      "cooldown": 0,
+      "mSkill": 1.0,
+      "hits": 0,
+      "effect": {
+        "kind": "aoe_damage",
+        "duration": 0,
+        "value": 0,
+        "params": {
+          "row": "all",
+          "drain": 35,
+          "gain": 0.3,
+          "ranged": 1
+        }
+      }
+    },
+    {
+      "id": "sig_fenggou",
+      "name": "疯咬",
+      "kind": "ultimate",
+      "role": "shenShou",
+      "description": "A frenzy of bites, each one adds to the bleeding",
+      "cooldown": 0,
+      "mSkill": 0.55,
+      "hits": 5,
+      "effect": {
+        "kind": "bleed",
+        "duration": 5,
+        "value": 0.2,
+        "params": {
+          "tick": 0.5,
+          "stack": 4
+        }
+      }
+    },
+    {
+      "id": "sig_shinianzi",
+      "name": "碾过去",
+      "kind": "ultimate",
+      "role": "dingMen",
+      "description": "Rolls over the front row and throws it back, then braces and returns part of every blow",
+      "cooldown": 0,
+      "mSkill": 0.8,
+      "hits": 0,
+      "effect": {
+        "kind": "counter_stance",
+        "duration": 5,
+        "value": 0.45,
+        "params": {
+          "reduce": 0.3,
+          "row": "front",
+          "push": 0.8
+        }
+      }
+    },
+    {
+      "id": "sig_paozhang",
+      "name": "满地红",
+      "kind": "ultimate",
+      "role": "junShi",
+      "description": "Firecrackers all over the field, everyone is dazed",
+      "cooldown": 0,
+      "mSkill": 1.25,
+      "hits": 0,
+      "effect": {
+        "kind": "aoe_damage",
+        "duration": 0,
+        "value": 0,
+        "params": {
+          "row": "all",
+          "stun": 1.0,
+          "ranged": 1
+        }
+      }
     }
   ]
 }
