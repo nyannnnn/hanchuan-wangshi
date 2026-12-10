@@ -1,0 +1,65 @@
+[
+ {
+  "id": "hunhun",
+  "name": "混混",
+  "kit": "shenShou",
+  "lookType": "e1_hunhun",
+  "ai": "brawler",
+  "hitsToKill": 4,
+  "speed": 42,
+  "windup": 0.45,
+  "recover": 0.45,
+  "cooldown": [
+   0.5,
+   1.1
+  ],
+  "dmgPct": 0.16,
+  "reach": 30
+ },
+ {
+  "id": "daoshou",
+  "name": "刀手",
+  "kit": "daShou",
+  "lookType": "e1_dashou",
+  "ai": "lunge",
+  "hitsToKill": 5,
+  "speed": 66,
+  "windup": 0.5,
+  "recover": 0.6,
+  "cooldown": [
+   0.7,
+   1.4
+  ],
+  "dmgPct": 0.24,
+  "reach": 30,
+  "lunge": {
+   "speed": 330,
+   "dur": 0.3
+  },
+  "weapon": "knife"
+ },
+ {
+  "id": "pingzi",
+  "name": "扔瓶子的",
+  "kit": "junShi",
+  "lookType": "e1_hunhun",
+  "ai": "thrower",
+  "hitsToKill": 3,
+  "speed": 44,
+  "windup": 0.5,
+  "recover": 0.5,
+  "cooldown": [
+   0.9,
+   1.6
+  ],
+  "dmgPct": 0.14,
+  "reach": 0,
+  "keepAway": [
+   130,
+   190
+  ],
+  "throwFlight": 0.85,
+  "throwRadius": 16,
+  "weapon": "bottle"
+ }
+]

@@ -94,6 +94,16 @@ export function renderSettings(ui: Ui): HTMLElement {
       fxRow),
   );
 
+  // P1 prototype: the side-scrolling brawler (a separate mode; the chapter battles are untouched)
+  wrap.append(
+    h('div', 'paper block',
+      h('h2', 'block-title', t('brawl.title')),
+      h('div', 'note', t('brawl.settingsHint')),
+      btn(t('brawl.settingsBtn'), () => {
+        void import('../../brawl/launch').then((m) => m.launchBrawl(game));
+      }, { wide: true })),
+  );
+
   // export / import
   const box = h('textarea', 'codebox');
   box.setAttribute('aria-label', t('settings.codeBox'));
