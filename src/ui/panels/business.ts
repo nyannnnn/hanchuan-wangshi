@@ -1,7 +1,7 @@
 // Hub sheets: upgrade a building, build on an empty slot, pick its manager.
 import {
   availableBusinesses, businessIncome, storyIncomeMultiplier, businessUpgradeCost, findBusiness, freeSlots, incomeOf, isOpen,
-  managerBonus, upgradeBusiness, upgradeCost, visualStage, assign,
+  managerBonus, upgradeBusiness, upgradeCost, visualStage, assign, currentEraNumber,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
 import { btn, buyFx, failText, h, incomeUpFx, toast, refuse } from '../dom';
@@ -122,6 +122,28 @@ export function openBuildSheet(ui: Ui): void {
         }, { kind: 'primary', sub: formatMoney(cost), disabled: !afford, reason: t('toast.noMoney') }),
       ),
     );
+  }
+  if (options.length === 0) {
+    const era = currentEraNumber(state, data);
+    const next = data.businesses.businesses.filter((b) => b.era === era + 1 && !state.businesses[b.id]);
+    if (next.length) body.append(h('div', 'note', t('hub.allBuilt')));
+    for (const def of next) {
+      body.append(h('div', 'row locked',
+        h('div', 'row-main', h('div', 'row-title', def.name),
+          h('div', 'row-sub', `${t('hub.income')} ${t('hub.incomeShort', { amount: formatRate(businessIncome(def, 1, 0, data)) })}`)),
+        btn(t('hub.lockedBiz'), () => undefined, { sub: t('hub.unlockEra', { era: def.era }), disabled: true, reason: t('hub.unlockEra', { era: def.era }) })));
+    }
+  }
+  if (options.length === 0) {
+    const era = currentEraNumber(state, data);
+    const next = data.businesses.businesses.filter((b) => b.era === era + 1 && !state.businesses[b.id]);
+    if (next.length) body.append(h('div', 'note', t('hub.allBuilt')));
+    for (const def of next) {
+      body.append(h('div', 'row locked',
+        h('div', 'row-main', h('div', 'row-title', def.name),
+          h('div', 'row-sub', `${t('hub.income')} ${t('hub.incomeShort', { amount: formatRate(businessIncome(def, 1, 0, data)) })}`)),
+        btn(t('hub.lockedBiz'), () => undefined, { sub: t('hub.unlockEra', { era: def.era }), disabled: true, reason: t('hub.unlockEra', { era: def.era }) })));
+    }
   }
   shell.openSheet(body);
 }
