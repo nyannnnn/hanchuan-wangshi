@@ -1,7 +1,7 @@
 // Turf node sheet (enemy power vs squad power, fight or sweep) and the battle result modal.
 import { canSweep, enemyTraitsOf } from '../../battle';
 import {
-  canAttack, enemyPowerAt, findNode, guardsOf, nodeIncomePerSec, nodeRewardFame, nodeRewardMoney, squadMembers,
+  canAttack, collectorBonus, enemyPowerAt, findNode, guardsOf, nodeIncomePerSec, nodeRewardFame, nodeRewardMoney, squadMembers,
   squadPower, sweepReward, districtEra, currentEraNumber,
 } from '../../systems';
 import { formatCnNumber, formatMoney } from '../../systems/format';
@@ -9,6 +9,7 @@ import type { BattleReport } from '../../types';
 import { dropsStrip } from '../gearui';
 import { launchBattle } from '../battleLauncher';
 import type { Ui } from '../context';
+import { jobBonusText } from '../pickers';
 import { btn, h, toast } from '../dom';
 import { t } from '../i18n';
 import { brotherName, formatRate, nodeName } from '../names';
@@ -38,6 +39,7 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
     const statusKey = pending ? 'turf.statusPending' : owned ? 'turf.statusOwned' : attackable.ok ? 'turf.statusOpen' : 'turf.statusLocked';
     const sweepOk = canSweep(state, nodeId, data);
     const guards = guardsOf(state, nodeId);
+    const collectors = state.brothers.filter((b) => b.assignment.kind === 'collector' && b.assignment.nodeId === nodeId);
     const canFight = (attackable.ok || pending) && squad.length > 0;
     const fightReason = squad.length === 0
       ? t('turf.emptySquad')
@@ -71,8 +73,9 @@ export function openNodeSheet(ui: Ui, nodeId: string, onClose?: () => void): voi
       traits.length ? traitBox : null,
       kv(owned ? t('turf.sweepReward') : t('turf.reward'),
         `${formatMoney(owned ? sweepReward(node, data).money : nodeRewardMoney(node, data))} · ${t('turf.gainFame', { amount: formatCnNumber(Math.round(owned ? sweepReward(node, data).fame : nodeRewardFame(node, data))) })}`),
-      owned ? kv(t('turf.income'), t('hub.incomeShort', { amount: formatRate(nodeIncomePerSec(node, data)) })) : null,
-      owned ? kv(t('turf.guards'), guards.length ? guards.map((g) => brotherName(state, g, data)).join('、') : t('turf.noGuards')) : null,
+      owned ? kv(t('turf.income'), t('hub.incomeShort', { amount: formatRate(nodeIncomePerSec(node, data) * (1 + collectorBonus(state, nodeId, data))) })) : null,
+      owned ? kv(t('turf.guards'), guards.length ? guards.map((g) => `${brotherName(state, g, data)} (${jobBonusText(g, 'guard', data)})`).join('、') : t('turf.noGuards')) : null,
+      owned ? kv(t('jobs.name.collector'), collectors.length ? collectors.map((g) => `${brotherName(state, g, data)} (${jobBonusText(g, 'collector', data)})`).join('、') : t('jobs.noCollector')) : null,
       h('div', 'btn-row',
         btn(pending ? t('turf.defend') : t('turf.fight'), async () => {
           shell.closeSheet();

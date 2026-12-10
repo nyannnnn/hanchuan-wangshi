@@ -378,3 +378,11 @@
 .login-day.today { border-color: var(--amber, #f9c22b); box-shadow: 0 0 0 1px var(--amber, #f9c22b) inset; }
 .login-day.big { border-color: var(--teal, #6fd3d3); }
 .login-day-r { display: flex; justify-content: center; align-items: center; gap: 2px; margin-top: 2px; }
+
+/* S20: income-up float, job rows */
+.income-up { position: absolute; z-index: 90; pointer-events: none; color: #91db69; font-weight: 800; font-size: 18px; text-shadow: 0 1px 0 #10300c, 0 0 6px rgba(145, 219, 105, 0.6); white-space: nowrap; }
+.job-chip { display: inline-block; padding: 1px 6px; margin-left: 6px; font-size: 11px; border: 1px solid currentColor; opacity: 0.9; }
+.job-chip.spec { color: #f9c22b; }
+.job-chip.idle { color: #ef7d57; }
+.worker-line { font-size: 13px; line-height: 1.5; }
+.bcard-state.is-idle { background: #ef7d57; color: #2e222f; }

@@ -1,6 +1,6 @@
 // 兄弟 tab: roster grid with portrait cards (tap one to open the character view), the bag, and recruiting 小弟.
 import {
-  activeSynergies, currentEra, getFormation, recruit, recruitCost, recruitableRoles, roleWeight, slotRow, squadMembers, squadPower, gachaCard,
+  activeSynergies, jobTotals, currentEra, getFormation, recruit, recruitCost, recruitableRoles, roleWeight, slotRow, squadMembers, squadPower, gachaCard,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
 import type { Ui } from '../context';
@@ -42,7 +42,7 @@ function renderRoster(ui: Ui): HTMLElement {
   wrap.append(
     h('div', 'sign page-head',
       h('h1', 'page-title', t('brothers.title')),
-      h('div', 'page-sub', `${t('brothers.squadCount', { n: squad.length, max: data.battle.squadMax })} · ${t('brothers.squadPower', { power: Math.round(squadPower(squad, data)) })}`)),
+      h('div', 'page-sub', `${t('brothers.squadCount', { n: squad.length, max: data.battle.squadMax })} · ${t('brothers.squadPower', { power: Math.round(squadPower(squad, data)) })} · ${t('jobs.totals', { filled: jobTotals(state, data).filled, slots: jobTotals(state, data).slots })}`)),
   );
   if (state.brothers.length === 0) wrap.append(h('div', 'paper empty', t('brothers.empty')));
   const grid = h('div', 'roster');
@@ -51,7 +51,7 @@ function renderRoster(ui: Ui): HTMLElement {
     const gc = b.kind === 'gacha' ? gachaCard(b, data) : null;
     const roleIdx = Math.max(0, data.roles.roles.findIndex((r) => r.id === b.role));
     const thumb = brotherPortrait(state, data, b, 'portrait thumb');
-    thumb.append(h('span', `bcard-state tag-${b.assignment.kind}`, assignmentText(ui, b)));
+    thumb.append(h('span', `bcard-state tag-${b.assignment.kind}${b.assignment.kind === 'idle' ? ' is-idle' : ''}`, assignmentText(ui, b)));
     const card = h('button', `bcard tap role-frame rf-${roleIdx}${gc ? ' gacha-card' : ''}`,
       thumb,
       h('div', 'bcard-name', brotherName(state, b, data)),

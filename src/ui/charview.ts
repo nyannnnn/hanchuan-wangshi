@@ -4,7 +4,7 @@
 import emotes from '../../assets/vfx/emotes.json';
 import { unitFromBrother } from '../battle/squads';
 import type { BattleUnitView } from '../battle/sim';
-import type { BarkDef, BrotherState, SkillDef } from '../types';
+import type { BarkDef, BrotherState, JobId, SkillDef } from '../types';
 import {
   assign, breakthrough, breakthroughBlock, breakthroughNeed, chooseUlt, signatureUlt, ultsOf, ultSlotOpen, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
   levelCapOf, levelUp, levelUpCost, maxHp, payBrother, type GameData,
@@ -15,11 +15,11 @@ import { assetUrl, hasAsset } from '../scenes/common';
 import { hashId } from '../core/hash';
 import { CharStage } from './charStage';
 import type { Ui } from './context';
-import { btn, buyFx, failText, h, refuse, toast } from './dom';
+import { btn, buyFx, failText, h, incomeUpFx, refuse, toast } from './dom';
 import { itemIconEl, itemTitle, itemLines, openBag, setBlock, takeOff } from './gearui';
 import { t } from './i18n';
 import { brotherName, brotherTitle } from './names';
-import { assignmentText, loyaltyBar, openPicker } from './pickers';
+import { assignmentText, jobBonusText, loyaltyBar, openPicker } from './pickers';
 import { brotherPortraitId, iconImg, rarityStyle, starsEl } from './portraits';
 import { playSfx } from './sound';
 import { openGoals } from './panels/goals';
@@ -39,6 +39,11 @@ function ultText(skill: SkillDef, data: GameData): string {
   }
   void data;
   return t(`char.effect.${KNOWN_EFFECTS.includes(e.kind) ? e.kind : 'other'}`, vars);
+}
+
+/** The job this 兄弟's role does best. */
+function specialtyJob(b: BrotherState, data: GameData): JobId {
+  return (Object.entries(data.jobs.jobs).find(([, d]) => d.specialty === b.role)?.[0] ?? 'manager') as JobId;
 }
 
 const SWIPE_COMMIT = 56;
@@ -391,6 +396,12 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       const away = c.assignment.kind === 'favor';
       const mk = (label: string, active: boolean, run: () => void) => btn(label, away ? () => {} : run, { kind: active ? 'primary' : 'plain', disabled: away, reason: t('brothers.away') });
       const set = (a: BrotherState['assignment']) => { const r = assign(state, c.id, a, data); if (r.ok) done(t('brothers.assigned')); else refuse(failText(r.reason)); };
+      const setGlobal = (job: 'planner' | 'runner') => {
+        const r = assign(state, c.id, { kind: job }, data);
+        if (!r.ok) return refuse(failText(r.reason));
+        incomeUpFx(jobBonusText(c, job, data));
+        done(t('brothers.assigned'));
+      };
       body.append(h('div', 'cv-card plate',
         h('h3', 'cv-h', t('char.assignTitle')),
         h('div', 'cv-note', assignmentText(ui, c)),
@@ -398,7 +409,11 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
           mk(t('brothers.idle'), c.assignment.kind === 'idle', () => set({ kind: 'idle' })),
           mk(t('brothers.squad'), c.assignment.kind === 'squad', () => set({ kind: 'squad' })),
           mk(t('brothers.manager'), c.assignment.kind === 'manager', () => openPicker(ui, c, 'manager', done)),
-          mk(t('brothers.guard'), c.assignment.kind === 'guard', () => openPicker(ui, c, 'guard', done))),
+          mk(t('brothers.guard'), c.assignment.kind === 'guard', () => openPicker(ui, c, 'guard', done)),
+          mk(t('jobs.name.collector'), c.assignment.kind === 'collector', () => openPicker(ui, c, 'collector', done)),
+          mk(t('jobs.name.planner'), c.assignment.kind === 'planner', () => setGlobal('planner')),
+          mk(t('jobs.name.runner'), c.assignment.kind === 'runner', () => setGlobal('runner'))),
+        h('div', 'cv-note', t('jobs.specialty', { job: t(`jobs.name.${specialtyJob(c, data)}`), bonus: jobBonusText(c, specialtyJob(c, data), data) })),
         away ? h('div', 'cv-note', t('brothers.away')) : null));
     }
     redraw();

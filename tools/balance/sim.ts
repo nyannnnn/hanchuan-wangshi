@@ -271,6 +271,12 @@ export function runProfile(opts: RunOptions): RunResult {
     // manager pool keeps this model of the gacha from silently adding income through the +15 % manager bonus
     const mgrs = [...free.filter((b) => b.role === 'zhangFang' && b.kind !== 'gacha'), ...fighters.slice(data.battle.squadMax).filter((b) => b.kind !== 'gacha')];
     mgrs.forEach((b, i) => { if (bizByIncome[i]) assign(state, b.id, { kind: 'manager', businessId: bizByIncome[i] }, data); });
+    // S20 jobs: hands left over collect protection money at the richest nodes, then sit on the planning desk
+    const owned = data.turf.nodes.filter((n) => state.turf[n.id]?.owned);
+    mgrs.slice(bizByIncome.length).forEach((b, i) => {
+      const n = owned[owned.length - 1 - i];
+      if (!(n && assign(state, b.id, { kind: 'collector', nodeId: n.id }, data).ok)) assign(state, b.id, { kind: 'planner' }, data);
+    });
   }
   const income1 = (id: string) => {
     const def = findBusiness(data, id)!;

@@ -1,11 +1,12 @@
 // Hub sheets: upgrade a building, build on an empty slot, pick its manager.
 import {
-  availableBusinesses, businessIncome, storyIncomeMultiplier, businessUpgradeCost, brotherPower, findBusiness, freeSlots, incomeOf, isOpen,
+  availableBusinesses, businessIncome, storyIncomeMultiplier, businessUpgradeCost, findBusiness, freeSlots, incomeOf, isOpen,
   managerBonus, upgradeBusiness, upgradeCost, visualStage, assign,
 } from '../../systems';
 import { formatMoney } from '../../systems/format';
-import { btn, buyFx, failText, h, toast, refuse } from '../dom';
+import { btn, buyFx, failText, h, incomeUpFx, toast, refuse } from '../dom';
 import type { Ui } from '../context';
+import { jobBonusText } from '../pickers';
 import { t } from '../i18n';
 import { brotherName, durationText, formatRate, brotherTitle } from '../names';
 import { sheetHeader } from '../shell';
@@ -43,7 +44,8 @@ export function openBusinessSheet(ui: Ui, id: string): void {
       kv(t('hub.income'), t('hub.incomeShort', { amount: formatRate(incomeOf(game.state, id, game.now(), data)) })),
       kv(t('hub.nextIncome'), atMax ? t('hub.maxLevel') : t('hub.incomeShort', { amount: formatRate(next) })),
       kv(t('hub.stage'), `${visualStage(level, data) + 1}/${Math.floor(data.businesses.maxLevel / data.economy.businessIncomeStepEvery) + 1}`),
-      kv(t('hub.manager'), mgr ? `${brotherName(game.state, mgr, data)} (${brotherTitle(data, mgr, game.state)})` : t('hub.noManager')),
+      kv(t('hub.manager'), mgr ? `${brotherName(game.state, mgr, data)} (${brotherTitle(data, mgr, game.state)}) · ${jobBonusText(mgr, 'manager', data)}` : t('hub.noManager')),
+      mgr ? null : h('div', 'note', t('jobs.idleBest', { n: Math.round((data.jobs.jobs.manager.bonus ?? 0) * 100) })),
       h('div', 'btn-row',
         atMax
           ? btn(t('hub.maxLevel'), () => {}, { disabled: true, wide: true })
@@ -81,10 +83,11 @@ function openManagerPicker(ui: Ui, id: string, back: () => void): void {
     body.append(
       h('div', 'row',
         h('div', 'row-main', h('div', 'row-title', brotherName(game.state, b, data)),
-          h('div', 'row-sub', `${brotherTitle(data, b, game.state)} · ${t('hub.level', { n: b.level })} · ${t('brothers.power')} ${Math.round(brotherPower(b, data))}${bonusKind === 'large' ? ' ★' : ''}`)),
+          h('div', 'row-sub', `${brotherTitle(data, b, game.state)} · ${t('hub.level', { n: b.level })} · ${jobBonusText(b, 'manager', data)}${bonusKind === 'large' ? ' ★' : ''}${b.assignment.kind === 'idle' ? ` · ${t('brothers.idle')}` : ''}`)),
         btn(t('brothers.manager'), () => {
           const r = assign(game.state, b.id, { kind: 'manager', businessId: id }, data);
           if (!r.ok) return refuse(failText(r.reason));
+          incomeUpFx(jobBonusText(b, 'manager', data));
           game.changed();
           back();
         }),

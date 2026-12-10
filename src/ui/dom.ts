@@ -141,6 +141,19 @@ export function toast(text: string): void {
   window.setTimeout(() => el.remove(), 2600);
 }
 
+/** Job assigned: a green "+X%" floats up from where the player tapped, with a coin sound (S20). */
+export function incomeUpFx(text: string): void {
+  playSfx('coin');
+  if (!motionOk()) return;
+  const host = document.querySelector('.shell') ?? document.body;
+  const rect = host.getBoundingClientRect();
+  const el = h('div', 'income-up', `\u25B2 ${text}`);
+  el.style.cssText = `left:${lastTap.x - rect.left}px;top:${lastTap.y - rect.top}px`;
+  host.append(el);
+  el.animate([{ transform: 'translate(-50%,0) scale(0.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-54px) scale(1)', opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.4,1)' });
+  window.setTimeout(() => el.remove(), 1150);
+}
+
 /** "+N 好烟"-style toast whose number counts up from 0 (template has {n}). */
 export function toastCount(template: string, n: number): void {
   toast(template.replace('{n}', '0'));

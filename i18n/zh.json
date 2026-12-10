@@ -184,7 +184,10 @@
       "zhangFang": "会算账，管生意赚得多，打架不行"
     },
     "protagonist": "主角",
-    "nameFallback": "{role}"
+    "nameFallback": "{role}",
+    "collects": "在 {name} 收保护费",
+    "plans": "在参谋部出主意",
+    "runs": "跑腿办事"
   },
   "turf": {
     "title": "地盘",
@@ -454,7 +457,8 @@
     "not enough smokes": "好烟不够",
     "not enough tokens": "信物不够",
     "绝技 not unlocked": "这个绝技还没解锁",
-    "signature 绝技 is fixed": "招牌绝技换不了"
+    "signature 绝技 is fixed": "招牌绝技换不了",
+    "no free job slot": "岗位满了"
   },
   "debugStory": {
     "done": "示例播放完毕",
@@ -735,5 +739,26 @@
     "bought": "买到了",
     "exchanged": "换到一个突破令",
     "tokenName": "信物"
+  },
+  "jobs": {
+    "name": {
+      "manager": "管账",
+      "guard": "看场",
+      "collector": "收保护费",
+      "planner": "参谋部",
+      "runner": "跑腿"
+    },
+    "bonusIncome": "+{n}% 收入",
+    "bonusTurf": "地盘收入 +{n}%",
+    "bonusGuard": "守地盘 +{n}%",
+    "bonusPlanner": "离线多攒 {n} 小时",
+    "bonusRunner": "跑腿快 {n}%",
+    "specialty": "最拿手：{job}（{bonus}）",
+    "idleBest": "派个管账的，这门生意多赚最多 {n}%",
+    "noCollector": "没人收",
+    "slotFree": "还有空位",
+    "slotFull": "满员了",
+    "totals": "岗位 {filled}/{slots}",
+    "idleFlag": "闲着"
   }
 }
