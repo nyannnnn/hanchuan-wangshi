@@ -360,7 +360,7 @@ describe('palette variants', () => {
     const pick = (id: string) => S.paletteIdFor({ id, kind: 'recruit' }, D);
     for (const id of ids) expect(pick(id)).toBe(pick(id));
     const seen = new Set(ids.map(pick));
-    const nonBase = D.palettes.variants.filter((v) => v.id !== 'base').length;
+    const nonBase = D.palettes.variants.filter((v) => v.id !== 'base' && !v.family).length; // S20: outerwear and gang colours come with a look
     expect(seen.size).toBe(nonBase);
     expect(seen.has('base')).toBe(false);
     expect(S.paletteIdFor({ id: 'player', kind: 'story' }, D)).toBe('base');
@@ -371,7 +371,7 @@ describe('palette variants', () => {
   it('buildAllies carries the palette and the gacha rarity tint together', () => {
     const b = bro('xd_3', 'junShi', { kind: 'gacha', gacha: { recruitId: D.gacha.recruits[0].id, rarity: 'rare', stars: 2 }, assignment: { kind: 'squad' } });
     const u = buildAllies([b], D)[0];
-    expect(u.palette).toBe(S.paletteIdFor(b, D));
+    expect(u.palette).toBe(S.lookForBrother(b, D).palette); // S20: the colours are the look's outerwear
     expect(u.tint).toBe(D.gacha.rarities.find((r) => r.id === 'rare')!.tint);
     const plain = buildAllies([bro('xd_4')], D)[0];
     expect(plain.palette).toBeDefined();

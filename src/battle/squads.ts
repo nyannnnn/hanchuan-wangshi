@@ -6,6 +6,7 @@ import { enemyPowerAt } from '../systems/turf';
 import { gachaUnitMods } from '../systems/gacha';
 import { gearUnitMods } from '../systems/gearItems';
 import { paletteIdFor } from '../systems/palettes';
+import { lookForBrother, lookForEnemy } from '../systems/looks';
 import { placeSquad, slotInRow, slotRow } from '../systems/formation';
 import { applySynergies, roleWeight } from '../systems/synergies';
 import { ultimateOf } from '../systems/ults';
@@ -34,7 +35,8 @@ export function placeRows<T extends { role: string }>(units: T[], data: GameData
 export function unitFromBrother(b: BrotherState, data: GameData): Omit<BattleUnit, 'row' | 'slot'> {
   const gm = gearUnitMods(b, data);
   const gacha = gachaUnitMods(b, data);
-  const palette = paletteIdFor(b, data);
+  const look = lookForBrother(b, data);
+  const palette = look.palette !== 'base' ? look.palette : paletteIdFor(b, data);
   return {
     id: b.id, name: b.id, side: 'ally', role: b.role, level: b.level, stats: brotherStats(b, data), ...gacha,
     // S17: gear affixes add to the gacha passives (lifesteal and gauge stack, capped at 1 for the gauge)
@@ -43,6 +45,7 @@ export function unitFromBrother(b: BrotherState, data: GameData): Omit<BattleUni
     ...(gm.energyGain ? { energyGain: gm.energyGain } : {}),
     ultimateId: ultimateOf(b, data), // S20: the chosen (or signature) 绝技
     ...(palette !== 'base' ? { palette } : {}),
+    look,
     ...(roleWeight(b, data) > 1 ? { roleWeight: roleWeight(b, data) } : {}),
   };
 }
@@ -104,6 +107,8 @@ export function buildEnemySquad(node: TurfNodeDef, data: GameData): BattleUnit[]
     id: `e${i}`, name: sp.type.name, side: 'enemy' as const, role: sp.type.roleKit, level,
     stats: statsForPower(sp.type.statWeights, level, sp.power, data), boss: sp.boss,
     ...(!sp.boss && sp.type.traits?.length ? { traits: sp.type.traits } : {}), // an era boss fights without traits; its adds keep theirs
+    // S20: each enemy wears its gang's dark colours with red accents, varied by type and slot (the boss keeps its own sheet)
+    ...(sp.boss ? {} : (() => { const look = lookForEnemy(sp.type.id, sp.type.roleKit, i, data); return { look, palette: look.palette }; })()),
   }));
   return placeRows(units, data, data.battle.enemiesMax);
 }

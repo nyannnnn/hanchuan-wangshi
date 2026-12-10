@@ -5,7 +5,7 @@
 // Gauge rule (not in the plan, chosen here): a unit's gauge fills at (1 + 身法 / agilityScale) / baseInterval
 // per second (agilityScale 50, baseInterval 2 s: 身法 0 acts every 2.0 s, 身法 50 every 1.0 s). At 1 it acts.
 import { Rng } from '../core/rng';
-import type { SkillDef, Stats } from '../types';
+import type { LookSpec, SkillDef, Stats } from '../types';
 import type { GameData } from '../systems/data';
 
 export type Side = 'ally' | 'enemy';
@@ -38,6 +38,8 @@ export interface BattleUnit {
   tint?: number;
   /** View-only colour variant id of the role sheet (data/palettes.json). */
   palette?: string;
+  /** View-only S20 look: headwear, accessories, weapon, build. */
+  look?: LookSpec;
   /** S18 synergy: flat crit chance added on top of 身法. */
   critBonus?: number;
   /** S18 synergy: opening shield (share of max HP) that lasts `seconds`. */
@@ -84,7 +86,7 @@ export interface BattleUnitView {
   id: string; name: string; side: Side; role: string; row: Row; slot: number; level: number; boss: boolean;
   maxHp: number; stats: Stats;
   /** View-only hints copied from BattleUnit. */
-  tint?: number; palette?: string;
+  tint?: number; palette?: string; look?: LookSpec;
   /** Enemy traits, for the view's markers. */
   traits?: string[];
 }
@@ -178,7 +180,7 @@ export class Battle {
       units: this.fighters.map((f) => ({
         id: f.def.id, name: f.def.name, side: f.def.side, role: f.def.role, row: f.def.row, slot: f.def.slot,
         level: f.def.level, boss: !!f.def.boss, maxHp: f.maxHp, stats: f.def.stats,
-        ...(f.def.tint !== undefined ? { tint: f.def.tint } : {}), ...(f.def.palette ? { palette: f.def.palette } : {}),
+        ...(f.def.tint !== undefined ? { tint: f.def.tint } : {}), ...(f.def.palette ? { palette: f.def.palette } : {}), ...(f.def.look ? { look: f.def.look } : {}),
         ...(f.def.traits?.length ? { traits: f.def.traits } : {}),
       })),
     });

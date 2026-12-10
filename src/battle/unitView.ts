@@ -3,6 +3,7 @@ import { ColorMatrixFilter, Container, Sprite, Text, Texture } from 'pixi.js';
 import type { BattleUnitView } from './sim';
 import { silhouettes, type Sheet } from './assets';
 import { ringFrames } from './fx/textures';
+import { LookRig } from './looks';
 import { variantSheet } from './palette';
 import { quantScale } from './squash';
 
@@ -13,6 +14,9 @@ export interface UnitOpts {
   rim?: number;
 }
 
+/** S20: team colours for the ground ring and the HP bar (allies blue/cyan, enemies red). */
+export const TEAM_RING = { ally: 0x30c8e8, enemy: 0xe8392f };
+const TEAM_HP = { ally: [0x4d9be6, 0x4d9be6, 0xf0b840], enemy: [0xe03a30, 0xe03a30, 0xff7a40] };
 export const BAR_W = 32;
 const BAR_H = 4;
 
@@ -115,9 +119,15 @@ export class UnitView {
   alive = true;
   /** status name -> game time at which it ends */
   readonly status = new Map<string, number>();
+  /** S20 hat, accessories and weapon sprites riding on the sheet's anchors */
+  private looks: LookRig | null = null;
+  /** projectile art of a ranged unit (coin, firecracker, bottle, lime) */
+  get projectile(): string | undefined { return this.lookSpec?.weapon; }
+  private lookSpec: import('../types').LookSpec | undefined;
 
   constructor(v: BattleUnitView, sheet: Sheet, roleName: string, x: number, y: number, opts: UnitOpts = {}) {
     this.id = v.id;
+    this.lookSpec = v.look;
     this.side = v.side;
     this.role = v.role;
     this.boss = v.boss;
@@ -157,6 +167,18 @@ export class UnitView {
       this.heroRing = r;
     }
 
+    else {
+      // S20 readability: a blue ring under every ally, a red one under every enemy (the hero keeps his gold one)
+      const r = new Sprite(ringFrames(1, 0.34)[4]);
+      r.anchor.set(0.5);
+      r.tint = v.side === 'ally' ? TEAM_RING.ally : TEAM_RING.enemy;
+      r.blendMode = 'add';
+      r.alpha = 0.62;
+      r.scale.set(v.boss ? 1.5 : 1);
+      r.position.set(0, -2);
+      this.root.addChild(r);
+    }
+
     if (opts.rim) {
       // 1 px rim of the scene's light colour on the lit edge: a tinted white silhouette one pixel behind the body
       const rs = new Sprite(this.sil[0]);
@@ -173,7 +195,12 @@ export class UnitView {
     this.baseTint = sheet.anims ? v.tint ?? 0xffffff : this.side === 'ally' ? ROLE_COLOR[v.role] ?? 0xffffff : mix(ROLE_COLOR[v.role] ?? 0xffffff, 0xff5a50, 0.5);
     this.sprite.tint = this.baseTint;
     this.body.addChild(this.sprite);
-    this.body.scale.set(this.dirSign * this.scale, this.scale); // sheets face right; enemies are mirrored
+    const heavy = v.look?.heavy ? 1.12 : 1; // a broader build
+    this.body.scale.set(this.dirSign * this.scale * heavy, this.scale); // sheets face right; enemies are mirrored
+    if (v.look && sheet.anims) {
+      this.looks = new LookRig(this.body, sheet, v.look);
+      this.looks.setFrame(0, sheet.width, sheet.height);
+    }
     this.root.addChild(this.body);
 
     // bars sit above the head, never mirrored
@@ -183,7 +210,7 @@ export class UnitView {
     bg.position.set(-BAR_W / 2 - 1, -1);
     this.hpTrail = rect(0xffe9a0, BAR_W, BAR_H);
     this.hpTrail.position.set(-BAR_W / 2, 0);
-    this.hpFill = rect(0x6ebe50, BAR_W, BAR_H);
+    this.hpFill = rect(TEAM_HP[v.side][0], BAR_W, BAR_H);
     this.hpFill.position.set(-BAR_W / 2, 0);
     this.bars.addChild(bg, this.hpTrail, this.hpFill);
     if (this.side === 'ally') {
@@ -257,6 +284,7 @@ export class UnitView {
   private setFrame(i: number): void {
     this.frameIdx = i;
     this.sprite.texture = this.sheet.frames[i];
+    this.looks?.setFrame(i, this.sheet.width, this.sheet.height);
     if (this.rimSprite) this.rimSprite.texture = this.sil[i];
   }
 
@@ -286,7 +314,8 @@ export class UnitView {
     this.hp = Math.max(0, hp);
     const r = this.hp / this.maxHp;
     this.hpFill.width = Math.round(BAR_W * r);
-    this.hpFill.tint = r > 0.5 ? 0x6ebe50 : r > 0.25 ? 0xe8b23a : 0xd8453a;
+    const c = TEAM_HP[this.side];
+    this.hpFill.tint = r > 0.5 ? c[0] : r > 0.25 ? c[1] : c[2];
   }
 
   setEnergy(e: number, max: number): void {

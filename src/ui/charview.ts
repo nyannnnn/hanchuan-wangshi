@@ -7,7 +7,7 @@ import type { BattleUnitView } from '../battle/sim';
 import type { BarkDef, BrotherState, SkillDef } from '../types';
 import {
   assign, breakthrough, breakthroughBlock, breakthroughNeed, chooseUlt, signatureUlt, ultsOf, ultSlotOpen, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
-  levelUp, levelUpCost, maxHp, paletteIdFor, payBrother, type GameData,
+  levelUp, levelUpCost, maxHp, payBrother, type GameData,
 } from '../systems';
 import { PLAYER_ID } from '../systems/newGame';
 import { formatMoney } from '../systems/format';
@@ -408,8 +408,10 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
     const view: BattleUnitView = {
       id: b.id, name: '', side: 'ally', role: b.role, row: 'front', slot: 0, level: b.level, boss: false, maxHp: 1,
       stats: brotherStats(b, data),
+      // the same look as in battle (palette and look both come from unitFromBrother)
       ...(unitFromBrother(b, data).tint !== undefined ? { tint: unitFromBrother(b, data).tint } : {}),
-      ...(paletteIdFor(b, data) !== 'base' ? { palette: paletteIdFor(b, data) } : {}),
+      ...(unitFromBrother(b, data).palette ? { palette: unitFromBrother(b, data).palette } : {}),
+      ...(unitFromBrother(b, data).look ? { look: unitFromBrother(b, data).look } : {}),
     };
     const sheetId = b.id === PLAYER_ID ? `unit_player_${'abcd'[Math.min(3, Math.max(0, state.player.look))]}` : `unit_${b.role}_a`;
     const ult = unitFromBrother(b, data).ultimateId ?? data.roles.roles.find((r) => r.id === b.role)?.ultimate;

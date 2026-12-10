@@ -10,7 +10,7 @@ const entries = (manifest as AssetManifest).assets;
 // Atlas JSON of rigged units and bosses (tools/rig); keys look like "/assets/units/unit_daShou_a.json".
 const atlases = import.meta.glob('/assets/{units,bosses}/*.json', { import: 'default', eager: true }) as Record<
   string,
-  { meta?: { rig?: { anims?: Record<string, SheetAnim> } } }
+  { meta?: { rig?: { anims?: Record<string, SheetAnim>; anchors?: unknown } } }
 >;
 
 /** One named animation inside a rigged sheet (written by tools/rig into the atlas meta). */
@@ -29,6 +29,8 @@ export interface Sheet {
   height: number;
   /** idle / walk / attack / hit / ko / skill; absent for placeholder sheets, which keep the old tinted look */
   anims?: Record<string, SheetAnim>;
+  /** S20: per-frame head/neck/torso/hand anchors for the look sprites (meta.rig.anchors) */
+  anchors?: unknown;
 }
 
 export interface BattleAssets {
@@ -71,7 +73,8 @@ async function loadUncached(entry: AssetEntry): Promise<Sheet> {
     frames.push(new Texture({ source: tex.source, frame: new Rectangle(i * entry.width, 0, entry.width, entry.height) }));
   }
   const anims = atlases[`/assets/${entry.path.replace(/\.png$/, '.json')}`]?.meta?.rig?.anims;
-  return { frames, width: entry.width, height: entry.height, ...(anims ? { anims } : {}) };
+  const anchors = atlases[`/assets/${entry.path.replace(/\.png$/, '.json')}`]?.meta?.rig?.anchors;
+  return { frames, width: entry.width, height: entry.height, ...(anims ? { anims } : {}), ...(anchors ? { anchors } : {}) };
 }
 
 /** Loads one rigged unit sheet by manifest id (character view); undefined if the id is not in the manifest. */

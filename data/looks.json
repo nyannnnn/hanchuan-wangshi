@@ -1,0 +1,740 @@
+{
+ "_note": "S20 character variety. Pixel art is drawn here as text: each character is a colour of `palette` ('.' is empty), pivot is the art pixel that sits on the anchor (head centre, neck, torso centre or the hand grip from the sheet's meta.rig.anchors). Looks are picked per brother from their id (src/systems/looks.ts), so a brother always looks the same; gacha recruits and enemy types have hand-picked ones below.",
+ "palette": {
+  "k": "2e222f",
+  "d": "3e3546",
+  "g": "7f708a",
+  "s": "9babb2",
+  "c": "c7dcd0",
+  "w": "ffffff",
+  "r": "b33831",
+  "R": "e83b3b",
+  "o": "f79617",
+  "y": "f9c22b",
+  "Y": "fbff86",
+  "b": "4d65b4",
+  "B": "8fd3ff",
+  "n": "694f62",
+  "m": "966c6c",
+  "t": "ab947a",
+  "G": "547e64",
+  "F": "165a4c",
+  "L": "a2a947",
+  "W": "9e4539",
+  "C": "cd683d",
+  "E": "e6904e",
+  "h": "4c3e24",
+  "p": "905ea9",
+  "u": "0b5e65",
+  "q": "30e1b9",
+  "j": "fdcbb0"
+ },
+ "art": {
+  "ushanka": {
+   "slot": "head",
+   "pivot": [
+    8,
+    9
+   ],
+   "rows": [
+    "....kkkkkkkk....",
+    "..kkGGGGGGGGkk..",
+    ".kGGGGGGGGGGGGk.",
+    ".kGGGGGGGyGGGGk.",
+    "kcckGGGGGGGGkcck",
+    "kccccccccccccck.",
+    "kcccckkkkkkcck..",
+    ".kkk........kk.."
+   ]
+  },
+  "beanie_red": {
+   "slot": "head",
+   "pivot": [
+    7,
+    8
+   ],
+   "rows": [
+    "....kkkk....",
+    "..kkRRRRkk..",
+    ".kRRRRRRRRk.",
+    ".kRrRrRrRrk.",
+    ".kRRRRRRRRk.",
+    "kkrrrrrrrrkk",
+    "kkkkkkkkkkkk"
+   ]
+  },
+  "beanie_blue": {
+   "slot": "head",
+   "pivot": [
+    7,
+    8
+   ],
+   "rows": [
+    "....kkkk....",
+    "..kkBBBBkk..",
+    ".kBBBBBBBBk.",
+    ".kBbBbBbBbk.",
+    ".kBBBBBBBBk.",
+    "kkbbbbbbbbkk",
+    "kkkkkkkkkkkk"
+   ]
+  },
+  "beanie_gray": {
+   "slot": "head",
+   "pivot": [
+    7,
+    8
+   ],
+   "rows": [
+    "....kkkk....",
+    "..kkssssk...",
+    ".ksssssssk..",
+    ".kscscscsk..",
+    ".ksssssssk..",
+    "kkggggggggkk",
+    "kkkkkkkkkkkk"
+   ]
+  },
+  "cap": {
+   "slot": "head",
+   "pivot": [
+    7,
+    8
+   ],
+   "rows": [
+    "...kkkkkk.....",
+    "..kGGGGGGk....",
+    ".kGGGGGGGGkkkk",
+    "kGGGGGGGGGGGGk",
+    "kkkkkkkkkkkkk."
+   ]
+  },
+  "cap_black": {
+   "slot": "head",
+   "pivot": [
+    7,
+    8
+   ],
+   "rows": [
+    "...kkkkkk.....",
+    "..kddddddk....",
+    ".kddddddddkkkk",
+    "kddddddddddddk",
+    "kkkkkkkkkkkkk."
+   ]
+  },
+  "headband": {
+   "slot": "head",
+   "pivot": [
+    8,
+    3
+   ],
+   "rows": [
+    "kkkkkkkkkkkkkk.",
+    "RRRRRRRRRRRRRRk",
+    "kkkkkkkkkkkkkk.",
+    "RR.............",
+    "R.............."
+   ]
+  },
+  "slick": {
+   "slot": "head",
+   "pivot": [
+    8,
+    7
+   ],
+   "rows": [
+    "...kkkkkkkk...",
+    "..kddgdddddk..",
+    ".kdddgddddddk.",
+    "kddddddddddddk"
+   ]
+  },
+  "bandage": {
+   "slot": "head",
+   "pivot": [
+    8,
+    5
+   ],
+   "rows": [
+    "..kkkkkkkkk...",
+    ".kcccccccccck.",
+    "kcwcwcwcwcwck.",
+    "kcccccccccccck",
+    ".kkkkkkkkkkk.."
+   ]
+  },
+  "shades": {
+   "slot": "head",
+   "pivot": [
+    2,
+    0
+   ],
+   "rows": [
+    "kkkkkkkkkk",
+    "kddkkkddkk",
+    ".kdk..kdk.",
+    ".kk....kk."
+   ]
+  },
+  "chain": {
+   "slot": "neck",
+   "pivot": [
+    4,
+    0
+   ],
+   "rows": [
+    "y.yyyy.y",
+    ".yy..yy.",
+    "..yyyy..",
+    "...yy..."
+   ]
+  },
+  "scarf_red": {
+   "slot": "neck",
+   "pivot": [
+    8,
+    2
+   ],
+   "rows": [
+    "..kkkkkkkk..",
+    ".kRRrRRrRRk.",
+    "kRrRRRRRrRRk",
+    "kRR.kkkkRRRk",
+    ".k..kRRk.kk.",
+    "....kRrk...."
+   ]
+  },
+  "scar": {
+   "slot": "head",
+   "pivot": [
+    -1,
+    1
+   ],
+   "rows": [
+    "R.",
+    "kR",
+    ".R"
+   ]
+  },
+  "tooth": {
+   "slot": "head",
+   "pivot": [
+    -3,
+    -3
+   ],
+   "rows": [
+    "w",
+    "w"
+   ]
+  },
+  "collar": {
+   "slot": "neck",
+   "pivot": [
+    9,
+    3
+   ],
+   "rows": [
+    ".kccccccccck.",
+    "kccwcwcwcwcck",
+    "kcccccccccccck",
+    "..kkkkkkkkkk.."
+   ]
+  },
+  "stripe": {
+   "slot": "torso",
+   "pivot": [
+    1,
+    6
+   ],
+   "rows": [
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR",
+    "wR"
+   ]
+  },
+  "zip": {
+   "slot": "torso",
+   "pivot": [
+    0,
+    9
+   ],
+   "rows": [
+    "k",
+    "s",
+    "k",
+    "s",
+    "k",
+    "s",
+    "k",
+    "s",
+    "k",
+    "s",
+    "k",
+    "s",
+    "k",
+    "s",
+    "k",
+    "s"
+   ]
+  },
+  "shoulder": {
+   "slot": "torso",
+   "pivot": [
+    10,
+    10
+   ],
+   "rows": [
+    "..kkkkkk..",
+    ".kdgggddk.",
+    "kddddddddk"
+   ]
+  },
+  "pipe": {
+   "slot": "weapon",
+   "pivot": [
+    3,
+    1
+   ],
+   "rows": [
+    "kssssssssssssssssk",
+    "kcccccccccccccccck"
+   ],
+   "grip": [
+    3,
+    1
+   ]
+  },
+  "bat": {
+   "slot": "weapon",
+   "pivot": [
+    3,
+    2
+   ],
+   "rows": [
+    "..............kkkk",
+    "kkkkhhhhhhhhhhEEEEEk",
+    "khhhhttttttttttEEEEEk",
+    "kkkkhhhhhhhhhhEEEEEk",
+    "..............kkkk"
+   ]
+  },
+  "plank": {
+   "slot": "weapon",
+   "pivot": [
+    3,
+    3
+   ],
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkk",
+    "ktttttttttttttttttttk",
+    "kttCttttttCttttCttttk",
+    "kttttttttttttttttttk.",
+    "kkkkkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "cleaver": {
+   "slot": "weapon",
+   "pivot": [
+    2,
+    3
+   ],
+   "rows": [
+    "...kkkkkkkkk.",
+    "...kssssssscck",
+    "kkkksssssssscck",
+    "khhhsssssssssck",
+    "kkkkscccccccck.",
+    "...kkkkkkkkkk."
+   ]
+  },
+  "knife": {
+   "slot": "weapon",
+   "pivot": [
+    2,
+    2
+   ],
+   "rows": [
+    "..kkkkkkkkkkk.",
+    "kkkcccccccccsk",
+    "khhkkkkkkkkkk.",
+    "kkk..........."
+   ]
+  },
+  "brick": {
+   "slot": "weapon",
+   "pivot": [
+    2,
+    2
+   ],
+   "rows": [
+    "kkkkkkkk",
+    "kWWCWWCk",
+    "kWCCCCCk",
+    "kkkkkkkk"
+   ]
+  },
+  "firecrackers": {
+   "slot": "weapon",
+   "pivot": [
+    2,
+    3
+   ],
+   "rows": [
+    ".....y..",
+    "..kkkRk.",
+    "..kRRRRk",
+    "kkkRrRRk",
+    "kRRRRrRk",
+    "kRrRRRRk",
+    "..kkkkk."
+   ],
+   "note": "a bundle held up, fuse lit"
+  },
+  "bottle": {
+   "slot": "weapon",
+   "pivot": [
+    2,
+    2
+   ],
+   "rows": [
+    ".....kkk....",
+    "kkkkkGGGGkkk",
+    "kGGLGGGGGGGGk",
+    "kkkkkGGGGkkk",
+    ".....kkk...."
+   ]
+  },
+  "lime": {
+   "slot": "weapon",
+   "pivot": [
+    3,
+    3
+   ],
+   "rows": [
+    "..kkk...",
+    ".kcwck..",
+    "kcwwwck.",
+    "kcwcwck.",
+    ".kcccck.",
+    "..kkkk.."
+   ]
+  },
+  "chainw": {
+   "slot": "weapon",
+   "pivot": [
+    2,
+    2
+   ],
+   "rows": [
+    "k.k.k.k.k.k.k.",
+    "skssksskssksss",
+    "ksk.ksk.ksk.ks"
+   ]
+  },
+  "coin": {
+   "slot": "proj",
+   "pivot": [
+    2,
+    2
+   ],
+   "rows": [
+    ".kkk.",
+    "kyYyk",
+    "kyyyk",
+    "kyyyk",
+    ".kkk."
+   ]
+  },
+  "cracker_p": {
+   "slot": "proj",
+   "pivot": [
+    3,
+    1
+   ],
+   "rows": [
+    "yRRRRk",
+    "kkkkkk"
+   ]
+  },
+  "bottle_p": {
+   "slot": "proj",
+   "pivot": [
+    3,
+    2
+   ],
+   "rows": [
+    "..kkk.",
+    "kGGGGk",
+    "kGLGGk",
+    ".kkkk."
+   ]
+  },
+  "lime_p": {
+   "slot": "proj",
+   "pivot": [
+    2,
+    2
+   ],
+   "rows": [
+    "kkkk",
+    "kcwk",
+    "kwck",
+    "kkkk"
+   ]
+  }
+ },
+ "pools": {
+  "head": [
+   "ushanka",
+   "ushanka",
+   "beanie_red",
+   "beanie_blue",
+   "beanie_gray",
+   "cap",
+   "cap_black",
+   "headband",
+   "slick",
+   "bandage",
+   "none"
+  ],
+  "acc": [
+   "shades",
+   "chain",
+   "scarf_red",
+   "scar",
+   "none",
+   "none"
+  ],
+  "outer": [
+   {
+    "id": "army",
+    "palette": "military",
+    "extra": "collar"
+   },
+   {
+    "id": "leather",
+    "palette": "leather",
+    "extra": "shoulder"
+   },
+   {
+    "id": "track_blue",
+    "palette": "track_blue",
+    "extra": "stripe"
+   },
+   {
+    "id": "track_red",
+    "palette": "track_red",
+    "extra": "stripe"
+   },
+   {
+    "id": "vest",
+    "palette": "vest",
+    "extra": "zip"
+   },
+   {
+    "id": "snow",
+    "palette": "snow"
+   },
+   {
+    "id": "brick",
+    "palette": "brick"
+   },
+   {
+    "id": "forest",
+    "palette": "forest"
+   }
+  ],
+  "heavyChance": 0.25,
+  "weapons": {
+   "dingMen": [
+    "bat",
+    "plank",
+    "pipe"
+   ],
+   "shenShou": [
+    "cleaver",
+    "knife"
+   ],
+   "junShi": [
+    "firecrackers",
+    "bottle",
+    "lime"
+   ],
+   "daShou": [],
+   "zhangFang": [
+    "coin"
+   ]
+  },
+  "enemyWeapons": {
+   "dingMen": [
+    "chainw",
+    "pipe",
+    "bat",
+    "plank"
+   ],
+   "shenShou": [
+    "knife",
+    "cleaver",
+    "chainw"
+   ],
+   "junShi": [
+    "bottle",
+    "firecrackers"
+   ],
+   "daShou": [],
+   "zhangFang": [
+    "coin"
+   ]
+  },
+  "gangPalettes": [
+   "gang_a",
+   "gang_b",
+   "gang_c",
+   "gang_d"
+  ],
+  "enemyHead": [
+   "cap_black",
+   "headband",
+   "beanie_gray",
+   "slick",
+   "ushanka",
+   "none"
+  ],
+  "enemyAcc": [
+   "shades",
+   "scar",
+   "scarf_red",
+   "none",
+   "none"
+  ]
+ },
+ "gacha": {
+  "tiedan": {
+   "head": "ushanka",
+   "acc": [],
+   "outer": "army",
+   "heavy": true
+  },
+  "erlengzi": {
+   "head": "beanie_red",
+   "acc": [
+    "scar"
+   ],
+   "outer": "track_red"
+  },
+  "dayanzhuzi": {
+   "head": "cap_black",
+   "acc": [
+    "scar"
+   ],
+   "outer": "leather"
+  },
+  "soushou": {
+   "head": "beanie_gray",
+   "acc": [
+    "scarf_red"
+   ],
+   "outer": "vest"
+  },
+  "suanpanzhuzi": {
+   "head": "cap",
+   "acc": [],
+   "outer": "vest"
+  },
+  "laogeda": {
+   "head": "headband",
+   "acc": [
+    "scar"
+   ],
+   "outer": "track_blue"
+  },
+  "huoyazi": {
+   "head": "cap",
+   "acc": [
+    "tooth"
+   ],
+   "outer": "track_red"
+  },
+  "hamajing": {
+   "head": "slick",
+   "acc": [
+    "shades"
+   ],
+   "outer": "leather"
+  },
+  "shanpao": {
+   "head": "ushanka",
+   "acc": [],
+   "outer": "army",
+   "heavy": true
+  },
+  "xiaoxiong": {
+   "head": "bandage",
+   "acc": [
+    "chain"
+   ],
+   "outer": "army",
+   "heavy": true
+  },
+  "dalang": {
+   "head": "headband",
+   "acc": [
+    "scar"
+   ],
+   "outer": "leather"
+  },
+  "xiucai": {
+   "head": "slick",
+   "acc": [
+    "shades"
+   ],
+   "outer": "vest"
+  },
+  "xiaokoumen": {
+   "head": "beanie_gray",
+   "acc": [
+    "chain"
+   ],
+   "outer": "vest"
+  },
+  "guandonghu": {
+   "head": "ushanka",
+   "acc": [
+    "scar",
+    "chain"
+   ],
+   "outer": "army",
+   "heavy": true
+  },
+  "guosanfeng": {
+   "head": "cap_black",
+   "acc": [
+    "scarf_red",
+    "scar"
+   ],
+   "outer": "leather"
+  },
+  "tiesuanpan": {
+   "head": "slick",
+   "acc": [
+    "shades",
+    "chain"
+   ],
+   "outer": "leather"
+  }
+ },
+ "roleBaked": [
+  "daShou",
+  "zhangFang"
+ ]
+}

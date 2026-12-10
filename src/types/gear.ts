@@ -126,6 +126,8 @@ export interface PaletteVariant {
   hat?: string;
   coat?: string;
   pants?: string;
+  /** S20: 'outer' variants are the outerwear colours of a look, 'gang' ones the rival gangs'; the generic pool skips both. */
+  family?: 'outer' | 'gang';
 }
 
 export interface PalettesFile extends DataNote {

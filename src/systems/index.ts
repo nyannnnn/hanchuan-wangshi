@@ -8,6 +8,7 @@ export * from './formation';
 export * from './synergies';
 export * from './gearItems';
 export * from './palettes';
+export * from './looks';
 export * from './nicknames';
 export * from './smokes';
 export * from './gacha';

@@ -15,6 +15,7 @@ import goals from '../../data/goals.json';
 import heat from '../../data/heat.json';
 import hustle from '../../data/hustle.json';
 import loyalty from '../../data/loyalty.json';
+import looks from '../../data/looks.json';
 import patronsMeta from '../../data/patrons.json';
 import resources from '../../data/resources.json';
 import rewards from '../../data/rewards.json';
@@ -29,7 +30,7 @@ import synergies from '../../data/synergies.json';
 import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
-  AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, BarksFile, GachaFile, GearFile, NicknamesFile, PalettesFile, GoalsFile, HeatFile, HustleFile, LoyaltyFile,
+  AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, BarksFile, GachaFile, GearFile, NicknamesFile, PalettesFile, GoalsFile, HeatFile, HustleFile, LoyaltyFile, LooksFile,
   PatronDef, PatronsFile, ResourcesFile, RewardsFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SynergiesFile, SystemsFile, TurfFile,
 } from '../types';
 
@@ -50,6 +51,8 @@ export interface GameData {
   /** Hub active play: tap, walkers, brawls, night market (data/hustle.json). */
   hustle: HustleFile;
   loyalty: LoyaltyFile;
+  /** S20: character looks (hats, accessories, weapons) as pixel art text plus the pools they are drawn from. */
+  looks: LooksFile;
   /** Generic 外号 for plain recruits (data/nicknames.json). */
   nicknames: NicknamesFile;
   /** Hair/coat colour variants of the unit sheets (data/palettes.json). */
@@ -76,7 +79,7 @@ export interface GameData {
 
 export const defaultData: GameData = {
   achievements: achievements as AchievementsFile, barks: barks as BarksFile, battle, businesses, economy, enemies, eras, events: events as EventsFile,
-  gacha: gacha as GachaFile, gear: gear as unknown as GearFile, goals: goals as GoalsFile, heat, hustle: hustle as unknown as HustleFile, loyalty, nicknames, palettes: palettes as PalettesFile, patronsMeta,
+  gacha: gacha as GachaFile, gear: gear as unknown as GearFile, goals: goals as GoalsFile, heat, hustle: hustle as unknown as HustleFile, loyalty, looks: looks as unknown as LooksFile, nicknames, palettes: palettes as PalettesFile, patronsMeta,
   patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, rewards: rewards as RewardsFile, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
   skills: { ...skills, skills: [...(skills.skills as unknown as SkillsFile['skills']), ...(storySkills as SkillsFile).skills] },
