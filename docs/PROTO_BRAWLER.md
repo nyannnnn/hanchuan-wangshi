@@ -57,3 +57,8 @@ Replacing chapter battles, map changes, story content, more than one stage, new 
 3. Holds ~60 fps on the swiftshader preview with 8 enemies on screen (log frame times); no texture or font growth over a full run (check `Cache` / font page counts before and after).
 4. Works offline (PWA) and survives app switch (pause on `visibilitychange`).
 5. One commit: `P1: brawler prototype`. No story names or content anywhere.
+
+## Owner direction (added after kickoff, overrides the above)
+
+- **Effects: abundant, cool, premium.** Fitting the story or the realistic tone does not matter here. Every swing gets a trail; every hit gets sparks, a flash and particles; finishers get bursts and shockwave rings. Use pixi-filters (glow, shockwave, bloom, RGB split on big hits) plus afterimages, dust and debris. 绝技 is spectacular: dim, cut-in, speed lines, zoom, shake and bass. Combo counter escalates at 10/20/50. Enemy deaths pop, with coins and sparkles flying out. Stay at 60 fps through pooling and shared styles.
+- **Difficulty: hard, as roguelikes are.** Enemies hit hard and the AI is aggressive and flanks. Every attack is telegraphed and dodgeable. Healing is scarce, death ends the run, and the boss takes a few attempts. Fairness: dodge i-frames, no off-screen hits, and brief invulnerability after a knockdown. `?easy=1` debug flag.
