@@ -1,4 +1,5 @@
 // Heat and raids (PLAN > Heat and raids). Constants from data/heat.json and data/systems.json.
+import { guardHeatFactor } from './jobs';
 import type { Rng } from '../core/rng';
 import type { GameState } from '../types';
 import { OK, fail, type GameData, type Result } from './data';
@@ -12,7 +13,8 @@ export function addHeat(state: GameState, amount: number, data: GameData): void 
 
 /** Heat lost per hour: base decay + each turf guard + patron reduction. */
 export function decayPerHour(state: GameState, data: GameData): number {
-  const guards = state.brothers.filter((b) => b.assignment.kind === 'guard').length;
+  // S20: a 胖子 on guard duty burns off the most heat; other roles and hired 小弟 less
+  const guards = state.brothers.filter((b) => b.assignment.kind === 'guard').reduce((s, b) => s + guardHeatFactor(b, data), 0);
   return data.heat.decayPerHour + data.heat.decayPerGuardPerHour * guards +
     patronBenefits(state, data).heatReductionPerHour;
 }

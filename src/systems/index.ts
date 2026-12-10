@@ -4,6 +4,7 @@ export * from './era';
 export * from './economy';
 export * from './patrons';
 export * from './brothers';
+export * from './jobs';
 export * from './formation';
 export * from './synergies';
 export * from './gearItems';

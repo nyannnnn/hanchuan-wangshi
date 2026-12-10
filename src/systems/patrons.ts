@@ -1,4 +1,5 @@
 // Patrons (靠山): 人情 meter, requests, benefits. Patron entries are data (PatronDef); none ship in data/ yet.
+import { runnerFavor } from './jobs';
 import type { GameState, PatronDef, PatronRequest } from '../types';
 import { OK, fail, type GameData, type Result } from './data';
 import { currentEra, currentEraNumber } from './era';
@@ -97,7 +98,7 @@ export function startRequest(
     if (chosen.some((b) => b.assignment.kind === 'favor')) return fail('already away');
     for (const b of chosen) b.assignment = { kind: 'favor', patronId };
     state.patrons[patronId] = {
-      ...cur, activeRequest: requestId, timerEndsAt: now + (request.hours ?? 1) * 3600_000,
+      ...cur, activeRequest: requestId, timerEndsAt: now + (request.hours ?? 1) * 3600_000 * (1 - runnerFavor(state, data).speed), // S20: runners cut it short
     };
     return OK;
   }
@@ -116,7 +117,7 @@ export function tickPatrons(state: GameState, now: number, data: GameData): stri
     const { activeRequest, timerEndsAt, ...rest } = ps;
     void activeRequest; void timerEndsAt;
     state.patrons[patronId] = rest;
-    if (request) addFavor(state, patronId, request.favorGain, data);
+    if (request) addFavor(state, patronId, request.favorGain * (1 + runnerFavor(state, data).pay), data); // S20: and make it pay
     done.push(`${patronId}:${ps.activeRequest}`);
   }
   return done;

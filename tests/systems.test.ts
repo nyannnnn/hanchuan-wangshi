@@ -161,12 +161,12 @@ describe('businesses', () => {
     expect(S.upgradeBusiness(s, 'bbq_stall', D)).toEqual({ ok: false, reason: 'at max level' });
   });
 
-  it('manager bonus: 0.5 for 账房, 0.15 for others, halved at low 义气', () => {
+  it('manager bonus: 0.5 for a 账房, 0.15 for others, halved at low 义气 (S20: a cash-hired 小弟 works at 70%)', () => {
     const s = newState();
     s.businesses.bbq_stall = { level: 10 };
     const base = S.incomeOf(s, 'bbq_stall', T0, D);
     expect(base).toBeCloseTo(0.5 * 10 * 1.5);
-    s.brothers.push(bro('z', 'zhangFang'));
+    s.brothers.push(bro('z', 'zhangFang', { kind: 'story' }));
     expect(S.assign(s, 'z', { kind: 'manager', businessId: 'bbq_stall' }, D).ok).toBe(true);
     expect(S.incomeOf(s, 'bbq_stall', T0, D)).toBeCloseTo(base * 1.5);
     s.brothers[0].loyalty = 29;
@@ -174,6 +174,8 @@ describe('businesses', () => {
     s.brothers[0].role = 'daShou';
     s.brothers[0].loyalty = 50;
     expect(S.incomeOf(s, 'bbq_stall', T0, D)).toBeCloseTo(base * 1.15);
+    s.brothers[0].kind = 'recruit';
+    expect(S.incomeOf(s, 'bbq_stall', T0, D)).toBeCloseTo(base * (1 + 0.15 * 0.7));
   });
 
   it('closed businesses earn nothing', () => {
@@ -193,7 +195,7 @@ describe('兄弟', () => {
   it('level-up costs base × e × growth^L, is capped at 30, and stops at 突破 until done', () => {
     const s = newState();
     s.money = 1e9;
-    s.brothers.push(bro('a'));
+    s.brothers.push(bro('a', 'daShou', { kind: 'story' })); // (cash-hired 小弟 stop at level 10, see the S20 test)
     expect(S.levelUp(s, 'a', D).ok).toBe(true);
     expect(s.money).toBeCloseTo(1e9 - D.economy.brotherLevelUpBaseCost * D.economy.brotherLevelUpGrowth);
     s.brothers[0].level = 10;

@@ -7,7 +7,7 @@ import type { BattleUnitView } from '../battle/sim';
 import type { BarkDef, BrotherState, SkillDef } from '../types';
 import {
   assign, breakthrough, breakthroughBlock, breakthroughNeed, chooseUlt, signatureUlt, ultsOf, ultSlotOpen, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
-  levelUp, levelUpCost, maxHp, payBrother, type GameData,
+  levelCapOf, levelUp, levelUpCost, maxHp, payBrother, type GameData,
 } from '../systems';
 import { PLAYER_ID } from '../systems/newGame';
 import { formatMoney } from '../systems/format';
@@ -357,7 +357,7 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       const block = breakthroughBlock(c, data);
       const cost = levelUpCost(state, c, data);
       const lvl: HTMLElement[] = [];
-      if (c.level >= data.roles.levelCap) lvl.push(btn(t('brothers.atCap'), () => {}, { disabled: true, wide: true }));
+      if (c.level >= levelCapOf(c, data)) lvl.push(btn(t('brothers.atCap'), () => {}, { disabled: true, wide: true }));
       else if (block) {
         const key = `breakthrough_${c.level}`;
         const need = breakthroughNeed(state, c.level, data);

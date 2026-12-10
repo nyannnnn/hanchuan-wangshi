@@ -2,28 +2,91 @@
   "_note": "Constants for systems built in S3 that the plan leaves open. All are starting values for H6 tuning (±30%). Read by src/systems; nothing here is hard-coded in code.",
   "stats": {
     "growthPerLevel": 0.08,
-    "gearSlotStats": { "weapon": ["attack"], "clothes": ["vitality"], "accessory": ["agility", "wisdom"] }
+    "gearSlotStats": {
+      "weapon": [
+        "attack"
+      ],
+      "clothes": [
+        "vitality"
+      ],
+      "accessory": [
+        "agility",
+        "wisdom"
+      ]
+    }
   },
   "recruit": {
     "baseCost": 250,
     "costGrowth": 1.4,
     "rankQuality": {
-      "nobody": [6, 10],
-      "minor": [9, 14],
-      "big_brother": [13, 20],
-      "figure": [18, 28],
-      "overlord": [26, 40]
+      "nobody": [
+        6,
+        10
+      ],
+      "minor": [
+        9,
+        14
+      ],
+      "big_brother": [
+        13,
+        20
+      ],
+      "figure": [
+        18,
+        28
+      ],
+      "overlord": [
+        26,
+        40
+      ]
     },
-    "roleMinRank": { "dingMen": "nobody", "daShou": "nobody", "shenShou": "nobody", "junShi": "minor", "zhangFang": "minor" },
+    "roleMinRank": {
+      "dingMen": "nobody",
+      "daShou": "nobody",
+      "shenShou": "nobody",
+      "junShi": "minor",
+      "zhangFang": "minor"
+    },
     "roleStatWeights": {
-      "dingMen": { "attack": 0.8, "vitality": 2, "agility": 0.5, "wisdom": 0.3 },
-      "daShou": { "attack": 1.5, "vitality": 1.2, "agility": 0.8, "wisdom": 0.2 },
-      "shenShou": { "attack": 1, "vitality": 0.8, "agility": 1.5, "wisdom": 0.3 },
-      "junShi": { "attack": 0.5, "vitality": 0.8, "agility": 0.8, "wisdom": 1.8 },
-      "zhangFang": { "attack": 0.3, "vitality": 0.6, "agility": 0.5, "wisdom": 1.6 }
-    }
+      "dingMen": {
+        "attack": 0.8,
+        "vitality": 2,
+        "agility": 0.5,
+        "wisdom": 0.3
+      },
+      "daShou": {
+        "attack": 1.5,
+        "vitality": 1.2,
+        "agility": 0.8,
+        "wisdom": 0.2
+      },
+      "shenShou": {
+        "attack": 1,
+        "vitality": 0.8,
+        "agility": 1.5,
+        "wisdom": 0.3
+      },
+      "junShi": {
+        "attack": 0.5,
+        "vitality": 0.8,
+        "agility": 0.8,
+        "wisdom": 1.8
+      },
+      "zhangFang": {
+        "attack": 0.3,
+        "vitality": 0.6,
+        "agility": 0.5,
+        "wisdom": 1.6
+      }
+    },
+    "statMult": 0.75,
+    "levelCap": 10
   },
-  "loyalty": { "moneyPerPoint": 40, "battleWinGain": 1, "slackLossPerBattleLoss": 1 },
+  "loyalty": {
+    "moneyPerPoint": 40,
+    "battleWinGain": 1,
+    "slackLossPerBattleLoss": 1
+  },
   "turf": {
     "rewardMoneyBase": 60,
     "rewardFameBase": 8,
@@ -32,9 +95,24 @@
     "sweepRewardFactor": 0.01,
     "heatPerNodeTaken": 4,
     "heatPerBattle": 1,
-    "counterattack": { "chancePerHourPerNode": 0.03, "powerFactor": 0.8, "maxTrialsPerNode": 8 }
+    "counterattack": {
+      "chancePerHourPerNode": 0.03,
+      "powerFactor": 0.8,
+      "maxTrialsPerNode": 8
+    }
   },
-  "heat": { "crackdownCloseShare": 0.5, "maxRaidTrialsPerCall": 48 },
-  "patrons": { "favorBonusPerJunShi": 0.1, "maxFavorBonus": 0.5, "maxDiscount": 0.5 },
-  "events": { "minIntervalSec": 90, "maxIntervalSec": 240, "maxActive": 3 }
+  "heat": {
+    "crackdownCloseShare": 0.5,
+    "maxRaidTrialsPerCall": 48
+  },
+  "patrons": {
+    "favorBonusPerJunShi": 0.1,
+    "maxFavorBonus": 0.5,
+    "maxDiscount": 0.5
+  },
+  "events": {
+    "minIntervalSec": 90,
+    "maxIntervalSec": 240,
+    "maxActive": 3
+  }
 }

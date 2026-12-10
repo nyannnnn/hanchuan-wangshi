@@ -1,0 +1,57 @@
+{
+ "_note": "S20 jobs. Every role has one specialty; anybody can do any job at offSpecialty of its strength. 好烟 recruits (gacha) and story 兄弟 work at full strength, cash-hired 小弟 at kindFactor.recruit. Slots come from the businesses and turf nodes you own, so there is a ceiling to hiring. bonus values are for a specialist at full strength.",
+ "offSpecialty": 0.3,
+ "kindFactor": {
+  "recruit": 0.7,
+  "story": 1,
+  "gacha": 1,
+  "gachaPerStar": 0.08
+ },
+ "jobs": {
+  "manager": {
+   "specialty": "zhangFang",
+   "bonus": 0.5,
+   "slots": {
+    "per": "business",
+    "n": 1
+   }
+  },
+  "guard": {
+   "specialty": "dingMen",
+   "defense": 0.5,
+   "heatMult": 2,
+   "slots": {
+    "per": "node",
+    "n": 2
+   }
+  },
+  "collector": {
+   "specialty": "daShou",
+   "bonus": 0.4,
+   "slots": {
+    "per": "node",
+    "n": 1
+   }
+  },
+  "planner": {
+   "specialty": "junShi",
+   "offlineHours": 2,
+   "eventBonus": 0.15,
+   "eventMax": 0.5,
+   "slots": {
+    "base": 1,
+    "perNodes": 10
+   }
+  },
+  "runner": {
+   "specialty": "shenShou",
+   "favorSpeed": 0.25,
+   "favorPay": 0.25,
+   "max": 0.6,
+   "slots": {
+    "base": 1,
+    "perNodes": 10
+   }
+  }
+ }
+}

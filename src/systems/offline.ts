@@ -29,7 +29,7 @@ export function offlineIncomePerSec(state: GameState, creditedSeconds: number, d
 }
 
 export function makeOfflineRates(state: GameState, now: number, data: GameData): OfflineRates {
-  const credited = clampElapsed(now - state.clock.lastSeenAt, offlineCapSeconds(data));
+  const credited = clampElapsed(now - state.clock.lastSeenAt, offlineCapSeconds(data, state));
   return {
     incomePerSec: offlineIncomePerSec(state, credited, data),
     heatDecayPerSec: decayPerSec(state, data),
@@ -45,7 +45,7 @@ export function makeOfflineRates(state: GameState, now: number, data: GameData):
 export function applyOfflineProgress(state: GameState, now: number, data: GameData): OfflineSummary {
   const rng = new Rng(state.rngState);
   const rates = makeOfflineRates(state, now, data);
-  const summary = applyOffline(state, now, rates, rng, offlineCapSeconds(data));
+  const summary = applyOffline(state, now, rates, rng, offlineCapSeconds(data, state));
   state.fame += (turfFamePerHour(state, data) * summary.creditedSeconds) / 3600;
   tickPatrons(state, now, data);
   refreshClosures(state, now, data);

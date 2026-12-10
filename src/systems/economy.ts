@@ -1,4 +1,5 @@
 // Economy formulas (PLAN > Progression and pacing > Formulas). All constants come from data/economy.json.
+import { plannerOfflineHours } from './jobs';
 import type { BusinessDef, GameState } from '../types';
 import type { GameData } from './data';
 
@@ -53,6 +54,7 @@ export function spend(state: GameState, cost: number): boolean {
   return true;
 }
 
-export function offlineCapSeconds(data: GameData): number {
-  return data.economy.offlineCapHours * 3600;
+/** Offline cap in seconds; planners (参谋) on the desk add hours (S20). */
+export function offlineCapSeconds(data: GameData, state?: GameState): number {
+  return (data.economy.offlineCapHours + (state ? plannerOfflineHours(state, data) : 0)) * 3600;
 }

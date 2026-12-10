@@ -9,6 +9,7 @@ import { gearTotals } from './gearItems';
 import { pickNickname } from './nicknames';
 import { discounted } from './patrons';
 import { levelReached } from './rewards';
+import { slotsLeftAt } from './jobs';
 
 const STAT_KEYS: (keyof Stats)[] = ['attack', 'vitality', 'agility', 'wisdom'];
 
@@ -80,6 +81,11 @@ export function breakthroughBlock(b: BrotherState, data: GameData): string | nul
   return gate.name;
 }
 
+/** Level cap: cash-hired 小弟 stop early (and never need a 突破); everybody else goes to the role cap. */
+export function levelCapOf(b: BrotherState, data: GameData): number {
+  return b.kind === 'recruit' ? Math.min(data.roles.levelCap, data.systems.recruit.levelCap) : data.roles.levelCap;
+}
+
 export function levelUpCost(state: GameState, b: BrotherState, data: GameData): number {
   return discounted(state, brotherLevelUpCost(b.level, currentEra(state, data).costMultiplier, data), data);
 }
@@ -87,7 +93,7 @@ export function levelUpCost(state: GameState, b: BrotherState, data: GameData): 
 export function levelUp(state: GameState, id: string, data: GameData): Result {
   const b = findBrother(state, id);
   if (!b) return fail('no such 兄弟');
-  if (b.level >= data.roles.levelCap) return fail('at level cap');
+  if (b.level >= levelCapOf(b, data)) return fail('at level cap');
   if (breakthroughBlock(b, data)) return fail('needs 突破');
   if (!spend(state, levelUpCost(state, b, data))) return fail('not enough money');
   b.level += 1;
@@ -147,8 +153,12 @@ export function assign(state: GameState, id: string, to: BrotherState['assignmen
     if (state.brothers.some((o) => o.id !== id && o.assignment.kind === 'manager' && o.assignment.businessId === to.businessId)) {
       return fail('business already has a manager');
     }
-  } else if (to.kind === 'guard') {
+  } else if (to.kind === 'guard' || to.kind === 'collector') {
     if (!state.turf[to.nodeId]?.owned) return fail('node not owned');
+    const same = b.assignment.kind === to.kind && (b.assignment as { nodeId: string }).nodeId === to.nodeId;
+    if (!same && slotsLeftAt(state, to.kind, to.nodeId, data) <= 0) return fail('no free job slot');
+  } else if (to.kind === 'planner' || to.kind === 'runner') {
+    if (b.assignment.kind !== to.kind && slotsLeftAt(state, to.kind, undefined, data) <= 0) return fail('no free job slot');
   } else if (to.kind === 'favor') {
     return fail('use startRequest');
   }
@@ -183,7 +193,7 @@ export function recruit(state: GameState, role: string, rng: Rng, data: GameData
   if (!recruitableRoles(state, data).includes(role)) return fail('rank too low for this role');
   if (!spend(state, recruitCost(state, data))) return fail('not enough money');
   const [lo, hi] = data.systems.recruit.rankQuality[reputationRank(state.fame, data).id];
-  const q = rng.int(lo, hi);
+  const q = rng.int(lo, hi) * data.systems.recruit.statMult; // S20: a hired 小弟 is a weak fighter, meant for a job
   const w = data.systems.recruit.roleStatWeights[role];
   const baseStats: Stats = {
     attack: Math.max(1, Math.round(q * w.attack)),

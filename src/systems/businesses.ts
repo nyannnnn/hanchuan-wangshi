@@ -3,7 +3,7 @@ import type { BusinessDef, GameState } from '../types';
 import { OK, fail, type GameData, type Result } from './data';
 import { businessIncome, businessUpgradeCost, spend } from './economy';
 import { currentEraNumber } from './era';
-import { loyaltyOutput } from './brothers';
+import { managerIncomeBonus } from './jobs';
 import { discounted, patronBenefits } from './patrons';
 import { ownedSlots } from './turf';
 import { businessBuilt } from './rewards';
@@ -29,11 +29,7 @@ export function availableBusinesses(state: GameState, data: GameData): BusinessD
 
 /** Manager bonus M: 0.5 for a 账房, 0.15 for other roles, scaled down for a low-义气 manager. */
 export function managerBonus(state: GameState, businessId: string, data: GameData): number {
-  const m = state.brothers.find((b) => b.assignment.kind === 'manager' && b.assignment.businessId === businessId);
-  if (!m) return 0;
-  const kind = data.roles.roles.find((r) => r.id === m.role)?.managerBonus ?? 'small';
-  const bonus = kind === 'large' ? data.economy.managerBonus.large : data.economy.managerBonus.small;
-  return bonus * loyaltyOutput(m, data);
+  return managerIncomeBonus(state, businessId, data); // S20: from data/jobs.json (a specialist 账房 at full strength = the old 'large' 50%)
 }
 
 export function isOpen(state: GameState, businessId: string, now: number): boolean {

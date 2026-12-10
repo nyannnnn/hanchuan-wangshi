@@ -9,6 +9,7 @@ import { addHeat } from './heat';
 import { grantSmokes } from './smokes';
 import { grantDrops } from './gearItems';
 import { bossFirstClear } from './rewards';
+import { collectorBonus, guardDefenseMult } from './jobs';
 
 export function findNode(data: GameData, id: string): TurfNodeDef | undefined {
   return data.turf.nodes.find((n) => n.id === id);
@@ -65,7 +66,7 @@ function isActive(state: GameState, nodeId: string): boolean {
 }
 
 export function turfIncomePerSec(state: GameState, data: GameData): number {
-  return ownedNodes(state, data).filter((n) => isActive(state, n.id)).reduce((s, n) => s + nodeIncomePerSec(n, data), 0);
+  return ownedNodes(state, data).filter((n) => isActive(state, n.id)).reduce((s, n) => s + nodeIncomePerSec(n, data) * (1 + collectorBonus(state, n.id, data)), 0);
 }
 
 export function turfFamePerHour(state: GameState, data: GameData): number {
@@ -117,7 +118,7 @@ export function guardCount(state: GameState): number {
 
 /** Guard strength: their power, reduced for low-义气 guards. */
 export function guardPower(state: GameState, nodeId: string, data: GameData): number {
-  return guardsOf(state, nodeId).reduce((s, b) => s + brotherPower(b, data) * loyaltyOutput(b, data), 0);
+  return guardsOf(state, nodeId).reduce((s, b) => s + brotherPower(b, data) * loyaltyOutput(b, data) * guardDefenseMult(b, data), 0);
 }
 
 export function counterattackPower(node: TurfNodeDef, data: GameData): number {
@@ -163,6 +164,7 @@ export function resolveDefense(state: GameState, nodeId: string, won: boolean, d
   } else {
     state.turf[nodeId] = { owned: false, cleared: false };
     for (const b of guardsOf(state, nodeId)) b.assignment = { kind: 'idle' };
+    for (const b of state.brothers) if (b.assignment.kind === 'collector' && b.assignment.nodeId === nodeId) b.assignment = { kind: 'idle' };
   }
   return OK;
 }

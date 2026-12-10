@@ -11,6 +11,7 @@ import type { Battle, BattleEvent, BattleUnitView } from './sim';
 import type { BattleAssets } from './assets';
 import { visibleLabels } from './labels';
 import { CutIn } from './cutin';
+import { artTexture } from './looks';
 import { music } from '../audio';
 import { playSfx } from './sfx';
 import { Tweens, ease } from './tween';
@@ -763,20 +764,38 @@ export class BattleView {
     this.dir.skid(a.cx - dir * 6, a.root.y - 2, dir);
   }
 
+  /** Ranged basic attacks throw visible things: coins, firecrackers (they burst), bottles (they shatter), lime powder (it clouds). */
   private throwProjectile(a: UnitView, t: UnitView, flight: number): void {
+    const kind = a.role === 'zhangFang' ? 'coin' : a.projectile === 'bottle' ? 'bottle_p' : a.projectile === 'lime' ? 'lime_p' : a.projectile === 'firecrackers' ? 'cracker_p' : '';
+    const art = kind ? artTexture(kind) : null;
     const proj = { x: a.cx, y: a.cy };
-    const p = new Sprite(Texture.WHITE);
-    p.width = p.height = 5;
+    const p = new Sprite(art ?? Texture.WHITE);
+    if (!art) p.width = p.height = 5;
     p.anchor.set(0.5);
-    p.tint = a.role === 'zhangFang' ? 0xffd23f : 0xbfe8ff;
-    p.blendMode = 'add';
+    if (!art) p.tint = a.role === 'zhangFang' ? 0xffd23f : 0xbfe8ff;
+    p.blendMode = art ? 'normal' : 'add';
     p.zIndex = Z_FX - 1;
     this.world.addChild(p);
-    this.fx.to(proj, { x: t.cx, y: t.cy }, flight, ease.linear, { onDone: () => p.destroy() });
+    const spin = kind === 'coin' || kind === 'bottle_p' || kind === 'lime_p';
+    const tx = t.cx;
+    const ty = t.cy;
+    let age = 0;
+    this.fx.to(proj, { x: tx, y: ty }, flight, ease.linear, {
+      onDone: () => {
+        p.destroy();
+        // the landing: a small burst by kind (visual only; damage is whatever the sim says)
+        if (kind === 'cracker_p') { this.dir.popClip('small_explosion', t, -6, { speed: 2.2, additive: true }); this.particles.burst(tx, ty, { count: 8, color: [0xf79617, 0xfbff86, 0xe83b3b], speed: [60, 160], gravity: 260, life: [0.2, 0.4], additive: true }); playSfx('crackle'); }
+        else if (kind === 'bottle_p') this.particles.burst(tx, ty, { count: 9, color: [0x547e64, 0xa2a947, 0xc7dcd0], speed: [50, 150], angle: [-Math.PI * 0.9, -Math.PI * 0.1], gravity: 420, life: [0.25, 0.5], size: [1, 2] });
+        else if (kind === 'lime_p') this.particles.burst(tx, ty, { count: 12, color: [0xffffff, 0xc7dcd0], speed: [20, 70], gravity: -10, life: [0.4, 0.8], size: [2, 3], grow: 5 });
+        else if (kind === 'coin') this.particles.burst(tx, ty, { count: 4, color: [0xf9c22b, 0xfbff86], speed: [30, 90], gravity: 300, life: [0.2, 0.35], additive: true });
+      },
+    });
     let n = 0;
     const follow = () => {
       if (p.destroyed) return;
       p.position.set(Math.round(proj.x), Math.round(proj.y));
+      age += 0.016;
+      if (spin) p.rotation = age * 28;
       if (n++ % 2 === 0) this.particles.burst(proj.x, proj.y, { count: 1, color: p.tint, speed: [0, 8], life: [0.15, 0.25], size: [2, 2], additive: true });
       this.fx.after(0.016, follow);
     };

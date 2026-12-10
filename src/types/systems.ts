@@ -9,6 +9,9 @@ export interface SystemsFile extends DataNote {
   stats: { growthPerLevel: number; gearSlotStats: Record<string, string[]> };
   recruit: {
     baseCost: number;
+    /** S20: stat quality of a cash-hired 小弟 relative to its roll, and the level they stop at (no 突破). */
+    statMult: number;
+    levelCap: number;
     /** S20: each 小弟 already hired with cash multiplies the next price by this. */
     costGrowth: number;
     /** Reputation rank id -> [min, max] stat-roll quality. */

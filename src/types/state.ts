@@ -14,6 +14,10 @@ export type BrotherAssignment =
   | { kind: 'squad' }
   | { kind: 'manager'; businessId: string }
   | { kind: 'guard'; nodeId: string }
+  /** S20 jobs: 打手's protection collection at a turf node, 参谋's planning desk, 快刀's errands. */
+  | { kind: 'collector'; nodeId: string }
+  | { kind: 'planner' }
+  | { kind: 'runner' }
   /** Away on a patron's timed favor. */
   | { kind: 'favor'; patronId: string };
 

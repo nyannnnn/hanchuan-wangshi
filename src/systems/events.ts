@@ -1,4 +1,5 @@
 // Random events: generic street events with 1–2 choices and small effects. Content is data/events.json.
+import { plannerEventBonus } from './jobs';
 import type { Rng } from '../core/rng';
 import type { EventEffect, GameState, RandomEventDef } from '../types';
 import { OK, fail, type GameData, type Result } from './data';
@@ -47,8 +48,12 @@ export function tickEvents(state: GameState, rng: Rng, data: GameData): RandomEv
   return picked;
 }
 
-function applyEffect(state: GameState, e: EventEffect, rng: Rng, data: GameData): void {
-  if (e.chance !== undefined && !rng.chance(e.chance)) return;
+function applyEffect(state: GameState, e0: EventEffect, rng: Rng, data: GameData): void {
+  if (e0.chance !== undefined && !rng.chance(e0.chance)) return;
+  // S20: planners (参谋) on the desk make good outcomes bigger and bad ones smaller
+  const plan = plannerEventBonus(state, data);
+  const good = e0.kind === 'heat' ? e0.amount < 0 : e0.amount > 0;
+  const e: EventEffect = { ...e0, amount: e0.amount * (good ? 1 + plan : 1 - plan) };
   switch (e.kind) {
     case 'money': {
       const amount = e.amount * currentEra(state, data).costMultiplier;
