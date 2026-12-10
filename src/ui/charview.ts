@@ -6,7 +6,7 @@ import { unitFromBrother } from '../battle/squads';
 import type { BattleUnitView } from '../battle/sim';
 import type { BarkDef, BrotherState, JobId, SkillDef } from '../types';
 import {
-  assign, breakthrough, breakthroughBlock, breakthroughNeed, chooseUlt, signatureUlt, ultsOf, ultSlotOpen, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
+  assign, breakthrough, breakthroughBlock, breakthroughNeed, chooseUlt, signatureUlt, ultOptions, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
   levelCapOf, levelUp, levelUpCost, maxHp, payBrother, type GameData,
 } from '../systems';
 import { PLAYER_ID } from '../systems/newGame';
@@ -261,28 +261,26 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       const skill = data.skills.skills.find((s) => s.id === skillId);
       if (skill) {
         const play = btn(t('char.demo'), () => stage?.ultimate(), { kind: 'primary' });
-        // S20: pick one of the role's three 绝技 (the 2nd opens by level, the 3rd after the first 突破; legends keep their signature)
+        // S20: pick one of the role's three 绝技 (the 2nd opens by level, the 3rd after the first 突破); signature recruits also get their own
         const sig = signatureUlt(c, data);
         const picker = h('div', 'cv-ultpick');
-        if (!sig) {
-          ultsOf(c.role, data).forEach((id, i) => {
-            const sk = data.skills.skills.find((s) => s.id === id);
-            if (!sk) return;
-            const open = ultSlotOpen(c, i + 1, data);
-            const lock = data.roles.ultUnlocks.find((x) => x.slot === i + 1);
-            const why = open ? '' : lock?.level !== undefined && c.level < lock.level ? t('char.lockedLevel', { n: lock.level }) : t('char.lockedBk');
-            const chip = btn(sk.name, () => {
-              const r = chooseUlt(state, c.id, id, data);
-              if (!r.ok) return refuse(failText(r.reason));
-              stage?.setUltimate(id);
-              done(t('char.chosen'));
-            }, { kind: id === skillId ? 'primary' : 'plain', disabled: !open, reason: why, sub: open ? (sk.gun ? t('char.gunTag') : undefined) : why });
-            picker.append(chip);
-          });
+        for (const o of ultOptions(c, data)) {
+          const sk = data.skills.skills.find((s) => s.id === o.id);
+          if (!sk) continue;
+          const lock = data.roles.ultUnlocks.find((x) => x.slot === o.slot);
+          const why = o.open ? '' : lock?.level !== undefined && c.level < lock.level ? t('char.lockedLevel', { n: lock.level }) : t('char.lockedBk');
+          const tag = o.signature ? t('char.sigTag') : sk.gun ? t('char.gunTag') : undefined;
+          const chip = btn(sk.name, () => {
+            const r = chooseUlt(state, c.id, o.id, data);
+            if (!r.ok) return refuse(failText(r.reason));
+            stage?.setUltimate(o.id);
+            done(t('char.chosen'));
+          }, { kind: o.id === skillId ? 'primary' : 'plain', disabled: !o.open, reason: why, sub: o.open ? (o.signature && sk.gun ? `${t('char.sigTag')} · ${t('char.gunTag')}` : tag) : why });
+          picker.append(chip);
         }
         body.append(h('div', 'cv-card plate ult',
-          h('div', 'cv-card-head', h('span', 'cv-tag', sig ? t('char.signature') : t('char.pick')), h('span', 'cv-ult-name', skill.name)),
-          sig ? null : picker,
+          h('div', 'cv-card-head', h('span', 'cv-tag', sig && skillId === sig ? t('char.signature') : t('char.pick')), h('span', 'cv-ult-name', skill.name)),
+          picker,
           h('div', 'cv-ult-text', ultText(skill, data)),
           h('div', 'cv-ult-meta', h('span', '', t('char.energyNeed', { n: Math.round(data.battle.energyMax * (skill.charge ?? 1)) })), skill.mSkill > 0 ? h('span', '', t('char.damage', { n: String(skill.mSkill) })) : null, skill.hits > 1 ? h('span', '', t('char.hits', { n: skill.hits })) : null, skill.charge ? h('span', '', t('char.slowCharge', { n: skill.charge })) : null),
           h('div', 'btn-row', play)));

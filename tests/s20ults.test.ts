@@ -1,7 +1,7 @@
 // S20: three 绝技 per role, picked in the character view, and the new deterministic effect kinds in the simulator.
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../src/core';
-import { defaultData as D, chooseUlt, signatureUlt, ultimateOf, ultsOf, unlockedUlts } from '../src/systems';
+import { defaultData as D, chooseUlt, signatureUlt, ultimateOf, ultOptions, ultsOf, unlockedUlts } from '../src/systems';
 import { Battle, buildAllies, type BattleEvent, type BattleUnit } from '../src/battle';
 import type { BrotherState, Stats } from '../src/types';
 
@@ -47,13 +47,27 @@ describe('绝技 choice', () => {
     b.level = 1; // no longer unlocked: falls back to the role default
     expect(ultimateOf(b, D)).toBe('banzhuan_paixia');
   });
-  it('legend recruits keep a fixed signature 绝技', () => {
+  it('signature recruits default to their signature 绝技 and can also pick the role ones they have unlocked', () => {
     const g = brother('shenShou', { kind: 'gacha', gacha: { recruitId: 'guosanfeng', rarity: 'legend', stars: 1 } });
     expect(signatureUlt(g, D)).toBe('sig_guosanfeng');
     expect(ultimateOf(g, D)).toBe('sig_guosanfeng');
+    const opts = ultOptions(g, D);
+    expect(opts[0]).toMatchObject({ id: 'sig_guosanfeng', open: true, signature: true });
+    expect(opts.slice(1).map((o) => o.id)).toEqual(ultsOf('shenShou', D));
     const s = createInitialState(1);
     s.brothers.push(g);
-    expect(chooseUlt(s, 'b', 'feidao_yu', D).ok).toBe(false);
+    expect(chooseUlt(s, 'b', ultsOf('shenShou', D)[0], D).ok).toBe(true);
+    expect(ultimateOf(g, D)).toBe(ultsOf('shenShou', D)[0]);
+    expect(chooseUlt(s, 'b', ultsOf('shenShou', D)[2], D).ok).toBe(false); // 3rd still needs the first 突破
+    expect(chooseUlt(s, 'b', 'sig_guosanfeng', D).ok).toBe(true);
+  });
+  it('a passive variant replaces the base 绝技 it upgrades in the options', () => {
+    const v = D.gacha.recruits.find((r) => !r.signature && D.gacha.passives.find((p) => p.id === r.passive)?.kind === 'ultimate');
+    if (!v) return;
+    const g = brother(v.role, { kind: 'gacha', gacha: { recruitId: v.id, rarity: v.rarity, stars: 1 } });
+    const sig = signatureUlt(g, D)!;
+    const base = D.skills.skills.find((s) => s.id === sig)?.variantOf;
+    expect(ultOptions(g, D).map((o) => o.id)).not.toContain(base);
   });
   it('every 绝技 of every role and legend runs in the simulator without throwing', () => {
     const ids = [...D.roles.roles.flatMap((r) => r.ultimates), 'sig_guandonghu', 'sig_guosanfeng', 'sig_tiesuanpan', ...D.gacha.recruits.map((r) => r.signature ?? '').filter(Boolean), ...D.skills.skills.filter((s) => s.id.startsWith('sig_')).map((s) => s.id)];

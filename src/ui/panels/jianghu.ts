@@ -71,14 +71,23 @@ export function renderJianghu(ui: Ui): HTMLElement {
     const ps = state.patrons[p.id];
     pBlock.append(h('div', 'row col',
       h('div', 'row-main', h('div', 'row-title', p.name), h('div', 'row-sub', t('jianghu.favor', { n: Math.round(patronFavor(state, p.id)) }))),
+      ...(ps?.activeRequest && ps.timerEndsAt !== undefined
+        ? [h('div', 'row-sub', t('jianghu.reqRunning', { t: durationText(Math.max(0, ps.timerEndsAt - game.now()) / 1000) }))]
+        : []),
       ...p.requests.filter((r) => r.action !== 'fight').map((r) =>
-        btn(`${t('jianghu.doRequest')} ${r.id}`, () => {
+        btn(r.action === 'pay' ? t('jianghu.reqPay') : t('jianghu.reqFavor', { n: r.brothers ?? 0, h: r.hours ?? 1 }), () => {
           const idle = state.brothers.filter((b) => b.assignment.kind === 'idle').slice(0, r.brothers ?? 0).map((b) => b.id);
           const res = startRequest(state, p.id, r.id, game.now(), data, idle);
           if (!res.ok) return refuse(failText(res.reason));
           game.changed();
           ui.refresh();
-        }, { disabled: !!ps?.activeRequest, reason: t('jianghu.requestBusy') })),
+        }, {
+          sub: r.action === 'pay'
+            ? `${formatMoney((r.cost ?? 0) * currentEra(state, data).costMultiplier)} · ${t('jianghu.reqGain', { n: r.favorGain })}`
+            : t('jianghu.reqGain', { n: r.favorGain }),
+          disabled: !!ps?.activeRequest || (r.action === 'timed_favor' && state.brothers.filter((b) => b.assignment.kind === 'idle').length < (r.brothers ?? 0)),
+          reason: ps?.activeRequest ? t('jianghu.requestBusy') : t('jianghu.reqNeedIdle', { n: r.brothers ?? 0 }),
+        })),
     ));
   }
   wrap.append(pBlock);

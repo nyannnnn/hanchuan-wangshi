@@ -17,6 +17,15 @@ import { openFormation } from './formation';
 
 let section: 'roster' | 'recruit' = 'roster'; // 兄弟 tab sub-section (S16: 招人)
 
+/** Roster order, remembered on this device (UI preference, not game state). */
+type SortKey = 'power' | 'rarity' | 'level' | 'role' | 'job' | 'new';
+const SORTS: SortKey[] = ['power', 'rarity', 'level', 'role', 'job', 'new'];
+const SORT_STORE = 'hcws.rosterSort';
+let sortKey: SortKey = (() => {
+  try { const v = localStorage.getItem(SORT_STORE) as SortKey | null; return v && SORTS.includes(v) ? v : 'power'; } catch { return 'power'; }
+})();
+const JOB_ORDER = ['squad', 'manager', 'guard', 'collector', 'planner', 'runner', 'favor', 'idle'];
+
 export function renderBrothers(ui: Ui): HTMLElement {
   const inner = section === 'recruit' ? renderRecruitSection(ui) : renderRoster(ui);
   inner.prepend(sectionTabs(ui));
@@ -45,9 +54,39 @@ function renderRoster(ui: Ui): HTMLElement {
       h('div', 'page-sub', `${t('brothers.squadCount', { n: squad.length, max: data.battle.squadMax })} · ${t('brothers.squadPower', { power: Math.round(squadPower(squad, data)) })} · ${t('jobs.totals', { filled: jobTotals(state, data).filled, slots: jobTotals(state, data).slots })}`)),
   );
   if (state.brothers.length === 0) wrap.append(h('div', 'paper empty', t('brothers.empty')));
+  const seg = h('div', 'seg roster-sort');
+  for (const k of SORTS) {
+    seg.append(btn(t(`brothers.sort.${k}`), () => {
+      sortKey = k;
+      try { localStorage.setItem(SORT_STORE, k); } catch { /* private mode */ }
+      ui.refresh();
+    }, { kind: sortKey === k ? 'primary' : 'plain' }));
+  }
+  if (state.brothers.length > 1) wrap.append(h('div', 'sort-row', h('span', 'sort-label', t('brothers.sort.label')), seg));
+  const rarityRank = (b: (typeof state.brothers)[number]) => {
+    const gc = b.kind === 'gacha' ? gachaCard(b, data) : null;
+    return gc ? data.gacha.rarities.findIndex((r) => r.id === gc.rarity.id) * 10 + gc.stars : -1;
+  };
+  const roleRank = (b: (typeof state.brothers)[number]) => data.roles.roles.findIndex((r) => r.id === b.role);
+  const power = new Map(state.brothers.map((b) => [b.id, squadPower([b], data)]));
+  const order = state.brothers.map((b, i) => ({ b, i }));
+  const byPower = (x: { b: (typeof state.brothers)[number] }, y: { b: (typeof state.brothers)[number] }) => (power.get(y.b.id) ?? 0) - (power.get(x.b.id) ?? 0);
+  order.sort((x, y) => {
+    if (x.b.id === 'player') return -1; // the protagonist always leads the list
+    if (y.b.id === 'player') return 1;
+    switch (sortKey) {
+      case 'rarity': return rarityRank(y.b) - rarityRank(x.b) || byPower(x, y);
+      case 'level': return y.b.level - x.b.level || byPower(x, y);
+      case 'role': return roleRank(x.b) - roleRank(y.b) || byPower(x, y);
+      case 'job': return JOB_ORDER.indexOf(x.b.assignment.kind) - JOB_ORDER.indexOf(y.b.assignment.kind) || byPower(x, y);
+      case 'new': return y.i - x.i;
+      default: return byPower(x, y);
+    }
+  });
+  const sorted = order.map((o) => o.b);
   const grid = h('div', 'roster');
-  const ids = state.brothers.map((b) => b.id);
-  for (const b of state.brothers) {
+  const ids = sorted.map((b) => b.id);
+  for (const b of sorted) {
     const gc = b.kind === 'gacha' ? gachaCard(b, data) : null;
     const roleIdx = Math.max(0, data.roles.roles.findIndex((r) => r.id === b.role));
     const thumb = brotherPortrait(state, data, b, 'portrait thumb');

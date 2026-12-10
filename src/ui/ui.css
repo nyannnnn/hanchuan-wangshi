@@ -386,3 +386,9 @@
 .job-chip.idle { color: #ef7d57; }
 .worker-line { font-size: 13px; line-height: 1.5; }
 .bcard-state.is-idle { background: #ef7d57; color: #2e222f; }
+
+/* 兄弟 roster sort row: a label and six compact segments */
+.sort-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.sort-row .sort-label { color: var(--muted, #b8a98a); font-size: 13px; white-space: nowrap; }
+.sort-row .seg { flex: 1; gap: 4px; flex-wrap: nowrap; }
+.sort-row .seg .btn { padding: 5px 2px; min-width: 0; font-size: 13px; }
