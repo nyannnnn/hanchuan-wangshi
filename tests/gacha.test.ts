@@ -388,8 +388,8 @@ describe('achievements', () => {
     const s = fresh(0);
     s.stats.totalMoneyEarned = 1e12; s.fame = 1e7; s.stats.battlesWon = 1000;
     for (const n of D.turf.nodes) s.turf[n.id] = { owned: true, cleared: true };
-    s.gacha.pulls = 1000; s.gacha.legends = 3;
-    for (let i = 0; i < 12; i++) s.brothers.push({ id: `b${i}`, kind: 'gacha', role: 'daShou', baseStats: { attack: 1, vitality: 1, agility: 1, wisdom: 1 }, breakthroughs: [], level: 1, loyalty: 50, assignment: { kind: 'idle' }, gear: {}, gacha: { recruitId: 'x', rarity: 'common', stars: 5 } });
+    s.gacha.pulls = 1000; s.gacha.legends = 5;
+    for (let i = 0; i < 16; i++) s.brothers.push({ id: `b${i}`, kind: 'gacha', role: 'daShou', baseStats: { attack: 1, vitality: 1, agility: 1, wisdom: 1 }, breakthroughs: [], level: 1, loyalty: 50, assignment: { kind: 'idle' }, gear: {}, gacha: { recruitId: 'x', rarity: 'common', stars: 5 } });
     let sum = 0;
     for (const a of D.achievements.achievements) {
       expect(a.target).toBeGreaterThan(0);
@@ -411,8 +411,8 @@ describe('save migration v4 -> v5 (S16 fields)', () => {
     void smokes; void gacha; void daily; void achievements;
     const v3 = { ...rest, version: 3, money: 777, stats: { totalMoneyEarned: 9, battlesWon: 4, recruited: 2 } };
     const out = migrate(v3);
-    expect(SAVE_VERSION).toBe(7);
-    expect(out.version).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.money).toBe(777);
     expect(out.smokes).toBe(0);
     expect(out.gacha).toEqual({ pulls: 0, pityLegend: 0, legends: 0, earned: {}, spent: 0 });

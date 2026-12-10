@@ -1,0 +1,35 @@
+{
+  "_note": "S20 extra 好烟 sources and 突破 sources. Casual target: about one 10-pull (100 好烟) every two days, hard pity (60 pulls) around day 10-12. Everything here is data: add goals, milestones or stall rules without code.",
+  "login": { "rewards": [3, 3, 4, 4, 5, 6, 15] },
+  "weekly": {
+    "perWeek": 3,
+    "goals": [
+      { "id": "w_win25", "text": "本周打赢 {n} 场仗", "metric": "battlesWon", "target": 25, "reward": 15, "icon": "icon_goal_fight" },
+      { "id": "w_win50", "text": "本周打赢 {n} 场仗", "metric": "battlesWon", "target": 50, "reward": 24, "icon": "icon_goal_fight" },
+      { "id": "w_shop30", "text": "本周升级店面 {n} 次", "metric": "upgrades", "target": 30, "reward": 15, "icon": "icon_goal_shop" },
+      { "id": "w_level15", "text": "本周给兄弟升 {n} 级", "metric": "levelUps", "target": 15, "reward": 15, "icon": "icon_goal_level" },
+      { "id": "w_pull20", "text": "本周递烟招人 {n} 次", "metric": "pulls", "target": 20, "reward": 20, "icon": "icon_goal_recruit" },
+      { "id": "w_sweep40", "text": "本周扫荡 {n} 次", "metric": "sweeps", "target": 40, "reward": 15, "icon": "icon_goal_fight" },
+      { "id": "w_brawl6", "text": "本周街头干赢 {n} 架", "metric": "brawlsWon", "target": 6, "reward": 18, "icon": "icon_goal_fight" }
+    ]
+  },
+  "chapterFirstClear": 6,
+  "businessFirstBuild": 4,
+  "levelMilestones": [
+    { "level": 5, "reward": 4 }, { "level": 10, "reward": 8 }, { "level": 15, "reward": 10 },
+    { "level": 20, "reward": 14 }, { "level": 25, "reward": 18 }, { "level": 30, "reward": 25 }
+  ],
+  "bossBreakthrough": {
+    "1": { "item": "breakthrough_10", "count": 3 },
+    "2": { "item": "breakthrough_20", "count": 3 },
+    "3": { "item": "breakthrough_20", "count": 2 }
+  },
+  "stall": {
+    "smokesPerDay": 4,
+    "minCash": 1500,
+    "priceIncomeSeconds": 150,
+    "priceGrowth": 1.7,
+    "breakthrough": { "smokes": 30, "growth": 1.5, "perDay": 2 },
+    "tokens": { "byRarity": { "common": 1, "fine": 1, "rare": 2, "legend": 3 }, "perBreakthrough": 3 }
+  }
+}

@@ -9,7 +9,7 @@ import {
   levelUpCost, loyaltyStatMultiplier, managerBonus, payBrother, rankIndex, recruit,
   recruitCost, recruitableRoles, reputationRank, resolveEvent, squadMembers, squadPower, unitPower, upgradeBusiness,
   upgradeCost, applyOfflineProgress, equipItem, salvageItems, claimWalker, brawlTap, brawlTick, finishBrawl, incomeOf, startBrawl, tapBusiness,
-  refreshDaily, claimDaily, dailyDone, claimAchievement, achievementDone, achievementClaimed, pull, pullCost, type GameData,
+  refreshDaily, claimDaily, refreshLogin, claimLogin, refreshWeekly, claimWeekly, weeklyProgress, buyStallSmoke, stallSmokePrice, stallSmokesLeft, dailyDone, claimAchievement, achievementDone, achievementClaimed, pull, pullCost, type GameData,
 } from '../../src/systems';
 import { buildAllies, buildEnemySquad, canSweep, finishNodeBattle, runBattle, sweepNode } from '../../src/battle';
 import { createGame, incomeAt, stepGame, type Game } from '../../src/ui/game';
@@ -139,6 +139,8 @@ export interface GachaReport {
   inSquad: number;
   /** Daily goals and achievements claimed. */
   dailyClaimed: number;
+  /** Cumulative 好烟 earned at the start of each simulated day. */
+  smokesByDay?: number[];
   achievementsClaimed: number;
 }
 
@@ -172,7 +174,7 @@ const DAY = 86400;
 const T0 = 1_000_000_000_000; // arbitrary epoch ms
 
 export interface TraceRow { day: number; era: number; nodes: number; money: number; incomePerSec: number; squadPower: number; nextEnemyPower: number; fame: number; roster: number }
-export interface RunOptions { profile: Profile['id']; seed?: number; days?: number; data?: GameData; /** Called at the end of every session (diagnostics). */ trace?: (row: TraceRow) => void }
+export interface RunOptions { profile: Profile['id']; /** Keep playing after the final milestone (to see the long-run 好烟 income). */ through?: boolean; seed?: number; days?: number; data?: GameData; /** Called at the end of every session (diagnostics). */ trace?: (row: TraceRow) => void }
 
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -223,6 +225,7 @@ export function runProfile(opts: RunOptions): RunResult {
   let lastClearAt = 0;
   let failed: { node: string; power: number } | null = null;
   let done = false;
+  const smokesByDay: number[] = [];
   const wallSec = () => clock.ms / 1000;
   const income = () => incomeAt(state, data, T0 + clock.ms);
   const sqPower = () => squadPower(squadMembers(state), data);
@@ -252,7 +255,7 @@ export function runProfile(opts: RunOptions): RunResult {
     if (res.milestones.final !== undefined || res.milestones[`boss${f.afterBoss}` as MilestoneKey] === undefined) return;
     if (rankIndex(reputationRank(state.fame, data).id, data) >= rankIndex(f.rank, data)) {
       res.milestones.final = wallSec();
-      done = true;
+      done = !opts.through;
     }
   }
 
@@ -476,6 +479,13 @@ export function runProfile(opts: RunOptions): RunResult {
     if (!P.gacha) return;
     refreshDaily(state, T0 + clock.ms, data);
     state.daily.goals.forEach((g, i) => { if (!g.claimed && dailyDone(state, g, data) && claimDaily(state, i, data).ok) res.gacha.dailyClaimed += 1; });
+    // S20 sources: login streak, weekly goals, and the 夜市摊 (the bot buys while a 好烟 costs under 2 % of its cash)
+    const now = T0 + clock.ms;
+    refreshLogin(state, now, data);
+    claimLogin(state, data);
+    refreshWeekly(state, now, data);
+    state.rewards.weekly.goals.forEach((g, i) => { if (!g.claimed && weeklyProgress(state, g, data) >= g.target) claimWeekly(state, i, data); });
+    while (stallSmokesLeft(state, now, data) > 0 && stallSmokePrice(state, now, data) < state.money * 0.02) if (!buyStallSmoke(state, now, data).ok) break;
     for (const a of data.achievements.achievements) {
       if (!achievementClaimed(state, a.id) && achievementDone(state, a) && claimAchievement(state, a.id, data).ok) res.gacha.achievementsClaimed += 1;
     }
@@ -577,6 +587,7 @@ export function runProfile(opts: RunOptions): RunResult {
   }
 
   for (let d = 0; d < days && !done; d++) {
+    smokesByDay.push(state.gacha.earned && Object.values(state.gacha.earned).reduce((a, b) => a + b, 0));
     for (const off of profile.startsSec) {
       if (done) break;
       session(d * DAY + off);
@@ -584,7 +595,7 @@ export function runProfile(opts: RunOptions): RunResult {
     res.daysSimulated = d + 1;
   }
   res.gacha = {
-    ...res.gacha, earned: { ...state.gacha.earned }, spent: state.gacha.spent, pulls: state.gacha.pulls, legends: state.gacha.legends,
+    ...res.gacha, smokesByDay, earned: { ...state.gacha.earned }, spent: state.gacha.spent, pulls: state.gacha.pulls, legends: state.gacha.legends,
     brothers: state.brothers.filter((b) => b.kind === 'gacha').length,
     stars: state.brothers.filter((b) => b.kind === 'gacha').map((b) => b.gacha?.stars ?? 1),
     inSquad: squadMembers(state).filter((b) => b.kind === 'gacha').length,

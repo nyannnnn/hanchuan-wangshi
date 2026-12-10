@@ -82,8 +82,8 @@ describe('save v6 -> v7', () => {
       ],
     };
     const out = migrate(old);
-    expect(SAVE_VERSION).toBe(7);
-    expect(out.version).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.formation).toHaveLength(5);
     expect(out.formation[1]).toBe('player');
     expect(out.formation[3]).toBe('a');

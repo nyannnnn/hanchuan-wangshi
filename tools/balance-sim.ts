@@ -12,6 +12,7 @@ const arg = (name: string, def: string) => {
 const seed = Number(arg('seed', '1'));
 const days = Number(arg('days', '30'));
 if (process.argv.includes('--no-sweep')) POLICY.sweeps = false;
+const through = process.argv.includes('--through'); // keep playing past the final milestone
 if (process.argv.includes('--no-gacha')) POLICY.gacha = false; // the game as it was before S16
 const which = arg('profile', 'both');
 const trace = process.argv.includes('--trace'); // one diagnostic row per session (per-era money/s, power vs next enemy)
@@ -76,5 +77,5 @@ function report(r: RunResult): boolean {
 const t0 = Date.now();
 const ids = which === 'both' ? (['casual', 'active'] as const) : [which as 'casual' | 'active'];
 let allOk = true;
-for (const id of ids) allOk = report(runProfile({ profile: id, seed, days, trace: trace ? (row) => console.log(fmtRow(row)) : undefined })) && allOk;
+for (const id of ids) allOk = report(runProfile({ profile: id, seed, days, through, trace: trace ? (row) => console.log(fmtRow(row)) : undefined })) && allOk;
 console.log(`\n${allOk ? 'All pacing targets met.' : 'Some pacing targets are not met (H6 tunes data/).'} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

@@ -9,6 +9,7 @@ export * from './fx';
 export * from './gear';
 export * from './hustle';
 export * from './gacha';
+export * from './rewards';
 export * from './state';
 export * from './story';
 export * from './systems';

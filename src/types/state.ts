@@ -3,6 +3,7 @@ import type { HustleState } from './hustle';
 import type { StoryState } from './story';
 import type { DailyState, GachaBrotherInfo, GachaState } from './gacha';
 import type { GearItem, GearState } from './gear';
+import type { RewardsState } from './rewards';
 
 // ---------------------------------------------------------------------------
 // Save state (task S2). Systems (S3+) read and write this object; add fields via a save migration.
@@ -45,6 +46,10 @@ export interface BrotherState {
   gear: { weapon?: GearItem; clothes?: GearItem; accessory?: GearItem };
   /** 外号 of a plain recruit (S17). Story 兄弟 and gacha recruits have their own names. */
   nick?: string;
+  /** S20: chosen 绝技 (skill id); absent = the role's first. Unlocks come from systems/ults.ts. */
+  ult?: string;
+  /** S20: look seed for the character variety (absent = derived from the id). */
+  look?: number;
 }
 
 export interface BusinessState {
@@ -116,6 +121,8 @@ export interface GameState {
     totalMoneyEarned: number; battlesWon: number; recruited: number;
     /** Business builds/upgrades, 兄弟 level-ups, nodes taken and offline collections (daily goals, achievements). */
     upgrades: number; levelUps: number; nodesTaken: number; offlineCollects: number;
+    /** S20 weekly-goal counters. */
+    sweeps?: number; brawlsWon?: number;
   };
   /** 好烟: handed out to win people over. Never bought with ¥. */
   smokes: number;
@@ -136,6 +143,8 @@ export interface GameState {
   formation: (string | null)[];
   /** Hub active play (task S14): tap bank, combo, rush, street walkers, daily brawls, night market. */
   hustle: HustleState;
+  /** S20: login streak, weekly goals, one-time grants and the 夜市摊 stall. */
+  rewards: RewardsState;
 }
 
 /** What the "while you were away" modal shows. */

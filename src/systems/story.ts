@@ -12,6 +12,7 @@ import { addFavor } from './patrons';
 import { rankIndex, reputationRank } from './era';
 import { PLAYER_ID } from './newGame';
 import { takeNode } from './turf';
+import { chapterCleared } from './rewards';
 
 const MAX_SILENT_STEPS = 10_000;
 const LOOK_LETTERS = 'abcd';
@@ -237,6 +238,7 @@ export class StoryRunner {
   private finish(): StoryEvent {
     this.finished = true;
     if (!this.state.chapters.includes(this.chapter.id)) this.state.chapters.push(this.chapter.id);
+    chapterCleared(this.state, this.chapter.id, this.data); // S20: 好烟 for the first completion
     this.state.story.current = null;
     return { kind: 'end' };
   }

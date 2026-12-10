@@ -307,7 +307,7 @@ describe('save migration v3 -> v4', () => {
     void hustle;
     const out = migrate({ ...rest, version: 3, money: 123 });
     expect(out.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
     expect(out.money).toBe(123);
     expect(out.hustle).toMatchObject({ combo: 0, rushLeft: 0, nightLeft: 0, brawlsToday: 0, brawlOffer: 0 });
     expect(out.businesses.bbq_stall.level).toBe(10);

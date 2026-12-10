@@ -6,6 +6,7 @@ import { currentEraNumber } from './era';
 import { loyaltyOutput } from './brothers';
 import { discounted, patronBenefits } from './patrons';
 import { ownedSlots } from './turf';
+import { businessBuilt } from './rewards';
 
 export function findBusiness(data: GameData, id: string): BusinessDef | undefined {
   return data.businesses.businesses.find((b) => b.id === id);
@@ -75,6 +76,7 @@ export function upgradeBusiness(state: GameState, businessId: string, data: Game
   if (!spend(state, upgradeCost(state, businessId, data) as number)) return fail('not enough money');
   state.businesses[businessId] = { level: (cur?.level ?? 0) + 1 };
   state.stats.upgrades = (state.stats.upgrades ?? 0) + 1;
+  if (!cur) businessBuilt(state, businessId, data); // S20: 好烟 for the first build of each type
   return OK;
 }
 

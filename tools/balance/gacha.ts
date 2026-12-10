@@ -53,6 +53,7 @@ export function gachaLines(data: GameData, g: GachaReport): string[] {
   out.push(`  gacha model: rates ${data.gacha.rarities.map((r) => `${r.name} ${pct(m.rates[r.id])}`).join(' / ')}, one 传说 per ${m.pullsPerLegend.toFixed(0)} pulls, ${data.gacha.cost.ten} 好烟 per 10-pull`);
   const total = Object.entries(g.earned).reduce((s, [, v]) => s + v, 0);
   out.push(`  好烟 earned ${total} (${Object.entries(g.earned).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}), spent ${g.spent}; ${g.pulls} pulls, ${g.dailyClaimed} daily goals + ${g.achievementsClaimed} achievements claimed`);
+  if (g.smokesByDay && g.smokesByDay.length > 12) out.push(`  好烟 earned by day: ${[3, 6, 9, 12, 15, 20].filter((d) => d < g.smokesByDay!.length).map((d) => `d${d} ${g.smokesByDay![d]}`).join(', ')}`);
   const exp = m.countsAfter(g.pulls);
   out.push(`  pulled ${data.gacha.rarities.map((r) => `${r.name} ${g.byRarity[r.id] ?? 0} (exp ${exp[r.id].toFixed(1)})`).join(', ')}`);
   const avgStar = g.stars.length ? g.stars.reduce((s, x) => s + x, 0) / g.stars.length : 0;

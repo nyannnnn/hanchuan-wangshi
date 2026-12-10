@@ -5,6 +5,7 @@ import type { Rng } from '../core/rng';
 import { fail, type GameData } from './data';
 import { reputationRank } from './era';
 import { grantSmokes, spendSmokes } from './smokes';
+import { addTokens } from './rewards';
 
 const STAT_KEYS: (keyof Stats)[] = ['attack', 'vitality', 'agility', 'wisdom'];
 
@@ -106,6 +107,7 @@ function applyPull(state: GameState, recruit: RecruitDef, pity: PullResult['pity
     return { recruit, rarity, isNew: false, stars: info.stars, refund: 0, pity, brotherId: id };
   }
   const refund = grantSmokes(state, rarity.maxStarRefund, 'refund');
+  addTokens(state, rarity.id, data); // S20: a keepsake that can be turned in for a 突破 item
   return { recruit, rarity, isNew: false, stars: info.stars, refund, pity, brotherId: id };
 }
 

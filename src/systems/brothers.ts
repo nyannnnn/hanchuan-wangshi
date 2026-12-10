@@ -8,6 +8,7 @@ import { gachaStatEffects } from './gacha';
 import { gearTotals } from './gearItems';
 import { pickNickname } from './nicknames';
 import { discounted } from './patrons';
+import { levelReached } from './rewards';
 
 const STAT_KEYS: (keyof Stats)[] = ['attack', 'vitality', 'agility', 'wisdom'];
 
@@ -91,6 +92,7 @@ export function levelUp(state: GameState, id: string, data: GameData): Result {
   if (!spend(state, levelUpCost(state, b, data))) return fail('not enough money');
   b.level += 1;
   state.stats.levelUps = (state.stats.levelUps ?? 0) + 1;
+  levelReached(state, b.level, data); // S20: 好烟 milestones
   return OK;
 }
 

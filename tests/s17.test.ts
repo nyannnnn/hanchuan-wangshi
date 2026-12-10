@@ -286,9 +286,9 @@ describe('save migration v5 -> v6', () => {
         { ...bro('g1', 'shenShou', { kind: 'gacha', gacha: { recruitId: 'x', rarity: 'common', stars: 1 } }) },
       ],
     };
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
     const out = migrate(v5);
-    expect(out.version).toBe(7);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.items).toEqual({ breakthrough_10: 3 });
     expect(out.gear.bag).toHaveLength(4);
     const mult = [1, 1.25, 1.6, 2];

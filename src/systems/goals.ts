@@ -33,6 +33,8 @@ export function goalMetric(state: GameState, m: GoalMetric): number {
     case 'offlineCollects': return state.stats.offlineCollects ?? 0;
     case 'pulls': return state.gacha.pulls;
     case 'recruited': return state.stats.recruited;
+    case 'sweeps': return state.stats.sweeps ?? 0;
+    case 'brawlsWon': return state.stats.brawlsWon ?? 0;
   }
 }
 

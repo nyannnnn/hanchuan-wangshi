@@ -12,6 +12,7 @@ export * from './nicknames';
 export * from './smokes';
 export * from './gacha';
 export * from './goals';
+export * from './rewards';
 export * from './turf';
 export * from './heat';
 export * from './hustle';

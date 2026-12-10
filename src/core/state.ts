@@ -1,7 +1,7 @@
-import type { GameState, HustleState, Settings } from '../types';
+import type { GameState, HustleState, RewardsState, Settings } from '../types';
 
 /** Current save schema version. Bump it and add a migration in save.ts when GameState changes. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.7,
@@ -18,6 +18,11 @@ export function createHustleState(): HustleState {
     tapDebt: 0, combo: 0, sinceTap: 99, rushBusiness: null, rushLeft: 0, rushCooldown: 0,
     walkerIn: 75, brawlIn: 300, brawlOffer: 0, brawlDay: '', brawlsToday: 0, nightAcc: 0, nightLeft: 0,
   };
+}
+
+/** Fresh S20 reward bookkeeping (also what the v7 -> v8 save migration adds). */
+export function createRewardsState(): RewardsState {
+  return { login: { dayKey: '', streak: 0, claimed: false }, weekly: { weekKey: '', goals: [] }, paid: [], stall: { dayKey: '', smokesBought: 0, breakthroughBought: 0 } };
 }
 
 export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0): GameState {
@@ -49,6 +54,7 @@ export function createInitialState(now: number, seed = (now ^ 0x9e3779b9) >>> 0)
     pendingDefense: [],
     events: { active: [], nextAtPlaySec: 0 },
     hustle: createHustleState(),
+    rewards: createRewardsState(),
   };
 }
 
@@ -83,6 +89,7 @@ export function isGameState(x: unknown): x is GameState {
     Array.isArray(s.pendingDefense) &&
     obj(s.events) &&
     obj(s.hustle) &&
+    obj(s.rewards) &&
     num(s.smokes) &&
     obj(s.gacha) &&
     obj(s.daily) &&

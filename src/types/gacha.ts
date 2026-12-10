@@ -71,7 +71,7 @@ export interface GachaFile extends DataNote {
   recruits: RecruitDef[];
 }
 
-export type GoalMetric = 'battlesWon' | 'upgrades' | 'levelUps' | 'nodesTaken' | 'offlineCollects' | 'pulls' | 'recruited';
+export type GoalMetric = 'battlesWon' | 'upgrades' | 'levelUps' | 'nodesTaken' | 'offlineCollects' | 'pulls' | 'recruited' | 'sweeps' | 'brawlsWon';
 
 export interface GoalDef {
   id: string;

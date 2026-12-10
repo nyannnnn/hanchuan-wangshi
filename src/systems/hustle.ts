@@ -209,6 +209,7 @@ export function finishBrawl(state: GameState, brawl: Brawl, now: number, data: G
   state.fame += fame;
   addHeat(state, b.heatOnWin, data);
   const smokes = grantSmokes(state, b.rewardSmokes ?? 0, 'brawl');
+  state.stats.brawlsWon = (state.stats.brawlsWon ?? 0) + 1;
   return { money, fame, smokes };
 }
 

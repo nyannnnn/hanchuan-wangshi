@@ -1,5 +1,5 @@
 // Save/load: localStorage with a backup copy, schema migrations, and text export/import.
-import { SAVE_VERSION, createHustleState, isGameState } from './state';
+import { SAVE_VERSION, createHustleState, createRewardsState, isGameState } from './state';
 import type { GameState } from '../types';
 import nicknames from '../../data/nicknames.json';
 import { nicknameForId } from './hash';
@@ -96,6 +96,8 @@ export const MIGRATIONS: Migrations = {
       .filter((b) => b.assignment?.kind === 'squad');
     return { ...old, formation: placeSquad(squad, undefined, roles as RolesFile) };
   },
+  // v7 -> v8 (S20): login streak, weekly goals, one-time reward ledger and the stall. Brothers get their 绝技 choice and look lazily.
+  7: (old) => ({ ...old, rewards: createRewardsState() }),
 };
 
 /** Base item and stat multiplier of each tier used by the v5 -> v6 gear migration (data/gear.json bases and tiers). */

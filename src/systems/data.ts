@@ -17,6 +17,7 @@ import hustle from '../../data/hustle.json';
 import loyalty from '../../data/loyalty.json';
 import patronsMeta from '../../data/patrons.json';
 import resources from '../../data/resources.json';
+import rewards from '../../data/rewards.json';
 import roles from '../../data/roles.json';
 import skills from '../../data/skills.json';
 import start from '../../data/start.json';
@@ -29,7 +30,7 @@ import systems from '../../data/systems.json';
 import turf from '../../data/turf.json';
 import type {
   AchievementsFile, BattleFile, BrothersFile, BusinessesFile, EconomyFile, EnemiesFile, ErasFile, EventsFile, BarksFile, GachaFile, GearFile, NicknamesFile, PalettesFile, GoalsFile, HeatFile, HustleFile, LoyaltyFile,
-  PatronDef, PatronsFile, ResourcesFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SynergiesFile, SystemsFile, TurfFile,
+  PatronDef, PatronsFile, ResourcesFile, RewardsFile, RolesFile, SkillsFile, StartFile, StoryEffectsFile, SynergiesFile, SystemsFile, TurfFile,
 } from '../types';
 
 export interface GameData {
@@ -57,6 +58,8 @@ export interface GameData {
   /** Patron entries (data/story/patrons.json). */
   patrons: PatronDef[];
   resources: ResourcesFile;
+  /** S20: extra 好烟 sources, the 夜市摊 stall, 突破 sources (data/rewards.json). */
+  rewards: RewardsFile;
   roles: RolesFile;
   skills: SkillsFile;
   /** New-game start state (data/start.json). */
@@ -74,7 +77,7 @@ export interface GameData {
 export const defaultData: GameData = {
   achievements: achievements as AchievementsFile, barks: barks as BarksFile, battle, businesses, economy, enemies, eras, events: events as EventsFile,
   gacha: gacha as GachaFile, gear: gear as unknown as GearFile, goals: goals as GoalsFile, heat, hustle: hustle as unknown as HustleFile, loyalty, nicknames, palettes: palettes as PalettesFile, patronsMeta,
-  patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, roles,
+  patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, rewards: rewards as RewardsFile, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
   skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },
   start, storyBrothers, storyEffects: storyEffects as StoryEffectsFile, synergies: synergies as SynergiesFile, systems, turf,

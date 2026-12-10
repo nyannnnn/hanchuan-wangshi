@@ -1,24 +1,311 @@
 {
   "_note": "S16 achievements: milestones paying 好烟 once. Claimed ids are stored in GameState.achievements.claimed.",
   "achievements": [
-    { "id": "money_1w", "name": "第一桶金", "text": "累计赚到 ¥1万", "metric": "totalMoneyEarned", "target": 10000, "reward": 10, "icon": "icon_goal_money" },
-    { "id": "money_100w", "name": "小有积蓄", "text": "累计赚到 ¥100万", "metric": "totalMoneyEarned", "target": 1000000, "reward": 20, "icon": "icon_goal_money" },
-    { "id": "money_1y", "name": "日进斗金", "text": "累计赚到 ¥1亿", "metric": "totalMoneyEarned", "target": 100000000, "reward": 40, "icon": "icon_goal_money" },
-    { "id": "fame_100", "name": "有点名气", "text": "名声达到 100", "metric": "fame", "target": 100, "reward": 10, "icon": "icon_goal_fame" },
-    { "id": "fame_1000", "name": "一方大哥", "text": "名声达到 1000", "metric": "fame", "target": 1000, "reward": 20, "icon": "icon_goal_fame" },
-    { "id": "fame_18000", "name": "江湖有名", "text": "名声达到 1.8万", "metric": "fame", "target": 18000, "reward": 40, "icon": "icon_goal_fame" },
-    { "id": "turf_1", "name": "站稳脚跟", "text": "拥有 1 块地盘", "metric": "nodesOwned", "target": 1, "reward": 8, "icon": "icon_goal_turf" },
-    { "id": "turf_10", "name": "圈地为王", "text": "拥有 10 块地盘", "metric": "nodesOwned", "target": 10, "reward": 20, "icon": "icon_goal_turf" },
-    { "id": "turf_20", "name": "半座城", "text": "拥有 20 块地盘", "metric": "nodesOwned", "target": 20, "reward": 30, "icon": "icon_goal_turf" },
-    { "id": "brothers_5", "name": "人多势众", "text": "手下有 5 个兄弟", "metric": "brothers", "target": 5, "reward": 10, "icon": "icon_goal_recruit" },
-    { "id": "brothers_10", "name": "一呼百应", "text": "手下有 10 个兄弟", "metric": "brothers", "target": 10, "reward": 20, "icon": "icon_goal_recruit" },
-    { "id": "pulls_1", "name": "递出第一根烟", "text": "递烟招人 1 次", "metric": "pulls", "target": 1, "reward": 5, "icon": "icon_smoke" },
-    { "id": "pulls_30", "name": "烟不离手", "text": "递烟招人 30 次", "metric": "pulls", "target": 30, "reward": 15, "icon": "icon_smoke" },
-    { "id": "pulls_100", "name": "烟雾缭绕", "text": "递烟招人 100 次", "metric": "pulls", "target": 100, "reward": 30, "icon": "icon_smoke" },
-    { "id": "legend_1", "name": "请动大人物", "text": "招到一位传说兄弟", "metric": "legends", "target": 1, "reward": 25, "icon": "icon_rarity_legend" },
-    { "id": "stars_3", "name": "交情渐深", "text": "任意兄弟升到 3 星", "metric": "stars", "target": 3, "reward": 10, "icon": "icon_rarity_fine" },
-    { "id": "stars_5", "name": "过命交情", "text": "任意兄弟升到 5 星", "metric": "stars", "target": 5, "reward": 25, "icon": "icon_rarity_legend" },
-    { "id": "wins_10", "name": "打出点名堂", "text": "累计打赢 10 场仗", "metric": "battlesWon", "target": 10, "reward": 8, "icon": "icon_goal_fight" },
-    { "id": "wins_100", "name": "身经百战", "text": "累计打赢 100 场仗", "metric": "battlesWon", "target": 100, "reward": 25, "icon": "icon_goal_fight" }
+    {
+      "id": "money_1w",
+      "name": "第一桶金",
+      "text": "累计赚到 ¥1万",
+      "metric": "totalMoneyEarned",
+      "target": 10000,
+      "reward": 10,
+      "icon": "icon_goal_money"
+    },
+    {
+      "id": "money_100w",
+      "name": "小有积蓄",
+      "text": "累计赚到 ¥100万",
+      "metric": "totalMoneyEarned",
+      "target": 1000000,
+      "reward": 20,
+      "icon": "icon_goal_money"
+    },
+    {
+      "id": "money_1y",
+      "name": "日进斗金",
+      "text": "累计赚到 ¥1亿",
+      "metric": "totalMoneyEarned",
+      "target": 100000000,
+      "reward": 40,
+      "icon": "icon_goal_money"
+    },
+    {
+      "id": "fame_100",
+      "name": "有点名气",
+      "text": "名声达到 100",
+      "metric": "fame",
+      "target": 100,
+      "reward": 10,
+      "icon": "icon_goal_fame"
+    },
+    {
+      "id": "fame_1000",
+      "name": "一方大哥",
+      "text": "名声达到 1000",
+      "metric": "fame",
+      "target": 1000,
+      "reward": 20,
+      "icon": "icon_goal_fame"
+    },
+    {
+      "id": "fame_18000",
+      "name": "江湖有名",
+      "text": "名声达到 1.8万",
+      "metric": "fame",
+      "target": 18000,
+      "reward": 40,
+      "icon": "icon_goal_fame"
+    },
+    {
+      "id": "turf_1",
+      "name": "站稳脚跟",
+      "text": "拥有 1 块地盘",
+      "metric": "nodesOwned",
+      "target": 1,
+      "reward": 8,
+      "icon": "icon_goal_turf"
+    },
+    {
+      "id": "turf_10",
+      "name": "圈地为王",
+      "text": "拥有 10 块地盘",
+      "metric": "nodesOwned",
+      "target": 10,
+      "reward": 20,
+      "icon": "icon_goal_turf"
+    },
+    {
+      "id": "turf_20",
+      "name": "半座城",
+      "text": "拥有 20 块地盘",
+      "metric": "nodesOwned",
+      "target": 20,
+      "reward": 30,
+      "icon": "icon_goal_turf"
+    },
+    {
+      "id": "brothers_5",
+      "name": "人多势众",
+      "text": "手下有 5 个兄弟",
+      "metric": "brothers",
+      "target": 5,
+      "reward": 10,
+      "icon": "icon_goal_recruit"
+    },
+    {
+      "id": "brothers_10",
+      "name": "一呼百应",
+      "text": "手下有 10 个兄弟",
+      "metric": "brothers",
+      "target": 10,
+      "reward": 20,
+      "icon": "icon_goal_recruit"
+    },
+    {
+      "id": "pulls_1",
+      "name": "递出第一根烟",
+      "text": "递烟招人 1 次",
+      "metric": "pulls",
+      "target": 1,
+      "reward": 5,
+      "icon": "icon_smoke"
+    },
+    {
+      "id": "pulls_30",
+      "name": "烟不离手",
+      "text": "递烟招人 30 次",
+      "metric": "pulls",
+      "target": 30,
+      "reward": 15,
+      "icon": "icon_smoke"
+    },
+    {
+      "id": "pulls_100",
+      "name": "烟雾缭绕",
+      "text": "递烟招人 100 次",
+      "metric": "pulls",
+      "target": 100,
+      "reward": 30,
+      "icon": "icon_smoke"
+    },
+    {
+      "id": "legend_1",
+      "name": "请动大人物",
+      "text": "招到一位传说兄弟",
+      "metric": "legends",
+      "target": 1,
+      "reward": 25,
+      "icon": "icon_rarity_legend"
+    },
+    {
+      "id": "stars_3",
+      "name": "交情渐深",
+      "text": "任意兄弟升到 3 星",
+      "metric": "stars",
+      "target": 3,
+      "reward": 10,
+      "icon": "icon_rarity_fine"
+    },
+    {
+      "id": "stars_5",
+      "name": "过命交情",
+      "text": "任意兄弟升到 5 星",
+      "metric": "stars",
+      "target": 5,
+      "reward": 25,
+      "icon": "icon_rarity_legend"
+    },
+    {
+      "id": "wins_10",
+      "name": "打出点名堂",
+      "text": "累计打赢 10 场仗",
+      "metric": "battlesWon",
+      "target": 10,
+      "reward": 8,
+      "icon": "icon_goal_fight"
+    },
+    {
+      "id": "wins_100",
+      "name": "身经百战",
+      "text": "累计打赢 100 场仗",
+      "metric": "battlesWon",
+      "target": 100,
+      "reward": 25,
+      "icon": "icon_goal_fight"
+    },
+    {
+      "id": "money_10w",
+      "name": "小本买卖",
+      "text": "累计赚到 ¥10万",
+      "metric": "totalMoneyEarned",
+      "target": 100000,
+      "reward": 12,
+      "icon": "icon_goal_money"
+    },
+    {
+      "id": "money_1000w",
+      "name": "千万身家",
+      "text": "累计赚到 ¥1000万",
+      "metric": "totalMoneyEarned",
+      "target": 10000000,
+      "reward": 30,
+      "icon": "icon_goal_money"
+    },
+    {
+      "id": "fame_5000",
+      "name": "响当当",
+      "text": "名声达到 5000",
+      "metric": "fame",
+      "target": 5000,
+      "reward": 25,
+      "icon": "icon_goal_fame"
+    },
+    {
+      "id": "turf_5",
+      "name": "五路人马",
+      "text": "拥有 5 块地盘",
+      "metric": "nodesOwned",
+      "target": 5,
+      "reward": 12,
+      "icon": "icon_goal_turf"
+    },
+    {
+      "id": "turf_30",
+      "name": "一统江湖",
+      "text": "拥有 30 块地盘",
+      "metric": "nodesOwned",
+      "target": 30,
+      "reward": 40,
+      "icon": "icon_goal_turf"
+    },
+    {
+      "id": "brothers_3",
+      "name": "三人成行",
+      "text": "手下有 3 个兄弟",
+      "metric": "brothers",
+      "target": 3,
+      "reward": 6,
+      "icon": "icon_goal_recruit"
+    },
+    {
+      "id": "brothers_15",
+      "name": "兵强马壮",
+      "text": "手下有 15 个兄弟",
+      "metric": "brothers",
+      "target": 15,
+      "reward": 30,
+      "icon": "icon_goal_recruit"
+    },
+    {
+      "id": "pulls_10",
+      "name": "递烟熟手",
+      "text": "递烟招人 10 次",
+      "metric": "pulls",
+      "target": 10,
+      "reward": 8,
+      "icon": "icon_smoke"
+    },
+    {
+      "id": "pulls_60",
+      "name": "烟盒见底",
+      "text": "递烟招人 60 次",
+      "metric": "pulls",
+      "target": 60,
+      "reward": 20,
+      "icon": "icon_smoke"
+    },
+    {
+      "id": "pulls_200",
+      "name": "烟瘾不小",
+      "text": "递烟招人 200 次",
+      "metric": "pulls",
+      "target": 200,
+      "reward": 40,
+      "icon": "icon_smoke"
+    },
+    {
+      "id": "legend_3",
+      "name": "三顾茅庐",
+      "text": "招到 3 位传说兄弟",
+      "metric": "legends",
+      "target": 3,
+      "reward": 40,
+      "icon": "icon_rarity_legend"
+    },
+    {
+      "id": "stars_4",
+      "name": "知根知底",
+      "text": "任意兄弟升到 4 星",
+      "metric": "stars",
+      "target": 4,
+      "reward": 15,
+      "icon": "icon_rarity_rare"
+    },
+    {
+      "id": "wins_30",
+      "name": "常胜将军",
+      "text": "累计打赢 30 场仗",
+      "metric": "battlesWon",
+      "target": 30,
+      "reward": 12,
+      "icon": "icon_goal_fight"
+    },
+    {
+      "id": "wins_300",
+      "name": "打遍街头",
+      "text": "累计打赢 300 场仗",
+      "metric": "battlesWon",
+      "target": 300,
+      "reward": 35,
+      "icon": "icon_goal_fight"
+    },
+    {
+      "id": "wins_1000",
+      "name": "百战老兵",
+      "text": "累计打赢 1000 场仗",
+      "metric": "battlesWon",
+      "target": 1000,
+      "reward": 50,
+      "icon": "icon_goal_fight"
+    }
   ]
 }
