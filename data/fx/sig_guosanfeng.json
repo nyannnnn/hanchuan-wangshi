@@ -1,0 +1,194 @@
+{
+ "id": "sig_guosanfeng",
+ "timing": {
+  "walk": 0.0,
+  "windup": 1.1,
+  "recover": 0.6,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "sfx",
+   "name": "gun_cock",
+   "t": 0.1
+  },
+  {
+   "op": "line",
+   "at": "eachEnemy",
+   "t": 0.15,
+   "color": "red",
+   "thick": 1,
+   "draw": 0.35,
+   "life": 1.1,
+   "dashed": true,
+   "fromDx": 14,
+   "fromDy": -4,
+   "end": "lock_on_reticle",
+   "endLife": 0.9000000000000001,
+   "endScale": 1
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "t": 0.1,
+   "color": "red",
+   "ground": true,
+   "life": 0.6
+  },
+  {
+   "op": "afterimage",
+   "at": "caster",
+   "count": 3,
+   "gap": 12,
+   "life": 0.5,
+   "color": "red"
+  }
+ ],
+ "attack": [
+  {
+   "op": "flash",
+   "t": 1.08,
+   "color": "white",
+   "alpha": 0.7,
+   "dur": 0.1,
+   "invert": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "caster",
+   "t": 1.1,
+   "dx": 26,
+   "dy": -6,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "gunpowder_smoke",
+   "at": "caster",
+   "t": 1.1500000000000001,
+   "dx": 22,
+   "dy": -4,
+   "speed": 1.0,
+   "alpha": 0.85
+  },
+  {
+   "op": "burst",
+   "t": 1.1,
+   "at": "caster",
+   "count": 6,
+   "colors": [
+    "gold",
+    "amber",
+    "cream"
+   ],
+   "speed": [
+    70,
+    150
+   ],
+   "angle": [
+    -150,
+    -40
+   ],
+   "gravity": 520,
+   "life": [
+    0.5,
+    0.9
+   ],
+   "size": [
+    2,
+    3
+   ],
+   "floor": true,
+   "bounce": 0.45,
+   "mirror": true
+  },
+  {
+   "op": "burst",
+   "t": 1.1,
+   "at": "caster",
+   "dx": 20,
+   "count": 14,
+   "colors": [
+    "white",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    120,
+    300
+   ],
+   "angle": [
+    -30,
+    30
+   ],
+   "life": [
+    0.1,
+    0.25
+   ],
+   "additive": true,
+   "drag": 3,
+   "mirror": true
+  },
+  {
+   "op": "shake",
+   "t": 1.1,
+   "amp": 8,
+   "dur": 0.4
+  },
+  {
+   "op": "hitstop",
+   "t": 1.1,
+   "ms": 90
+  },
+  {
+   "op": "sfx",
+   "name": "gun_boom",
+   "t": 1.1
+  },
+  {
+   "op": "speedlines",
+   "t": 1.1,
+   "at": "caster",
+   "count": 10,
+   "color": "white",
+   "life": 0.25
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shrapnel_blast",
+   "at": "target",
+   "t": 0.0,
+   "dy": -6,
+   "speed": 2.0,
+   "additive": true
+  },
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "gold",
+   "scale": 4,
+   "life": 0.3
+  },
+  {
+   "op": "shake",
+   "amp": 7,
+   "dur": 0.3
+  },
+  {
+   "op": "hitstop",
+   "ms": 70
+  },
+  {
+   "op": "clip",
+   "name": "blood_splat",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "speed": 1.6
+  }
+ ]
+}

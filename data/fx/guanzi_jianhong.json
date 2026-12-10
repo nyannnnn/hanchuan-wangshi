@@ -1,0 +1,74 @@
+{
+ "id": "guanzi_jianhong",
+ "timing": {
+  "walk": 0.2,
+  "windup": 0.3,
+  "recover": 0.45
+ },
+ "attack": [
+  {
+   "op": "puff",
+   "t": 0.02,
+   "at": "casterFoot",
+   "count": 2,
+   "spread": 8
+  },
+  {
+   "op": "burst",
+   "t": 0.22,
+   "at": "caster",
+   "count": 10,
+   "colors": [
+    "white",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    40,
+    100
+   ],
+   "life": [
+    0.2,
+    0.35
+   ],
+   "additive": true,
+   "drag": 3
+  },
+  {
+   "op": "swing",
+   "t": 0.28,
+   "dur": 0.24
+  }
+ ],
+ "hit": [
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "gold",
+   "scale": 3,
+   "life": 0.26
+  },
+  {
+   "op": "clip",
+   "name": "blood_splat",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "speed": 1.6
+  },
+  {
+   "op": "shake",
+   "amp": 5,
+   "dur": 0.25
+  },
+  {
+   "op": "hitstop",
+   "ms": 80
+  },
+  {
+   "op": "debris",
+   "at": "targetFoot",
+   "count": 8
+  }
+ ]
+}

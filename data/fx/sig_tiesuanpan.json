@@ -1,0 +1,117 @@
+{
+ "id": "sig_tiesuanpan",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.9,
+  "recover": 0.5,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "gold",
+   "alpha": 0.3,
+   "dur": 0.3
+  },
+  {
+   "op": "sfx",
+   "name": "coin_rain",
+   "t": 0.05
+  },
+  {
+   "op": "rain",
+   "t": 0.05,
+   "kind": "coin",
+   "dur": 2.6,
+   "rate": 34
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "gold",
+   "ground": true,
+   "scale": 3,
+   "life": 0.6
+  },
+  {
+   "op": "clip",
+   "name": "treasure_glint",
+   "at": "eachEnemy",
+   "t": 0.15,
+   "dy": -26,
+   "life": 1.6,
+   "loopFps": 14,
+   "additive": true,
+   "extra": true
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 24,
+   "colors": [
+    "gold",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    60,
+    220
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": 260,
+   "life": [
+    0.4,
+    1.0
+   ],
+   "additive": true
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "target",
+   "t": 0.0,
+   "dy": -12,
+   "speed": 1.6,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "big_explosion",
+   "at": "targetFoot",
+   "t": 0.1,
+   "speed": 2.4,
+   "additive": true,
+   "extra": true
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 12,
+   "colors": [
+    "gold",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    80,
+    250
+   ],
+   "gravity": 380,
+   "life": [
+    0.3,
+    0.8
+   ],
+   "additive": true
+  },
+  {
+   "op": "shake",
+   "amp": 5,
+   "dur": 0.2
+  }
+ ]
+}

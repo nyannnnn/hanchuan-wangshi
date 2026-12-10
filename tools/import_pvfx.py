@@ -31,6 +31,15 @@ EFFECTS = [
     "status/power-up-aura", "status/berserk",
     # S19 hub: coin and level-up feedback, combo flash, lantern glow for the night market
     "ui/coin-pickup", "ui/combo-flash", "ui/level-up", "ui/star-burst-pickup", "ambient/lantern-glow",
+    # S20 绝技 recipes: explosions and gunpowder, telegraphs (sightline, reticle, warn lines), status marks, heal and buff arrows
+    "explosions/firework-burst", "explosions/small-explosion", "explosions/shrapnel-blast", "explosions/big-explosion",
+    "smoke/gunpowder-smoke", "smoke/smoke-bomb", "smoke/smoke-screen",
+    "status/target-mark", "status/haste", "status/confused", "status/bleeding",
+    "telegraphs/lock-on-reticle", "telegraphs/aoe-line-warn", "telegraphs/aoe-cross-warn", "telegraphs/laser-sightline",
+    "telegraphs/boss-roar-wave", "telegraphs/ground-crack-warn",
+    "ui/buff-arrow", "ui/heal-plus", "ui/treasure-glint", "holy/regen-aura",
+    "impacts/metal-clang", "impacts/wood-splinter", "impacts/blood-splat",
+    "projectiles/shuriken-flight", "projectiles/shuriken-impact",
 ]
 
 

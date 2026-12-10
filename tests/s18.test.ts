@@ -272,10 +272,16 @@ describe('battle HUD labels and CC0 effect assets', () => {
       expect(png.readUInt32BE(20)).toBe(c.h);
       expect(c.ms).toBeGreaterThan(0);
     }
+    // S18 imported the first 19; S20 added the 绝技 clips (explosions, telegraphs, status marks, heal and buff arrows)
     expect(Object.keys(info).sort()).toEqual([
-      'axe_smear', 'berserk', 'coin_pickup', 'combo_flash', 'crit_hit', 'dust_puff', 'ground_slam', 'knockback_trail', 'landing_dust',
-      'lantern_glow', 'level_up', 'power_up_aura', 'punch_hit', 'quickdraw_slash', 'shockwave_ring', 'skid_dust', 'speed_lines',
-      'star_burst_pickup', 'uppercut',
+      'aoe_cross_warn', 'aoe_line_warn', 'axe_smear', 'berserk', 'big_explosion', 'bleeding',
+      'blood_splat', 'boss_roar_wave', 'buff_arrow', 'coin_pickup', 'combo_flash', 'confused',
+      'crit_hit', 'dust_puff', 'firework_burst', 'ground_crack_warn', 'ground_slam', 'gunpowder_smoke',
+      'haste', 'heal_plus', 'knockback_trail', 'landing_dust', 'lantern_glow', 'laser_sightline',
+      'level_up', 'lock_on_reticle', 'metal_clang', 'power_up_aura', 'punch_hit', 'quickdraw_slash',
+      'regen_aura', 'shockwave_ring', 'shrapnel_blast', 'shuriken_flight', 'shuriken_impact', 'skid_dust',
+      'small_explosion', 'smoke_bomb', 'smoke_screen', 'speed_lines', 'star_burst_pickup', 'target_mark',
+      'treasure_glint', 'uppercut', 'wood_splinter',
     ]);
   });
 

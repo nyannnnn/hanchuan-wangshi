@@ -1,0 +1,95 @@
+{
+ "id": "sig_guandonghu",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.6,
+  "recover": 0.5,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "red",
+   "alpha": 0.22,
+   "dur": 0.25
+  },
+  {
+   "op": "speedlines",
+   "at": "caster",
+   "count": 16,
+   "color": "red",
+   "life": 0.5,
+   "reverse": true
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "red",
+   "ground": true,
+   "scale": 3,
+   "life": 0.6
+  }
+ ],
+ "attack": [
+  {
+   "op": "clip",
+   "name": "boss_roar_wave",
+   "at": "caster",
+   "t": 0.55,
+   "dx": 40,
+   "dy": 10,
+   "speed": 1.6,
+   "additive": true,
+   "scale": 2
+  },
+  {
+   "op": "shockwave",
+   "t": 0.55,
+   "at": "caster",
+   "strength": 1.6
+  },
+  {
+   "op": "shake",
+   "t": 0.55,
+   "amp": 9,
+   "dur": 0.45
+  },
+  {
+   "op": "hitstop",
+   "t": 0.55,
+   "ms": 90
+  },
+  {
+   "op": "sfx",
+   "name": "bass_hit",
+   "t": 0.55
+  }
+ ],
+ "hit": [
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "gold",
+   "scale": 3,
+   "life": 0.26
+  },
+  {
+   "op": "clip",
+   "name": "ground_crack_warn",
+   "at": "targetFoot",
+   "t": 0.0,
+   "speed": 1.8,
+   "ground": true
+  },
+  {
+   "op": "stars",
+   "at": "target",
+   "dur": 1.3
+  },
+  {
+   "op": "debris",
+   "at": "targetFoot",
+   "count": 10
+  }
+ ]
+}

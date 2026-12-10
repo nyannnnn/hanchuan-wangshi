@@ -1,0 +1,210 @@
+{
+ "id": "tuqiang_hongtian",
+ "timing": {
+  "walk": 0.0,
+  "windup": 1.0,
+  "recover": 0.6,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "sfx",
+   "name": "gun_cock",
+   "t": 0.1
+  },
+  {
+   "op": "line",
+   "at": "eachEnemy",
+   "t": 0.15,
+   "color": "red",
+   "thick": 1,
+   "draw": 0.35,
+   "life": 1.0,
+   "dashed": true,
+   "fromDx": 14,
+   "fromDy": -4,
+   "end": "lock_on_reticle",
+   "endLife": 0.8,
+   "endScale": 1
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "t": 0.1,
+   "color": "red",
+   "ground": true,
+   "life": 0.6
+  },
+  {
+   "op": "clip",
+   "name": "aoe_cross_warn",
+   "at": "enemies",
+   "t": 0.2,
+   "speed": 0.9,
+   "additive": true,
+   "alpha": 0.7,
+   "scale": 2,
+   "extra": true
+  }
+ ],
+ "attack": [
+  {
+   "op": "flash",
+   "t": 0.98,
+   "color": "white",
+   "alpha": 0.7,
+   "dur": 0.1,
+   "invert": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "caster",
+   "t": 1.0,
+   "dx": 26,
+   "dy": -6,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "gunpowder_smoke",
+   "at": "caster",
+   "t": 1.05,
+   "dx": 22,
+   "dy": -4,
+   "speed": 1.0,
+   "alpha": 0.85
+  },
+  {
+   "op": "burst",
+   "t": 1.0,
+   "at": "caster",
+   "count": 6,
+   "colors": [
+    "gold",
+    "amber",
+    "cream"
+   ],
+   "speed": [
+    70,
+    150
+   ],
+   "angle": [
+    -150,
+    -40
+   ],
+   "gravity": 520,
+   "life": [
+    0.5,
+    0.9
+   ],
+   "size": [
+    2,
+    3
+   ],
+   "floor": true,
+   "bounce": 0.45,
+   "mirror": true
+  },
+  {
+   "op": "burst",
+   "t": 1.0,
+   "at": "caster",
+   "dx": 20,
+   "count": 14,
+   "colors": [
+    "white",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    120,
+    300
+   ],
+   "angle": [
+    -30,
+    30
+   ],
+   "life": [
+    0.1,
+    0.25
+   ],
+   "additive": true,
+   "drag": 3,
+   "mirror": true
+  },
+  {
+   "op": "shake",
+   "t": 1.0,
+   "amp": 8,
+   "dur": 0.4
+  },
+  {
+   "op": "hitstop",
+   "t": 1.0,
+   "ms": 90
+  },
+  {
+   "op": "sfx",
+   "name": "gun_boom",
+   "t": 1.0
+  },
+  {
+   "op": "speedlines",
+   "t": 1.0,
+   "at": "caster",
+   "count": 10,
+   "color": "white",
+   "life": 0.25
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shrapnel_blast",
+   "at": "target",
+   "t": 0.0,
+   "dy": -6,
+   "speed": 2.0,
+   "additive": true
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 14,
+   "colors": [
+    "white",
+    "amber",
+    "ember"
+   ],
+   "speed": [
+    100,
+    320
+   ],
+   "gravity": 400,
+   "life": [
+    0.2,
+    0.5
+   ],
+   "additive": true
+  },
+  {
+   "op": "shake",
+   "amp": 6,
+   "dur": 0.25
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "targetFoot",
+   "t": 0.05,
+   "speed": 2.0
+  },
+  {
+   "op": "debris",
+   "at": "targetFoot",
+   "count": 10
+  }
+ ]
+}

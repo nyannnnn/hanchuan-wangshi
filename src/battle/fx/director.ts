@@ -27,6 +27,10 @@ export interface FxHost {
   units(): Iterable<UnitView>;
   /** effect duration of a skill (seconds) */
   skillDuration(skillId: string): number;
+  /** plays a sound by id (recipes' `sfx` op) */
+  sfx(name: string): void;
+  /** brief slow motion in real seconds (recipes' `slowmo` op) */
+  slowmo(sec: number): void;
 }
 
 export interface FxCtx {
@@ -228,8 +232,73 @@ export class FxDirector {
       case 'rain': this.rain(str(op, 'kind', 'mix'), num(op, 'dur', 1.8), num(op, 'rate', 10)); break;
       case 'stars': this.stunStars(p.u ?? c.target ?? c.caster, typeof op.dur === 'number' ? op.dur : (c.duration ?? 1.5)); break;
       case 'swing': this.swing(c, num(op, 'dur', 0.2)); break;
+      case 'clip': this.clipOp(op, c, x, y, dir); break;
+      case 'sfx': this.host.sfx(str(op, 'name', 'hit')); break;
+      case 'slowmo': this.host.slowmo(num(op, 'dur', 0.4)); break;
+      case 'line': this.lineOp(op, c, x, y, tint); break;
       default: break;
     }
+  }
+
+  // --- S20 recipe ops: PVFX clips, sounds, tactical and laser lines ---------------------------------------
+
+  /** `clip`: plays an imported PVFX clip by name at the point (scale/speed/life/additive/alpha/ground; flips for enemy casters). */
+  private clipOp(op: FxOp, c: FxCtx, x: number, y: number, dir: number): void {
+    const name = str(op, 'name', '') as PvfxName;
+    if (op.extra === true && !pvfxExtras()) return;
+    this.clip(name, x, y, {
+      flip: op.noflip === true ? undefined : dir < 0, scale: num(op, 'scale', 1), speed: typeof op.speed === 'number' ? op.speed : undefined,
+      life: typeof op.life === 'number' ? op.life : undefined, additive: op.additive === true, alpha: typeof op.alpha === 'number' ? op.alpha : undefined,
+      ground: op.ground === true, loopFps: typeof op.loopFps === 'number' ? op.loopFps : undefined,
+    });
+    void c;
+  }
+
+  /** `line`: a thin line from the caster to the point that draws itself in (tactical arrows, laser sightlines), with a clip at the far end. */
+  private lineOp(op: FxOp, c: FxCtx, x: number, y: number, tint: number): void {
+    const x0 = c.caster.cx + this.dirOf(c) * num(op, 'fromDx', 0);
+    const y0 = c.caster.cy + num(op, 'fromDy', 0);
+    const len = Math.hypot(x - x0, y - y0);
+    const ang = Math.atan2(y - y0, x - x0);
+    const draw = num(op, 'draw', 0.25);
+    const thick = num(op, 'thick', 1);
+    const dash = op.dashed === true;
+    this.layer.spawn({
+      tex: Texture.WHITE, rect: [1, thick], x: x0, y: y0, life: num(op, 'life', 0.8), tint, additive: true, alpha: num(op, 'alpha', 0.9), fadeOut: 0.25, anchor: [0, 0.5],
+      onUpdate: (s, _k, age) => {
+        s.rotation = ang;
+        s.width = Math.max(1, Math.round(len * Math.min(1, age / draw)));
+        s.height = thick;
+        if (dash) s.alpha = Math.floor(age * 18) % 2 === 0 ? 0.9 : 0.45;
+      },
+    });
+    const end = str(op, 'end', '');
+    if (end) this.host.after(draw, () => this.clip(end as PvfxName, x, y, { life: typeof op.endLife === 'number' ? op.endLife : undefined, scale: num(op, 'endScale', 1), additive: true, loopFps: typeof op.endFps === 'number' ? op.endFps : undefined }));
+  }
+
+  /** The bounty mark: a looping reticle clip that follows the marked unit. */
+  markTarget(u: UnitView, dur: number): void {
+    const c = this.pvfx.target_mark;
+    if (!c) return;
+    this.layer.spawn({
+      tex: this.pvfx.target_mark!.frames, x: u.cx, y: u.headY - 6, life: dur, fps: 1000 / c.ms, additive: true, alpha: 0.95, anchor: [c.pivot[0] / c.w, c.pivot[1] / c.h], fadeOut: 0.05,
+      onUpdate: (sp) => { if (u.alive) sp.position.set(Math.round(u.cx), Math.round(u.headY - 6)); else sp.alpha = 0; },
+    });
+  }
+
+  /** A looping clip pinned to a unit for `dur` seconds (bleeding drips, haste, regen). */
+  pinClip(name: PvfxName, u: UnitView, dur: number, dy = -4): void {
+    const c = this.pvfx[name];
+    if (!c || !pvfxExtras()) return;
+    this.layer.spawn({
+      tex: c.frames, x: u.cx, y: u.root.y + dy, life: dur, fps: 1000 / c.ms, additive: true, alpha: 0.9, anchor: [c.pivot[0] / c.w, c.pivot[1] / c.h], fadeOut: 0.1,
+      onUpdate: (sp) => { if (u.alive) sp.position.set(Math.round(u.cx), Math.round(u.root.y + dy)); else sp.alpha = 0; },
+    });
+  }
+
+  /** One burst of a clip on a unit (heal plus, buff arrows). */
+  popClip(name: PvfxName, u: UnitView, dy = -10, o: PlayOpts = {}): void {
+    this.clip(name, u.cx, u.root.y + dy, o);
   }
 
   // --- pieces -------------------------------------------------------------------------------------------

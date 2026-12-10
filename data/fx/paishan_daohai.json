@@ -1,0 +1,101 @@
+{
+ "id": "paishan_daohai",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.5,
+  "recover": 0.4,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "white",
+   "alpha": 0.15,
+   "dur": 0.15
+  },
+  {
+   "op": "clip",
+   "name": "aoe_line_warn",
+   "at": "caster",
+   "t": 0.1,
+   "dx": 10,
+   "dy": -8,
+   "speed": 1.2,
+   "additive": true,
+   "alpha": 0.8,
+   "extra": true
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "ice",
+   "ground": true,
+   "scale": 2,
+   "life": 0.5
+  },
+  {
+   "op": "speedlines",
+   "t": 0.2,
+   "at": "caster",
+   "count": 10,
+   "color": "white",
+   "life": 0.35,
+   "reverse": true
+  }
+ ],
+ "attack": [
+  {
+   "op": "clip",
+   "name": "boss_roar_wave",
+   "at": "caster",
+   "t": 0.48,
+   "dx": 36,
+   "dy": 10,
+   "speed": 1.8,
+   "additive": true,
+   "alpha": 0.9
+  },
+  {
+   "op": "shockwave",
+   "t": 0.5,
+   "at": "caster",
+   "strength": 1.2
+  },
+  {
+   "op": "shake",
+   "t": 0.5,
+   "amp": 7,
+   "dur": 0.35
+  },
+  {
+   "op": "hitstop",
+   "t": 0.5,
+   "ms": 80
+  },
+  {
+   "op": "sfx",
+   "name": "bass_hit",
+   "t": 0.5
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shockwave_ring",
+   "at": "targetFoot",
+   "t": 0.0,
+   "speed": 2.0,
+   "ground": true
+  },
+  {
+   "op": "debris",
+   "at": "targetFoot",
+   "count": 8
+  },
+  {
+   "op": "stars",
+   "at": "target",
+   "dur": 0.9
+  }
+ ]
+}

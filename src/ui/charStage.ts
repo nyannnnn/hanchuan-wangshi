@@ -86,6 +86,8 @@ export class CharStage {
       shockwave: () => undefined,
       units: () => [this.hero, this.dummy],
       skillDuration: (id) => data.skills.skills.find((sk) => sk.id === id)?.effect.duration ?? 0,
+      sfx: (name) => playSfx(name as Parameters<typeof playSfx>[0]),
+      slowmo: () => undefined,
     };
     const stageFx = new Container();
     const recipes = withRoleFallbacks(FX_RECIPES, data.skills.skills, data.roles.roles);
@@ -142,6 +144,11 @@ export class CharStage {
       h.setPose(0);
       this.game.to(h, { ox: 0 }, 0.3, undefined, { key: 'hm' });
     });
+  }
+
+  /** Switches the 绝技 the demo button plays (the character view's skill picker). */
+  setUltimate(id: string): void {
+    this.opts.ultimateId = id;
   }
 
   /** The 绝技: skill animation, its FX recipe on the dummy, sound. */

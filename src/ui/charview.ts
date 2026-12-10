@@ -4,9 +4,9 @@
 import emotes from '../../assets/vfx/emotes.json';
 import { unitFromBrother } from '../battle/squads';
 import type { BattleUnitView } from '../battle/sim';
-import type { BarkDef, BrotherState } from '../types';
+import type { BarkDef, BrotherState, SkillDef } from '../types';
 import {
-  assign, breakthrough, breakthroughBlock, breakthroughNeed, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
+  assign, breakthrough, breakthroughBlock, breakthroughNeed, chooseUlt, signatureUlt, ultsOf, ultSlotOpen, brotherPower, brotherStats, currentEra, currentEraNumber, findBrother, gachaCard, itemName,
   levelUp, levelUpCost, maxHp, paletteIdFor, payBrother, type GameData,
 } from '../systems';
 import { PLAYER_ID } from '../systems/newGame';
@@ -27,6 +27,20 @@ import { openGoals } from './panels/goals';
 const STAT_KEYS = ['attack', 'vitality', 'agility', 'wisdom'] as const;
 const EMOTE_INFO = emotes as Record<string, { id: string; frames: number; fps: number; loop: boolean; w: number; h: number }>;
 const KNOWN_EFFECTS = ['taunt_shield', 'block_allies', 'reduce_damage_allies', 'multi_hit', 'stun', 'dash', 'slow_gauge', 'buff_attack_allies', 'skip_turn', 'buff_crit_allies'];
+/** Description of a 绝技: its own line (data keys char.ultText.<id>, variants use the base's), else the effect template. */
+function ultText(skill: SkillDef, data: GameData): string {
+  const e = skill.effect;
+  const vars: Record<string, string | number> = { d: e.duration, v: Math.round(e.value * 100), h: skill.hits, m: Math.round(skill.mSkill * 100) };
+  for (const [k, v] of Object.entries(e.params ?? {})) if (typeof v === 'number') { vars[`p_${k}`] = v; vars[`pp_${k}`] = Math.round(v * 100); }
+  for (const id of [skill.id, skill.variantOf ?? '']) {
+    const key = `char.ultText.${id}`;
+    const s = id ? t(key, vars) : key;
+    if (s !== key) return s;
+  }
+  void data;
+  return t(`char.effect.${KNOWN_EFFECTS.includes(e.kind) ? e.kind : 'other'}`, vars);
+}
+
 const SWIPE_COMMIT = 56;
 const LONG_PRESS_MS = 420;
 
@@ -241,15 +255,31 @@ export function openCharacterView(ui: Ui, startId: string, order: string[]): voi
       const skillId = u.ultimateId ?? data.roles.roles.find((r) => r.id === c.role)?.ultimate;
       const skill = data.skills.skills.find((s) => s.id === skillId);
       if (skill) {
-        const e = skill.effect;
-        const txt = t(`char.effect.${KNOWN_EFFECTS.includes(e.kind) ? e.kind : 'other'}`, {
-          d: e.duration, v: Math.round(e.value * 100), h: skill.hits, m: Math.round(skill.mSkill * 100),
-        });
         const play = btn(t('char.demo'), () => stage?.ultimate(), { kind: 'primary' });
+        // S20: pick one of the role's three 绝技 (the 2nd opens by level, the 3rd after the first 突破; legends keep their signature)
+        const sig = signatureUlt(c, data);
+        const picker = h('div', 'cv-ultpick');
+        if (!sig) {
+          ultsOf(c.role, data).forEach((id, i) => {
+            const sk = data.skills.skills.find((s) => s.id === id);
+            if (!sk) return;
+            const open = ultSlotOpen(c, i + 1, data);
+            const lock = data.roles.ultUnlocks.find((x) => x.slot === i + 1);
+            const why = open ? '' : lock?.level !== undefined && c.level < lock.level ? t('char.lockedLevel', { n: lock.level }) : t('char.lockedBk');
+            const chip = btn(sk.name, () => {
+              const r = chooseUlt(state, c.id, id, data);
+              if (!r.ok) return refuse(failText(r.reason));
+              stage?.setUltimate(id);
+              done(t('char.chosen'));
+            }, { kind: id === skillId ? 'primary' : 'plain', disabled: !open, reason: why, sub: open ? (sk.gun ? t('char.gunTag') : undefined) : why });
+            picker.append(chip);
+          });
+        }
         body.append(h('div', 'cv-card plate ult',
-          h('div', 'cv-card-head', h('span', 'cv-tag', t('char.ultSkill')), h('span', 'cv-ult-name', skill.name)),
-          h('div', 'cv-ult-text', txt),
-          h('div', 'cv-ult-meta', h('span', '', t('char.energyNeed', { n: data.battle.energyMax })), skill.mSkill > 0 ? h('span', '', t('char.damage', { n: String(skill.mSkill) })) : null, skill.hits > 1 ? h('span', '', t('char.hits', { n: skill.hits })) : null),
+          h('div', 'cv-card-head', h('span', 'cv-tag', sig ? t('char.signature') : t('char.pick')), h('span', 'cv-ult-name', skill.name)),
+          sig ? null : picker,
+          h('div', 'cv-ult-text', ultText(skill, data)),
+          h('div', 'cv-ult-meta', h('span', '', t('char.energyNeed', { n: Math.round(data.battle.energyMax * (skill.charge ?? 1)) })), skill.mSkill > 0 ? h('span', '', t('char.damage', { n: String(skill.mSkill) })) : null, skill.hits > 1 ? h('span', '', t('char.hits', { n: skill.hits })) : null, skill.charge ? h('span', '', t('char.slowCharge', { n: skill.charge })) : null),
           h('div', 'btn-row', play)));
       }
       const gc = c.kind === 'gacha' ? gachaCard(c, data) : null;

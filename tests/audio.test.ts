@@ -12,7 +12,7 @@ const audio = (manifest as AssetManifest).audio ?? [];
 const HOOKS: Record<SfxName | BattleSfx, true> = {
   click: true, coin: true, buy: true, error: true, open: true, close: true, hit: true, win: true, lose: true,
   hit_heavy: true, crit: true, whoosh: true, bass_hit: true, skill: true, ko: true, victory: true, defeat: true,
-  ready: true, phase: true,
+  ready: true, phase: true, gun_boom: true, gun_cock: true, coin_rain: true, crackle: true, heal: true, plan: true,
 };
 
 describe('audio manifest', () => {

@@ -24,6 +24,15 @@ RECIPES = {
     "lose": ([(IMPACT / "impactSoft_heavy_001.ogg", 0, 0.8, 1.0), (IFACE / "bong_001.ogg", 60, 0.8, 0.8)], 0.15, 3200),
     "defeat": ([(IMPACT / "impactPlate_heavy_001.ogg", 0, 0.75, 1.0), (IMPACT / "impactBell_heavy_002.ogg", 90, 0.6, 0.8), (IFACE / "bong_001.ogg", 320, 0.6, 0.7)], 0.4, 2600),
     "bass_hit": ([(IMPACT / "impactBell_heavy_000.ogg", 0, 0.5, 1.0), (IMPACT / "impactPunch_heavy_003.ogg", 0, 0.6, 1.0)], 0.3, 900),
+    # S20 绝技 sounds
+    "gun_boom": ([(OUT / "_noise.wav", 0, 1.0, 0.8), (IMPACT / "impactMetal_heavy_000.ogg", 0, 0.55, 1.0), (IMPACT / "impactBell_heavy_000.ogg", 15, 0.35, 1.0),
+                  (IMPACT / "impactPunch_heavy_003.ogg", 0, 0.5, 1.0)], 0.5, 3200),
+    "gun_cock": ([(RPG / "metalLatch.ogg", 0, 1.0, 1.0), (RPG / "metalClick.ogg", 170, 0.9, 0.9)], 0.1, 0),
+    "coin_rain": ([(RPG / "handleCoins.ogg", 0, 1.0, 0.9), (RPG / "handleCoins2.ogg", 130, 1.15, 0.8), (RPG / "handleCoins.ogg", 270, 0.9, 0.8), (RPG / "handleCoins2.ogg", 400, 1.0, 0.7)], 0.3, 0),
+    "crackle": ([(IMPACT / "impactGeneric_light_000.ogg", 0, 1.3, 0.9), (IMPACT / "impactGeneric_light_001.ogg", 55, 1.5, 0.9), (IMPACT / "impactGeneric_light_002.ogg", 105, 1.2, 0.9),
+                 (IMPACT / "impactGeneric_light_003.ogg", 170, 1.6, 0.8), (IMPACT / "impactMetal_light_001.ogg", 230, 1.4, 0.7)], 0.2, 0),
+    "heal": ([(IFACE / "pluck_001.ogg", 0, 1.2, 0.8), (IFACE / "confirmation_003.ogg", 100, 1.25, 0.8)], 0.25, 0),
+    "plan": ([(IFACE / "confirmation_001.ogg", 0, 0.9, 0.9), (IFACE / "pluck_002.ogg", 160, 1.0, 0.8), (RPG / "bookFlip2.ogg", 20, 1.0, 0.7)], 0.2, 0),
 }
 
 
@@ -56,10 +65,14 @@ def build(name: str) -> float:
 
 
 def main() -> None:
+    # a burst of pink noise stands in for the muzzle crack of the gun sound
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=d=0.35:c=pink:a=0.9:r=44100", "-af", "afade=t=out:st=0.02:d=0.3,lowpass=f=2600", str(OUT / "_noise.wav")], check=True)
     mp = ROOT / "assets/manifest.json"
     m = json.loads(mp.read_text())
     for name, (layers, _, _) in RECIPES.items():
         dur = build(name)
+        if not any(a["id"] == name for a in m["audio"]):
+            m["audio"].append({"id": name, "type": "audio", "kind": "sfx", "path": f"audio/sfx/{name}.mp3", "seconds": dur, "loop": False, "status": "final"})
         for a in m["audio"]:
             if a["id"] == name:
                 a["status"] = "final"
@@ -68,6 +81,7 @@ def main() -> None:
                 a["source"] = "Kenney (kenney.nl), layered with ffmpeg (tools/make_sfx.py): " + " + ".join(f.name for f, *_ in layers)
         print(name, dur, "s")
     mp.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n")
+    (OUT / "_noise.wav").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

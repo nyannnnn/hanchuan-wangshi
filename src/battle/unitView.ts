@@ -21,6 +21,7 @@ const ROLE_COLOR: Record<string, number> = {
 };
 export const STATUS_COLOR: Record<string, number> = {
   stun: 0xffe14a, slow: 0x6aa0ff, shield: 0x66e0e0, taunt: 0xff6a5a, buff: 0xffc43a, block: 0x66e0e0,
+  bleed: 0xc42430, mark: 0xff4a4a,
 };
 
 let whiteFilter: ColorMatrixFilter | null = null;

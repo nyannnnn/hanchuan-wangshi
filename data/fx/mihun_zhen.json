@@ -1,0 +1,48 @@
+{
+ "id": "mihun_zhen",
+ "cast": [
+  {
+   "op": "flash",
+   "color": "violet",
+   "alpha": 0.2,
+   "dur": 0.25
+  },
+  {
+   "op": "clip",
+   "name": "smoke_screen",
+   "at": "enemies",
+   "t": 0.0,
+   "speed": 1.2,
+   "alpha": 0.8,
+   "scale": 2,
+   "extra": true
+  },
+  {
+   "op": "grid",
+   "sweep": 0.6,
+   "color": "violet"
+  },
+  {
+   "op": "clip",
+   "name": "confused",
+   "at": "eachEnemy",
+   "t": 0.25,
+   "dy": -30,
+   "speed": 1.0,
+   "additive": true
+  },
+  {
+   "op": "ring",
+   "t": 0.2,
+   "at": "eachEnemy",
+   "color": "violet",
+   "ground": true,
+   "life": 0.5
+  },
+  {
+   "op": "sfx",
+   "name": "plan",
+   "t": 0.1
+  }
+ ]
+}

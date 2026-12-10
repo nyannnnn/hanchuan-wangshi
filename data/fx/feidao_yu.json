@@ -1,0 +1,96 @@
+{
+ "id": "feidao_yu",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.55,
+  "recover": 0.35,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "ice",
+   "alpha": 0.15,
+   "dur": 0.15
+  },
+  {
+   "op": "afterimage",
+   "at": "caster",
+   "count": 3,
+   "gap": 10,
+   "life": 0.4,
+   "color": "ice"
+  },
+  {
+   "op": "speedlines",
+   "at": "caster",
+   "count": 10,
+   "color": "ice",
+   "life": 0.35
+  },
+  {
+   "op": "sfx",
+   "name": "whoosh",
+   "t": 0.05
+  }
+ ],
+ "attack": [
+  {
+   "op": "clip",
+   "name": "shuriken_flight",
+   "at": "caster",
+   "t": 0.1,
+   "dx": 16,
+   "dy": -8,
+   "speed": 2.4,
+   "additive": true
+  },
+  {
+   "op": "burst",
+   "t": 0.35,
+   "at": "caster",
+   "count": 12,
+   "colors": [
+    "white",
+    "ice"
+   ],
+   "speed": [
+    140,
+    300
+   ],
+   "angle": [
+    -30,
+    30
+   ],
+   "life": [
+    0.15,
+    0.3
+   ],
+   "additive": true,
+   "mirror": true
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shuriken_impact",
+   "at": "target",
+   "t": 0.0,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "slash",
+   "at": "target",
+   "angle": 25,
+   "tone": "ice",
+   "scale": 2,
+   "jitter": 20
+  },
+  {
+   "op": "shake",
+   "amp": 3,
+   "dur": 0.15
+  }
+ ]
+}

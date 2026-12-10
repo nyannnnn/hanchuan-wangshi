@@ -1,0 +1,95 @@
+{
+ "id": "bianpao_qiming",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.6,
+  "recover": 0.35,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "amber",
+   "alpha": 0.15,
+   "dur": 0.15
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 12,
+   "colors": [
+    "red",
+    "orange",
+    "amber"
+   ],
+   "speed": [
+    60,
+    160
+   ],
+   "angle": [
+    -120,
+    -60
+   ],
+   "gravity": 400,
+   "life": [
+    0.3,
+    0.6
+   ],
+   "additive": true
+  },
+  {
+   "op": "sfx",
+   "name": "crackle",
+   "t": 0.4
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "target",
+   "t": 0.0,
+   "dy": -18,
+   "speed": 1.7,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "targetFoot",
+   "t": 0.08,
+   "speed": 2.0
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 12,
+   "colors": [
+    "red",
+    "orange",
+    "cream",
+    "gold"
+   ],
+   "speed": [
+    90,
+    240
+   ],
+   "gravity": 380,
+   "life": [
+    0.25,
+    0.6
+   ],
+   "additive": true
+  },
+  {
+   "op": "shake",
+   "amp": 3,
+   "dur": 0.15
+  },
+  {
+   "op": "stars",
+   "at": "target",
+   "dur": 0.6
+  }
+ ]
+}

@@ -339,7 +339,13 @@
     "skipped": "愣住",
     "combo": "连击",
     "stamp": "胜",
-    "bossTag": "首  领"
+    "bossTag": "首  领",
+    "marked": "悬赏",
+    "refund": "回气",
+    "bleed": "流血",
+    "plan": "部署",
+    "drain": "泄气",
+    "counter": "反震"
   },
   "story": {
     "auto": "自动",
@@ -446,7 +452,9 @@
     "sold out today": "今天卖完了",
     "nothing to claim": "没有可领的",
     "not enough smokes": "好烟不够",
-    "not enough tokens": "信物不够"
+    "not enough tokens": "信物不够",
+    "绝技 not unlocked": "这个绝技还没解锁",
+    "signature 绝技 is fixed": "招牌绝技换不了"
   },
   "debugStory": {
     "done": "示例播放完毕",
@@ -663,7 +671,33 @@
       "story": "· 往下推故事，有的章节也会给",
       "goStall": "去夜市摊看看",
       "short": "手里没有{name}令"
-    }
+    },
+    "ultText": {
+      "paishan_daohai": "撞翻对面前排，每人 {m}% 伤害，眩晕 {p_stun} 秒，还会被推得慢半拍",
+      "tieshan_fanzhen": "{d} 秒内少挨 {pp_reduce}% 的打，把 {pp_value}% 的伤害原样还回去，所有人都冲你来",
+      "guanzi_jianhong": "{m}% 的重击，对方流血 {d} 秒，一秒接一秒掉血",
+      "tuqiang_hongtian": "土枪一响，全体敌人 {m}% 伤害，全被轰退。蓄力慢，准备好再放",
+      "feidao_yu": "飞刀漫天，打后排每人 {m}% 伤害；后排没人就打全场",
+      "duanhun_yiqiang": "一枪专打最虚的那个，{m}% 伤害，对方血不到 {pp_threshold}% 时伤害翻倍。蓄力慢",
+      "yunchou_weiwo": "摆开阵势：{d} 秒内全队武力 +{v}%，出手快 {pp_haste}%，每人下一击必暴击",
+      "mihun_zhen": "抽走每个敌人 {v} 点气，把 {pp_gain}% 分给自己人，再拖慢对面出手 {pp_slow}%（{d} 秒）",
+      "bianpao_qiming": "二踢脚炸全场，每人 {m}% 伤害，震得发懵 {p_stun} 秒",
+      "zhongjin_xuanshang": "金币砸全场，每人 {m}% 伤害，给最能打的挂悬赏：{d} 秒内多吃 {v}% 伤害，自己人都先打他，打死回 {p_refund} 点气；全队暴击 +{pp_crit}%",
+      "fenhong": "全队回 {v}% 的血，眩晕、迟缓、流血一并解除",
+      "suanpan_yixiang": "算盘一响，全场 {m}% 伤害，当场愣住 {p_stun} 秒",
+      "sig_guandonghu": "一声虎啸，对面前排 {m}% 伤害，眩晕 {p_stun} 秒，全被震飞",
+      "sig_guosanfeng": "双管齐发，每发 {m}% 伤害，专打最虚的；血不到 {pp_threshold}% 时伤害 ×{p_mult}。蓄力慢",
+      "sig_tiesuanpan": "钱雨砸全场，挂大额悬赏 {d} 秒（多吃 {v}%），抽走每人 {p_drain} 点气"
+    },
+    "pick": "选一个绝技",
+    "pickHint": "小兄弟也能换：点哪个，打仗就用哪个",
+    "lockedLevel": "{n} 级解锁",
+    "lockedBk": "完成第一次突破解锁",
+    "signature": "招牌绝技，固定不换",
+    "slowCharge": "蓄力慢 {n} 倍",
+    "gunTag": "枪",
+    "chosen": "换好了",
+    "slotN": "第 {n} 招"
   },
   "gearName": {
     "full": "{tier}·{name}"

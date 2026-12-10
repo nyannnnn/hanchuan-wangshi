@@ -1,0 +1,69 @@
+{
+ "id": "tieshan_fanzhen",
+ "cast": [
+  {
+   "op": "flash",
+   "color": "ice",
+   "alpha": 0.2,
+   "dur": 0.2
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "steel",
+   "ground": true,
+   "scale": 2,
+   "life": 0.55
+  },
+  {
+   "op": "clip",
+   "name": "metal_clang",
+   "at": "caster",
+   "t": 0.05,
+   "dy": -16,
+   "speed": 1.4,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "ground_slam",
+   "at": "casterFoot",
+   "t": 0.0,
+   "speed": 1.6,
+   "ground": true
+  },
+  {
+   "op": "shake",
+   "amp": 5,
+   "dur": 0.3
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 14,
+   "colors": [
+    "white",
+    "ice",
+    "steel"
+   ],
+   "speed": [
+    80,
+    200
+   ],
+   "life": [
+    0.2,
+    0.45
+   ],
+   "additive": true,
+   "drag": 3
+  },
+  {
+   "op": "aura",
+   "t": 0.2,
+   "at": "caster",
+   "kind": "attack",
+   "color": "ice",
+   "dur": "skill"
+  }
+ ]
+}

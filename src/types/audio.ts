@@ -12,6 +12,7 @@ export type MusicId = (typeof MUSIC_IDS)[number];
 export const SFX_IDS = [
   'click', 'coin', 'buy', 'error', 'open', 'close', 'hit', 'win', 'lose',
   'hit_heavy', 'crit', 'whoosh', 'bass_hit', 'skill', 'ko', 'victory', 'defeat', 'ready', 'phase',
+  'gun_boom', 'gun_cock', 'coin_rain', 'crackle', 'heal', 'plan',
 ] as const satisfies readonly (SfxName | BattleSfx)[];
 export type SfxId = (typeof SFX_IDS)[number];
 

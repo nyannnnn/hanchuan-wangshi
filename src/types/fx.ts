@@ -16,7 +16,7 @@ export interface FxRecipe {
   /** Overrides of the view's attack timings while this skill plays (seconds). */
   /** Optional aura colour (palette name or hex) for the unit casting this 绝技; defaults to the recipe's first colour. */
   aura?: { color?: string };
-  timing?: { walk?: number; windup?: number; recover?: number; hitGap?: number };
+  timing?: { walk?: number; windup?: number; recover?: number; hitGap?: number; /** caster stays put and braces instead of walking or throwing */ stay?: boolean };
   /** Once, right after the cut-in ends. */
   cast?: FxOp[];
   /** Once per 'attack' event, starting when the attacker starts moving toward its target. */

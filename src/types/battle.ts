@@ -22,7 +22,8 @@ export type WeatherKind = 'snow' | 'rain';
 
 /** Sound hooks the battle plays; src/audio (H5) maps these names to real files. */
 export type BattleSfx =
-  | 'click' | 'hit' | 'hit_heavy' | 'crit' | 'whoosh' | 'bass_hit' | 'skill' | 'ko' | 'victory' | 'win' | 'lose' | 'defeat' | 'ready' | 'phase';
+  | 'click' | 'hit' | 'hit_heavy' | 'crit' | 'whoosh' | 'bass_hit' | 'skill' | 'ko' | 'victory' | 'win' | 'lose' | 'defeat' | 'ready' | 'phase'
+  | 'gun_boom' | 'gun_cock' | 'coin_rain' | 'crackle' | 'heal' | 'plan';
 
 /** UI strings of i18n/zh.json > battle. */
 export type BattleStrings = Record<string, string>;

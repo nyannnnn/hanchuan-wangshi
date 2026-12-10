@@ -1,0 +1,44 @@
+{
+ "id": "fenhong",
+ "cast": [
+  {
+   "op": "flash",
+   "color": "green",
+   "alpha": 0.15,
+   "dur": 0.2
+  },
+  {
+   "op": "sfx",
+   "name": "heal",
+   "t": 0.05
+  },
+  {
+   "op": "sfx",
+   "name": "coin_rain",
+   "t": 0.25
+  },
+  {
+   "op": "rain",
+   "kind": "coin",
+   "dur": 1.0,
+   "rate": 14
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "lime",
+   "ground": true,
+   "scale": 2,
+   "life": 0.55
+  },
+  {
+   "op": "glint",
+   "t": 0.3,
+   "at": "eachAlly",
+   "tone": "gold",
+   "stagger": 0.08,
+   "dy": -14,
+   "scale": 2
+  }
+ ]
+}

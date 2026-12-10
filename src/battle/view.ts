@@ -189,6 +189,8 @@ export class BattleView {
       shockwave: (x, y, k) => this.shockwave(x, y, k),
       units: () => this.units.values(),
       skillDuration: (id) => this.data.skills.skills.find((sk) => sk.id === id)?.effect.duration ?? 0,
+      sfx: (name) => playSfx(name as Parameters<typeof playSfx>[0]),
+      slowmo: (sec) => { this.slowT = Math.max(this.slowT, sec); },
     };
   }
 
@@ -589,12 +591,13 @@ export class BattleView {
         const start = Math.max(this.fx.time, p.free);
         const tm = this.dir.recipe(e.skillId)?.timing;
         const walk = tm?.walk ?? (a.ranged ? WALK_RANGED : e.skillId === 'tujin' ? WALK_DASH : WALK);
+        const stay = !!tm?.stay;
         p.hitBase = start + walk + (tm?.windup ?? 0);
         p.hits = 0;
         p.free = p.hitBase + (tm?.recover ?? RECOVER);
         p.dirty = true;
         this.sched(start, () => {
-          this.beginAttack(a, t, walk, e.skillId === 'tujin', e.skillId);
+          this.beginAttack(a, t, walk, e.skillId === 'tujin', e.skillId, stay);
           if (e.skillId) this.dir.attack(e.skillId, { caster: a, target: t });
         });
         break;
@@ -603,8 +606,8 @@ export class BattleView {
         const a = this.u(e.actor);
         const t = this.u(e.target);
         const p = this.plan(a.id);
-        const at = Math.max(this.fx.time, p.hitBase + p.hits * HIT_GAP);
-        p.hits++;
+        const at = Math.max(this.fx.time, p.hitBase + (e.aoe ? 0 : p.hits * HIT_GAP));
+        if (!e.aoe) p.hits++;
         p.free = Math.max(p.free, at + (this.dir.recipe(e.skillId)?.timing?.recover ?? RECOVER));
         p.dirty = true;
         this.lastHitAt = Math.max(this.lastHitAt, at);
@@ -635,6 +638,39 @@ export class BattleView {
       case 'effect':
         this.handleEffect(e);
         break;
+      case 'tick': {
+        // bleed or counter damage: a small number, no wind-up, no sound beyond a tick
+        const t = this.u(e.target);
+        this.sched(Math.max(this.fx.time, this.lastHitAt) + 0.01, () => {
+          if (!t.alive && e.hp > 0) return;
+          t.setHp(e.hp);
+          t.flash();
+          this.numbers.spawn(`-${e.damage}`, t.cx, t.headY + 4, e.source === 'bleed' ? 'normal' : 'gold');
+          this.particles.burst(t.cx, t.cy, { count: e.source === 'bleed' ? 4 : 8, color: e.source === 'bleed' ? [0xc42430, 0x8a1020] : [0xffd23f, 0xffffff], speed: [30, 90], gravity: 300, life: [0.2, 0.4], size: [1, 2] });
+          if (e.source === 'counter') { this.dir.popClip('metal_clang', t, -8); playSfx('hit'); this.shake(2, 0.1); }
+          else this.dir.popClip('blood_splat', t, -8, { speed: 1.8 });
+        });
+        break;
+      }
+      case 'heal': {
+        const t = this.u(e.target);
+        this.sched(Math.max(this.fx.time, this.lastHitAt) + 0.02, () => {
+          if (!t.alive) return;
+          t.setHp(e.hp);
+          this.numbers.spawn(`+${e.amount}`, t.cx, t.headY + 4, 'heal');
+          this.dir.popClip('heal_plus', t, -6, { speed: 1.4 });
+          this.dir.pinClip('regen_aura', t, 1.2);
+        });
+        break;
+      }
+      case 'energy': {
+        const u = this.u(e.unit);
+        this.sched(Math.max(this.fx.time, this.lastHitAt) + 0.02, () => {
+          u.setEnergy(e.energy, this.data.battle.energyMax);
+          if (u.side === 'ally') this.portrait(u);
+        });
+        break;
+      }
       case 'skipped': {
         const u = this.u(e.unit);
         this.sched(this.fx.time, () => this.numbers.spawn(this.s.skipped, u.cx, u.headY, 'info'));
@@ -684,9 +720,21 @@ export class BattleView {
   }
 
   /** Walk up to the target (melee) or throw something (ranged). Crouch first, stretch while lunging, dust on landing. */
-  private beginAttack(a: UnitView, t: UnitView, walk: number, dash = false, skillId?: string): void {
+  private beginAttack(a: UnitView, t: UnitView, walk: number, dash = false, skillId?: string, stay = false): void {
     if (!a.alive) return;
     a.setPose(0);
+    if (stay) {
+      // area 绝技 and guns: the caster plants its feet, braces, and fires from where it stands
+      const d = a.side === 'ally' ? 1 : -1;
+      this.fx.after(Math.max(0, walk - 0.1), () => {
+        if (!a.alive) return;
+        a.setPose(2);
+        a.poseUntil = this.fx.time + 0.4;
+        this.fx.to(a, { ox: -4 * d }, 0.05, ease.outQuad, { key: a.id + 'm' });
+        this.squashTo(a, 1.1, 0.92, 0.05, () => this.squashTo(a, 1, 1, 0.2));
+      });
+      return;
+    }
     const skill = skillId ? this.data.skills.skills.find((sk) => sk.id === skillId) : undefined;
     const prof = motionProfile(skill, this.dir.recipe(skillId));
     if (a.ranged) {
@@ -900,6 +948,7 @@ export class BattleView {
       block_allies: { status: 'block', text: 'block', color: 0x66e0e0 },
       reduce_damage_allies: { status: 'block', text: 'block', color: 0x66e0e0 },
     };
+    if (this.handleSpecialEffect(e)) return;
     const m = map[e.effect];
     if (!m) return;
     const at = e.effect === 'stun' ? Math.max(this.fx.time, this.lastHitAt) + 0.02 : this.fx.time + 0.05;
@@ -912,6 +961,51 @@ export class BattleView {
         this.particles.burst(t.cx, t.root.y - 6, { count: 6, color: m.color, speed: [30, 70], gravity: -30, life: [0.3, 0.5], additive: true });
       });
     });
+  }
+
+  /** S20 effect kinds: marks, bleeding, plans, drains, counters. Returns true when the event needs nothing else. */
+  private handleSpecialEffect(e: Extract<BattleEvent, { kind: 'effect' }>): boolean {
+    const after = Math.max(this.fx.time, this.lastHitAt) + 0.05;
+    const each = (fn: (u: UnitView, i: number) => void) => this.sched(after, () => e.targets.forEach((id, i) => { const u = this.u(id); if (u.alive) fn(u, i); }));
+    switch (e.effect) {
+      case 'mark_target':
+        each((u) => {
+          this.dir.markTarget(u, e.duration);
+          u.status.set('mark', this.fx.time + e.duration);
+          this.numbers.spawn(this.s.marked, u.cx, u.headY - 6, 'gold');
+          playSfx('ready');
+        });
+        return true;
+      case 'mark_kill':
+        this.sched(after, () => {
+          this.numbers.spawn(this.s.refund, VIRTUAL_W / 2, 330, 'gold');
+          for (const u of this.units.values()) if (u.side === 'ally' && u.alive) this.dir.popClip('buff_arrow', u, -4, { speed: 1.5, additive: true });
+          playSfx('coin_rain');
+        });
+        return true;
+      case 'bleed':
+        each((u) => { u.status.set('bleed', this.fx.time + e.duration); this.numbers.spawn(this.s.bleed, u.cx, u.headY - 2, 'info'); this.dir.pinClip('bleeding', u, e.duration); });
+        return true;
+      case 'plan_allies':
+        each((u, i) => {
+          u.status.set('buff', this.fx.time + e.duration);
+          if (i === 0) this.numbers.spawn(this.s.plan, u.cx, u.headY - 6, 'gold');
+          this.dir.popClip('buff_arrow', u, -4, { speed: 1.4, additive: true });
+          this.dir.pinClip('haste', u, Math.min(e.duration, 3));
+        });
+        return true;
+      case 'cleanse':
+        each((u) => this.dir.popClip('heal_plus', u, -6, { speed: 1.6 }));
+        return true;
+      case 'energy_drain':
+        each((u) => { this.numbers.spawn(this.s.drain, u.cx, u.headY - 2, 'info'); this.particles.burst(u.cx, u.cy, { count: 8, color: [0xa884f3, 0xd8c8ff], speed: [30, 80], gravity: -80, life: [0.4, 0.7], additive: true }); this.dir.popClip('confused', u, -30, { speed: 1.2 }); });
+        return true;
+      case 'counter_stance':
+        each((u) => { u.status.set('block', this.fx.time + e.duration); this.numbers.spawn(this.s.counter, u.cx, u.headY - 2, 'info'); this.dir.popClip('metal_clang', u, -16); this.dir.pinClip('power_up_aura', u, e.duration); });
+        return true;
+      default:
+        return false;
+    }
   }
 
   private bossPhase(u: UnitView): void {

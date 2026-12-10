@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../src/core';
 import { defaultData as D, chooseUlt, signatureUlt, ultimateOf, ultsOf, unlockedUlts } from '../src/systems';
-import { Battle, buildAllies, runBattle, type BattleEvent, type BattleUnit } from '../src/battle';
+import { Battle, buildAllies, type BattleEvent, type BattleUnit } from '../src/battle';
 import type { BrotherState, Stats } from '../src/types';
 
 const st = (a: number, v: number, g: number, w: number): Stats => ({ attack: a, vitality: v, agility: g, wisdom: w });
