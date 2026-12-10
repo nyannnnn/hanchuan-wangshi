@@ -21,7 +21,7 @@ function world(): GameState {
 }
 
 describe('cash-hired 小弟', () => {
-  it('roll weaker stats than before and stop at level 10 without needing a 突破', () => {
+  it('roll weaker stats than before and stop at level 20 without needing a 突破', () => {
     const s = createInitialState(T0);
     s.money = 1e6;
     recruit(s, 'daShou', new Rng(3), D);
@@ -29,8 +29,8 @@ describe('cash-hired 小弟', () => {
     const [lo, hi] = D.systems.recruit.rankQuality.nobody;
     expect(b.baseStats.attack).toBeLessThanOrEqual(Math.round(hi * 1.5 * D.systems.recruit.statMult));
     expect(b.baseStats.attack).toBeGreaterThanOrEqual(Math.round(lo * 1.5 * D.systems.recruit.statMult) - 1);
-    expect(levelCapOf(b, D)).toBe(10);
-    b.level = 10;
+    expect(levelCapOf(b, D)).toBe(20);
+    b.level = 20;
     expect(levelUp(s, b.id, D)).toEqual({ ok: false, reason: 'at level cap' });
     expect(levelCapOf({ ...b, kind: 'gacha' }, D)).toBe(D.roles.levelCap);
   });

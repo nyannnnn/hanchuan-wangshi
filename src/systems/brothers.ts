@@ -76,6 +76,7 @@ export function squadMembers(state: GameState): BrotherState[] {
 
 /** Level 10 and 20 need a 突破 (item "breakthrough_<level>", era unlock) before going past them. */
 export function breakthroughBlock(b: BrotherState, data: GameData): string | null {
+  if (b.kind === 'recruit') return null; // cash-hired 小弟 never need a 突破: they just stop at their own cap
   const gate = data.roles.breakthroughs.find((g) => g.level === b.level);
   if (!gate || b.breakthroughs.includes(gate.level)) return null;
   return gate.name;

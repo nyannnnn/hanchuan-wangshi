@@ -50,20 +50,20 @@ describe('one-time grants', () => {
     const s = createInitialState(T0);
     expect(chapterCleared(s, 'ch01', D)).toBe(6);
     expect(chapterCleared(s, 'ch01', D)).toBe(0);
-    expect(businessBuilt(s, 'bbq_stall', D)).toBe(4);
+    expect(businessBuilt(s, 'bbq_stall', D)).toBe(2);
     expect(businessBuilt(s, 'bbq_stall', D)).toBe(0);
     expect(levelReached(s, 10, D)).toBe(12); // 5 and 10 together
     expect(levelReached(s, 10, D)).toBe(0);
-    expect(s.smokes).toBe(6 + 4 + 12);
+    expect(s.smokes).toBe(6 + 2 + 12);
   });
   it('upgradeBusiness pays the first-build bonus only on the build', () => {
     const s = createInitialState(T0);
     s.turf = { laochang_street1: { owned: true, cleared: true } };
     s.money = 1e9;
     expect(upgradeBusiness(s, 'bbq_stall', D).ok).toBe(true);
-    expect(s.smokes).toBe(4);
+    expect(s.smokes).toBe(2);
     upgradeBusiness(s, 'bbq_stall', D);
-    expect(s.smokes).toBe(4);
+    expect(s.smokes).toBe(2);
   });
   it('an era boss first clear gives 突破 items once', () => {
     const s = createInitialState(T0);
