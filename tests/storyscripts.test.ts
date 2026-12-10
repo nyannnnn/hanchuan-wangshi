@@ -147,7 +147,7 @@ describe('chapter scripts', () => {
       if (b.ultimateId) expect(data.skills.skills.some((s) => s.id === b.ultimateId), b.id).toBe(true);
       if (b.id !== 'char00') for (const e of ['neutral']) expect(assetIds.has(`portrait_story_${b.portrait ?? b.id}_${e}`), b.id).toBe(true);
     }
-    for (const s of data.skills.skills) if (s.kind === 'ultimate') expect(s.hits > 0 || ['block_allies', 'buff_attack_allies', 'buff_crit_allies'].includes(s.effect.kind), s.id).toBe(true);
+    for (const s of data.skills.skills) if (s.kind === 'ultimate') expect(s.hits > 0 || ['block_allies', 'reduce_damage_allies', 'buff_attack_allies', 'buff_crit_allies'].includes(s.effect.kind), s.id).toBe(true);
   });
 
   it('every flag that is read is set somewhere', () => {

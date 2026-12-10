@@ -898,6 +898,7 @@ export class BattleView {
       buff_attack_allies: { status: 'buff', text: 'atkUp', color: 0xffc43a },
       buff_crit_allies: { status: 'buff', text: 'critUp', color: 0xffc43a },
       block_allies: { status: 'block', text: 'block', color: 0x66e0e0 },
+      reduce_damage_allies: { status: 'block', text: 'block', color: 0x66e0e0 },
     };
     const m = map[e.effect];
     if (!m) return;

@@ -25,7 +25,7 @@ import { playSfx } from './sound';
 
 const STAT_KEYS = ['attack', 'vitality', 'agility', 'wisdom'] as const;
 const EMOTE_INFO = emotes as Record<string, { id: string; frames: number; fps: number; loop: boolean; w: number; h: number }>;
-const KNOWN_EFFECTS = ['taunt_shield', 'block_allies', 'multi_hit', 'stun', 'dash', 'slow_gauge', 'buff_attack_allies', 'skip_turn', 'buff_crit_allies'];
+const KNOWN_EFFECTS = ['taunt_shield', 'block_allies', 'reduce_damage_allies', 'multi_hit', 'stun', 'dash', 'slow_gauge', 'buff_attack_allies', 'skip_turn', 'buff_crit_allies'];
 const SWIPE_COMMIT = 56;
 const LONG_PRESS_MS = 420;
 

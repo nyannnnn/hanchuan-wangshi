@@ -273,7 +273,7 @@ export interface BattleFile extends DataNote {
   /** Gauge fills at (1 + 身法 / agilityScale) / baseIntervalSeconds per second; at 1 the unit acts. */
   gauge: { baseIntervalSeconds: number; agilityScale: number };
   /** Energy gained per hit dealt / received (绝技 at energyMax). */
-  energyGain: { dealt: number; received: number };
+  energyGain: { dealt: number; received: { perHpShare: number; min: number; max: number } };
   /** Damage multiplier on units standing in the back row. */
   backRowDamageMultiplier: number;
   bossPhase: { attackMultiplier: number; gaugeMultiplier: number };

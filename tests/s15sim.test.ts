@@ -1,4 +1,4 @@
-// S15 is render-only: the seeded sim must give exactly the same fights as before. Golden hashes taken before S15.
+// S15 is render-only: the seeded sim must give exactly the same fights as before. Golden hashes are re-taken whenever the sim changes on purpose (tools/regolden.sh; S20 did).
 import { describe, expect, it } from 'vitest';
 import { defaultData as D } from '../src/systems';
 import { Battle, type BattleConfig, type BattleUnit } from '../src/battle';
@@ -33,4 +33,4 @@ describe('S15 leaves the sim untouched', () => {
     expect(got).toEqual(GOLDEN);
   });
 });
-const GOLDEN: string[] = ['1990:8f88972a', '1746:7f7f38b5', '338:4ffcf470'];
+const GOLDEN: string[] = ['556:15f016d9', '419:9a74d612', '361:edec8d9b'];

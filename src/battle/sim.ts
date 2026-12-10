@@ -127,6 +127,9 @@ export class Battle {
   private readonly rng: Rng;
   private readonly fighters: Fighter[];
   private readonly blockUntil: Record<Side, number> = { ally: 0, enemy: 0 };
+  /** Ally ult damage reduction per side (share of damage removed, until a time). */
+  private readonly reduceUntil: Record<Side, number> = { ally: 0, enemy: 0 };
+  private readonly reduceValue: Record<Side, number> = { ally: 0, enemy: 0 };
   private pending: BattleEvent[] = [];
 
   constructor(private readonly cfg: BattleConfig, private readonly data: GameData) {
@@ -343,6 +346,11 @@ export class Battle {
     } else if (e.kind === 'block_allies') {
       this.blockUntil[f.def.side] = this.time + e.duration;
       this.skillWithEffect(f, s, allies);
+    } else if (e.kind === 'reduce_damage_allies') {
+      // S20: replaces the full block: a share of every hit on the team is removed, and reduced hits give no energy
+      this.reduceUntil[f.def.side] = this.time + e.duration;
+      this.reduceValue[f.def.side] = e.value;
+      this.skillWithEffect(f, s, allies);
     } else if (e.kind === 'buff_attack_allies') {
       for (const a of allies) {
         a.atkBuffUntil = this.time + e.duration;
@@ -370,6 +378,8 @@ export class Battle {
     if (target.def.row === 'back') damage *= b.backRowDamageMultiplier;
     damage = Math.max(1, Math.round(damage));
     const blocked = this.time < this.blockUntil[target.def.side];
+    const reduced = !blocked && this.time < this.reduceUntil[target.def.side];
+    if (reduced) damage = Math.max(1, Math.round(damage * (1 - this.reduceValue[target.def.side])));
     let absorbed = 0;
     if (blocked) {
       damage = 0;
@@ -385,7 +395,11 @@ export class Battle {
       actorHp = actor.hp;
     }
     this.gainEnergy(actor, b.energyGain.dealt * (1 + (actor.def.energyGain ?? 0)));
-    this.gainEnergy(target, b.energyGain.received);
+    // S20: energy from a hit taken scales with the share of max HP it removed; hits softened by an ally 绝技 give none
+    if (!blocked && !reduced) {
+      const r = b.energyGain.received;
+      this.gainEnergy(target, Math.min(r.max, Math.max(r.min, ((damage + absorbed) / target.maxHp) * r.perHpShare)));
+    }
     this.emit({
       t: this.time, kind: 'hit', actor: actor.def.id, target: target.def.id, skillId, damage, crit, blocked, absorbed,
       hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy, ...(actorHp !== undefined ? { actorHp } : {}), ...(splash ? { splash: true } : {}),

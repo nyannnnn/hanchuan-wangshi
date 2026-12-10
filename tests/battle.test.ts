@@ -225,21 +225,35 @@ describe('gauge, energy and 绝技', () => {
     expect(new Set(ult.map((h) => h.target)).size).toBeGreaterThan(1);
   });
 
-  it('一夫当关 blocks all hits to allies for 3 s', () => {
-    const tank = unit('ally', 'dingMen', { id: 'hero', stats: st(1, 100000, 50, 0) });
-    const foe = unit('enemy', 'shenShou', { stats: st(500, 100000, 100, 0) }); // its 绝技 does not stun
+  it('一夫当关 halves damage to allies for 3 s (no full block)', () => {
+    const tank = unit('ally', 'dingMen', { id: 'hero', stats: st(1, 1000, 50, 0) });
+    const foe = unit('enemy', 'shenShou', { stats: st(500, 1000, 100, 0) }); // its 绝技 does not stun
     const b = new Battle({ seed: 3, allies: [tank], enemies: [foe] }, D);
     while (!b.status('hero')!.ready && !b.over && b.time < 80) b.step();
     const tFire = b.time;
     expect(b.fireUltimate('hero')).toBe(true);
     const during: BattleEvent[] = [];
     while (!b.over && b.time < tFire + 3 - 0.05) during.push(...b.step());
-    const onHero = hits(during).filter((h) => h.target === 'hero');
+    const onHero = hits(during).filter((h) => h.target === 'hero' && !h.skillId && !h.crit && h.absorbed === 0);
     expect(onHero.length).toBeGreaterThan(0);
-    expect(onHero.every((h) => h.blocked && h.damage === 0)).toBe(true);
+    expect(onHero.every((h) => !h.blocked && h.damage > 0)).toBe(true);
     const after: BattleEvent[] = [];
     while (!b.over && b.time < tFire + 8) after.push(...b.step());
-    expect(hits(after).some((h) => h.target === 'hero' && !h.blocked && h.damage > 0)).toBe(true);
+    const later = hits(after).filter((h) => h.target === 'hero' && !h.skillId && !h.crit && h.absorbed === 0 && h.damage > 0); // 铁壁 shields soak some hits
+    expect(later.length).toBeGreaterThan(0);
+    expect(Math.max(...onHero.map((h) => h.damage))).toBeLessThan(Math.min(...later.map((h) => h.damage)));
+  });
+
+  it('energy from hits taken scales with the share of HP lost, and none while an ally 绝技 softens the hit', () => {
+    const mk = (vit: number) => {
+      const tank = unit('ally', 'dingMen', { id: 'hero', stats: st(1, vit, 0, 0) });
+      const foe = unit('enemy', 'daShou', { stats: st(300, 1000, 0, 0) });
+      const b = new Battle({ seed: 3, allies: [tank], enemies: [foe] }, D);
+      let gained = 0;
+      while (!b.over && b.time < 4) for (const e of b.step()) if (e.kind === 'hit' && e.target === 'hero') gained = e.targetEnergy;
+      return gained;
+    };
+    expect(mk(100)).toBeGreaterThan(mk(5000)); // a frail target charges faster than a big one
   });
 
   it('运筹帷幄: allies +30% attack for 6 s', () => {

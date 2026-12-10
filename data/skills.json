@@ -2,7 +2,7 @@
   "_note": "Battle system > Skills. Names, roles and effects come from the plan. mSkill, hits, cooldown, duration and value are starting values for the sim (S5/H6). cooldown is 0 for 绝技. S16: *_plus skills are stronger 绝技 variants granted by gacha passives (data/gacha.json); variantOf names the base skill.",
   "skills": [
     { "id": "tiebi", "name": "铁壁", "kind": "active", "role": "dingMen", "description": "Taunt and a shield", "cooldown": 10, "mSkill": 0, "hits": 0, "effect": { "kind": "taunt_shield", "duration": 4, "value": 0.3 } },
-    { "id": "yifu_dangguan", "name": "一夫当关", "kind": "ultimate", "role": "dingMen", "description": "Blocks all hits to allies", "cooldown": 0, "mSkill": 0, "hits": 0, "effect": { "kind": "block_allies", "duration": 3, "value": 1 } },
+    { "id": "yifu_dangguan", "name": "一夫当关", "kind": "ultimate", "role": "dingMen", "description": "Allies take half damage", "cooldown": 0, "mSkill": 0, "hits": 0, "effect": { "kind": "reduce_damage_allies", "duration": 3, "value": 0.5 } },
     { "id": "lianhuan_quan", "name": "连环拳", "kind": "active", "role": "daShou", "description": "3 hits", "cooldown": 6, "mSkill": 0.5, "hits": 3, "effect": { "kind": "multi_hit", "duration": 0, "value": 0 } },
     { "id": "banzhuan_paixia", "name": "板砖拍下", "kind": "ultimate", "role": "daShou", "description": "Heavy single hit with stun", "cooldown": 0, "mSkill": 3, "hits": 1, "effect": { "kind": "stun", "duration": 1.5, "value": 0 } },
     { "id": "tujin", "name": "突进", "kind": "active", "role": "shenShou", "description": "Dash to the back row", "cooldown": 8, "mSkill": 1, "hits": 1, "effect": { "kind": "dash", "duration": 0, "value": 0 } },
@@ -14,7 +14,7 @@
     { "id": "banzhuan_paixia_plus", "name": "板砖拍下·狠", "kind": "ultimate", "role": "daShou", "description": "Heavy single hit with stun (stronger variant)", "cooldown": 0, "mSkill": 4.2, "hits": 1, "variantOf": "banzhuan_paixia", "effect": { "kind": "stun", "duration": 2.2, "value": 0 } },
     { "id": "jifeng_lianji_plus", "name": "疾风连击·快", "kind": "ultimate", "role": "shenShou", "description": "6 fast hits on random enemies (stronger variant)", "cooldown": 0, "mSkill": 0.45, "hits": 8, "variantOf": "jifeng_lianji", "effect": { "kind": "multi_hit", "duration": 0, "value": 0 } },
     { "id": "zhongjin_xuanshang_plus", "name": "重金悬赏·加码", "kind": "ultimate", "role": "zhangFang", "description": "Allies' crit chance +25% for 6 s (stronger variant)", "cooldown": 0, "mSkill": 0, "hits": 0, "variantOf": "zhongjin_xuanshang", "effect": { "kind": "buff_crit_allies", "duration": 9, "value": 0.35 } },
-    { "id": "yifu_dangguan_plus", "name": "一夫当关·死守", "kind": "ultimate", "role": "dingMen", "description": "Blocks all hits to allies (stronger variant)", "cooldown": 0, "mSkill": 0, "hits": 0, "variantOf": "yifu_dangguan", "effect": { "kind": "block_allies", "duration": 4.5, "value": 1 } },
+    { "id": "yifu_dangguan_plus", "name": "一夫当关·死守", "kind": "ultimate", "role": "dingMen", "description": "Allies take 60% less damage (stronger variant)", "cooldown": 0, "mSkill": 0, "hits": 0, "variantOf": "yifu_dangguan", "effect": { "kind": "reduce_damage_allies", "duration": 4, "value": 0.6 } },
     { "id": "yunchou_weiwo_plus", "name": "运筹帷幄·高见", "kind": "ultimate", "role": "junShi", "description": "All allies +30% attack for 6 s (stronger variant)", "cooldown": 0, "mSkill": 0, "hits": 0, "variantOf": "yunchou_weiwo", "effect": { "kind": "buff_attack_allies", "duration": 8, "value": 0.45 } }
   ]
 }
