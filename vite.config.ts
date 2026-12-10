@@ -4,7 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 const THEME = '#1a1a2e'; // near-black blue from STYLE.md section 7
 
 export default defineConfig({
-  base: './', // relative paths: works from any subpath (GitHub Pages, Cloudflare Pages)
+  base: './',
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) }, // shown next to 检查更新 in 设置 // relative paths: works from any subpath (GitHub Pages, Cloudflare Pages)
   build: {
     outDir: 'dist',
     target: 'es2022',

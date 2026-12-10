@@ -6,6 +6,7 @@ import { btn, h } from '../dom';
 import { t } from '../i18n';
 import { assetCreditGroups, loadCreditLines } from '../credits';
 import { sheetHeader } from '../shell';
+import { buildLabel, checkForUpdate } from '../update';
 import { emitSettingsChanged, playSfx } from '../sound';
 
 const TEXT_SPEEDS = [
@@ -143,6 +144,30 @@ export function renderSettings(ui: Ui): HTMLElement {
         }, { wide: true, kind: 'danger' }),
       ),
       msg),
+  );
+
+  // update: fetch the newest build now instead of waiting for the browser
+  const updMsg = h('div', 'note');
+  const build = buildLabel();
+  const updBtn = btn(t('settings.update'), () => {
+    updBtn.disabled = true;
+    updMsg.textContent = t('settings.updateChecking');
+    const slow = setTimeout(() => (updMsg.textContent = t('settings.updateDownloading')), 1500);
+    void checkForUpdate(() => game.saveNow()).then((r) => {
+      clearTimeout(slow);
+      if (r === 'updating') { updMsg.textContent = t('settings.updateDownloading'); return; }
+      updBtn.disabled = false;
+      const key = { latest: 'settings.updateLatest', offline: 'settings.updateOffline', unsupported: 'settings.updateUnsupported', failed: 'settings.updateFailed' }[r];
+      updMsg.textContent = t(key);
+    });
+  }, { wide: true });
+  wrap.append(
+    h('div', 'paper block',
+      h('h2', 'block-title', t('settings.update')),
+      h('div', 'note', t('settings.updateHint')),
+      ...(build ? [h('div', 'note', t('settings.updateBuild', { b: build }))] : []),
+      h('div', 'btn-row', updBtn),
+      updMsg),
   );
 
   // credits
