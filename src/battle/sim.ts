@@ -647,7 +647,7 @@ export class Battle {
     const crit = this.rng.chance(this.critChance(actor)) || sure;
     const variance = this.rng.range(b.damageVariance.min, b.damageVariance.max);
     const attack = actor.attack * (this.time < actor.atkBuffUntil ? 1 + actor.atkBuffValue : 1) * (actor.phase2 ? b.bossPhase.attackMultiplier : 1);
-    let damage = (attack * mSkill * 100) / (100 + target.def.stats.vitality) * variance * (crit ? b.crit.multiplier : 1);
+    let damage = (attack * mSkill * 100) / (100 + target.def.stats.vitality) * variance * (crit ? b.crit.multiplier : 1) * (b.damageScale ?? 1);
     if (target.def.row === 'back') damage *= b.backRowDamageMultiplier;
     const mark = this.marks[actor.def.side];
     const marked = !!mark && this.time < mark.until && mark.id === target.def.id;

@@ -7,7 +7,7 @@ import {
   sweepNode, type BattleConfig, type BattleEvent, type BattleUnit,
 } from '../src/battle';
 
-const withBattle = (patch: Partial<GameData['battle']>): GameData => ({ ...D, battle: { ...D.battle, ...patch } });
+const withBattle = (patch: Partial<GameData['battle']>): GameData => ({ ...D, battle: { ...D.battle, damageScale: 1, ...patch } });
 /** No randomness in damage: variance 1, no crits. */
 const FLAT = withBattle({ damageVariance: { min: 1, max: 1 }, crit: { base: 0, perAgility: 0, cap: 0, multiplier: 1.5 } });
 

@@ -269,6 +269,8 @@ export interface BattleFile extends DataNote {
   formation: { front: number; back: number };
   speeds: number[];
   energyMax: number;
+  /** Multiplies every hit (both sides); paired with slower energy so fights keep their length with fewer 绝技. */
+  damageScale?: number;
   sweepPowerRatio: number;
   crit: { base: number; perAgility: number; cap: number; multiplier: number };
   damageVariance: { min: number; max: number };
