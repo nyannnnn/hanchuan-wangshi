@@ -272,15 +272,16 @@ describe('battle HUD labels and CC0 effect assets', () => {
       expect(png.readUInt32BE(20)).toBe(c.h);
       expect(c.ms).toBeGreaterThan(0);
     }
-    // S18 imported the first 19; S20 added the 绝技 clips (explosions, telegraphs, status marks, heal and buff arrows)
+    // S18 imported the first 19; S20 added the 绝技 clips (explosions, telegraphs, status marks, heal and buff arrows); S21 the recruits' gun, slam, shadow and firecracker clips
     expect(Object.keys(info).sort()).toEqual([
-      'aoe_cross_warn', 'aoe_line_warn', 'axe_smear', 'berserk', 'big_explosion', 'bleeding',
-      'blood_splat', 'boss_roar_wave', 'buff_arrow', 'coin_pickup', 'combo_flash', 'confused',
-      'crit_hit', 'dust_puff', 'firework_burst', 'ground_crack_warn', 'ground_slam', 'gunpowder_smoke',
-      'haste', 'heal_plus', 'knockback_trail', 'landing_dust', 'lantern_glow', 'laser_sightline',
-      'level_up', 'lock_on_reticle', 'metal_clang', 'power_up_aura', 'punch_hit', 'quickdraw_slash',
-      'regen_aura', 'shockwave_ring', 'shrapnel_blast', 'shuriken_flight', 'shuriken_impact', 'skid_dust',
-      'small_explosion', 'smoke_bomb', 'smoke_screen', 'speed_lines', 'star_burst_pickup', 'target_mark',
+      'aoe_cross_warn', 'aoe_line_warn', 'axe_smear', 'barrel_explosion', 'berserk', 'big_explosion', 'bleeding',
+      'blood_slash', 'blood_splat', 'boss_roar_wave', 'buff_arrow', 'bullet_impact', 'bullet_tracer', 'cluster_bomb',
+      'coin_pickup', 'combo_flash', 'confused', 'crater_impact', 'crit_hit', 'dodge_roll_whoosh', 'dust_puff', 'firework_burst',
+      'ground_crack_warn', 'ground_slam', 'gunpowder_smoke', 'haste', 'heal_plus', 'knockback_trail', 'landing_dust',
+      'lantern_glow', 'laser_sightline', 'level_up', 'lock_on_reticle', 'loot_beam', 'metal_clang', 'muzzle_flash',
+      'power_up_aura', 'punch_hit', 'quickdraw_slash', 'railgun_shot', 'regen_aura', 'rock_shatter', 'shadow_claw',
+      'shadow_step', 'shield_bash', 'shockwave_ring', 'shotgun_blast', 'shrapnel_blast', 'shuriken_flight', 'shuriken_impact',
+      'skid_dust', 'small_explosion', 'smoke_bomb', 'smoke_screen', 'speed_lines', 'star_burst_pickup', 'target_mark',
       'treasure_glint', 'uppercut', 'wood_splinter',
     ]);
   });

@@ -1,0 +1,173 @@
+{
+ "id": "sig_tieta",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.55,
+  "recover": 0.6,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "gold",
+   "alpha": 0.2,
+   "dur": 0.25
+  },
+  {
+   "op": "speedlines",
+   "at": "caster",
+   "count": 14,
+   "color": "gold",
+   "life": 0.5,
+   "reverse": true
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "gold",
+   "ground": true,
+   "scale": 3,
+   "life": 0.6
+  },
+  {
+   "op": "aura",
+   "t": 0.1,
+   "at": "caster",
+   "kind": "attack",
+   "color": "gold",
+   "dur": "skill"
+  }
+ ],
+ "attack": [
+  {
+   "op": "hop",
+   "h": 34,
+   "up": 0.24,
+   "down": 0.12
+  },
+  {
+   "op": "sfx",
+   "name": "whoosh",
+   "t": 0.05
+  },
+  {
+   "op": "clip",
+   "name": "ground_slam",
+   "at": "casterFoot",
+   "t": 0.5,
+   "speed": 1.5,
+   "ground": true,
+   "scale": 2
+  },
+  {
+   "op": "clip",
+   "name": "crater_impact",
+   "at": "casterFoot",
+   "t": 0.5,
+   "dx": 6,
+   "speed": 1.4,
+   "ground": true,
+   "scale": 2
+  },
+  {
+   "op": "shockwave",
+   "t": 0.5,
+   "at": "casterFoot",
+   "strength": 2.2
+  },
+  {
+   "op": "shake",
+   "t": 0.5,
+   "amp": 13,
+   "dur": 0.6
+  },
+  {
+   "op": "hitstop",
+   "t": 0.5,
+   "ms": 120
+  },
+  {
+   "op": "sfx",
+   "name": "slam_heavy",
+   "t": 0.5
+  },
+  {
+   "op": "debris",
+   "t": 0.5,
+   "at": "casterFoot",
+   "count": 18
+  },
+  {
+   "op": "puff",
+   "t": 0.5,
+   "at": "casterFoot",
+   "count": 5,
+   "spread": 22
+  },
+  {
+   "op": "burst",
+   "t": 0.5,
+   "at": "casterFoot",
+   "count": 16,
+   "colors": [
+    "amber",
+    "cream",
+    "white"
+   ],
+   "speed": [
+    90,
+    240
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": 520,
+   "life": [
+    0.3,
+    0.7
+   ],
+   "additive": true
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "rock_shatter",
+   "at": "targetFoot",
+   "t": 0.0,
+   "speed": 1.6,
+   "scale": 1
+  },
+  {
+   "op": "clip",
+   "name": "shockwave_ring",
+   "at": "targetFoot",
+   "t": 0.0,
+   "speed": 1.8,
+   "ground": true
+  },
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "gold",
+   "scale": 3,
+   "life": 0.26
+  },
+  {
+   "op": "stars",
+   "at": "target",
+   "dur": 1.4
+  },
+  {
+   "op": "debris",
+   "at": "targetFoot",
+   "count": 10
+  },
+  {
+   "op": "shake",
+   "amp": 6,
+   "dur": 0.25
+  }
+ ]
+}

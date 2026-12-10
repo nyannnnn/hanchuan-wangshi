@@ -192,6 +192,18 @@ export class BattleView {
       skillDuration: (id) => this.data.skills.skills.find((sk) => sk.id === id)?.effect.duration ?? 0,
       sfx: (name) => playSfx(name as Parameters<typeof playSfx>[0]),
       slowmo: (sec) => { this.slowT = Math.max(this.slowT, sec); },
+      hop: (u, h, up, down) => this.fx.to(u, { hop: -h }, up, ease.outQuad, { key: u.id + 'h', onDone: () => this.fx.to(u, { hop: 0 }, down, ease.inQuad, { key: u.id + 'h' }) }),
+      blink: (u, to, hide, turned) => {
+        u.root.visible = false;
+        this.fx.after(hide, () => {
+          if (!u.alive) { u.root.visible = true; return; }
+          this.fx.kill(u.id + 'm');
+          u.ox = to ? to.x - u.hx : 0;
+          u.oy = to ? to.y - u.hy : 0;
+          u.setFacing(turned);
+          u.root.visible = true;
+        });
+      },
     };
   }
 
@@ -625,7 +637,7 @@ export class BattleView {
       case 'skill': {
         const a = this.u(e.actor);
         if (e.ultimate) {
-          this.startUltimate(a, e.skillId);
+          this.startUltimate(a, e.skillId, e.targets);
         } else {
           const at = Math.max(this.fx.time, this.plan(a.id).free - RECOVER);
           this.sched(at, () => {
@@ -913,7 +925,7 @@ export class BattleView {
     this.ui.to(c, { z: 1, fx: VIRTUAL_W / 2, fy: VIRTUAL_H / 2 }, settle, ease.outBack, { key: 'zoomOut', delay: 0.05 + hold });
   }
 
-  private startUltimate(a: UnitView, skillId: string): void {
+  private startUltimate(a: UnitView, skillId: string, targets: string[] = []): void {
     this.stats.ults++;
     const p = this.plan(a.id);
     p.free = Math.max(p.free, this.fx.time + 0.05);
@@ -937,7 +949,7 @@ export class BattleView {
     this.impactPending = true;
     this.radial.start(a.cx, a.cy, col.core, 1.15);
     a.play('skill');
-    this.sched(this.fx.time + 0.02, () => this.dir.cast(skillId, { caster: a }));
+    this.sched(this.fx.time + 0.02, () => this.dir.cast(skillId, { caster: a, target: this.units.get(targets[0] ?? '') }));
     const cutPortrait = this.portraits?.[a.id] ?? this.portraits?.[`role:${a.role}`];
     this.cutIn.play(a.side, this.skillName(skillId), () => {
       this.flashOverlay(0xffffff, 0.45, 0.1);

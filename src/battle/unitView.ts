@@ -2,7 +2,7 @@
 import { ColorMatrixFilter, Container, Sprite, Text, Texture } from 'pixi.js';
 import type { BattleUnitView } from './sim';
 import { silhouettes, type Sheet } from './assets';
-import { ringFrames } from './fx/textures';
+import { teamRing } from './fx/textures';
 import { LookRig } from './looks';
 import { variantSheet } from './palette';
 import { quantScale } from './squash';
@@ -15,7 +15,7 @@ export interface UnitOpts {
 }
 
 /** S20: team colours for the ground ring and the HP bar (allies blue/cyan, enemies red). */
-export const TEAM_RING = { ally: 0x30c8e8, enemy: 0xe8392f };
+export const TEAM_RING = { ally: 0x3fb8ff, enemy: 0xff4a3c };
 const TEAM_HP = { ally: [0x4d9be6, 0x4d9be6, 0xf0b840], enemy: [0xe03a30, 0xe03a30, 0xff7a40] };
 export const BAR_W = 32;
 const BAR_H = 4;
@@ -73,9 +73,12 @@ export class UnitView {
   private readonly shadow = new Container();
   private readonly shadowW: number;
   private readonly heroRing: Sprite | null = null;
+  private teamRingSprite: Sprite | null = null;
   private readonly sil: Texture[];
   private readonly scale: number;
-  private readonly dirSign: number;
+  private dirSign: number;
+  /** S21: a 绝技 that lands behind the enemy turns the caster around for a moment (1 = its own way, -1 = reversed). */
+  setFacing(turned: boolean): void { this.dirSign = (this.side === 'enemy' ? -1 : 1) * (turned ? -1 : 1); }
   private frameIdx = 0;
   private readonly hpFill: Sprite;
   private readonly hpTrail: Sprite;
@@ -161,26 +164,26 @@ export class UnitView {
     this.root.addChild(shadow);
     if (v.id === 'player') {
       // the protagonist stands on a slow gold ring so the eye finds them first
-      const r = new Sprite(ringFrames(1, 0.34)[4]);
+      const r = new Sprite(teamRing(28, 9));
       r.anchor.set(0.5);
       r.tint = 0xf9c22b;
-      r.blendMode = 'add';
-      r.alpha = 0.5;
-      r.position.set(0, -2);
+      r.alpha = 0.85;
+      r.position.set(0, -1);
       this.root.addChild(r);
       this.heroRing = r;
     }
 
     else {
       // S20 readability: a blue ring under every ally, a red one under every enemy (the hero keeps his gold one)
-      const r = new Sprite(ringFrames(1, 0.34)[4]);
+      // S21: bolder: a solid 2 px band, pixel-aligned (whole-pixel radii), a slow pulse; bosses get a wider one
+      const wide = v.boss ? 1.5 : 1;
+      const r = new Sprite(teamRing(Math.round(25 * wide * (this.buildX > 1.1 ? 1.1 : 1)), Math.round(8 * wide)));
       r.anchor.set(0.5);
       r.tint = v.side === 'ally' ? TEAM_RING.ally : TEAM_RING.enemy;
-      r.blendMode = 'add';
-      r.alpha = 0.62;
-      r.scale.set(v.boss ? 1.5 : 1);
-      r.position.set(0, -2);
+      r.alpha = 0.85;
+      r.position.set(0, -1);
       this.root.addChild(r);
+      this.teamRingSprite = r;
     }
 
     if (opts.rim) {
@@ -367,7 +370,8 @@ export class UnitView {
     const sk = lift > 18 ? 0.6 : lift > 8 ? 0.8 : 1;
     this.shadow.scale.x = Math.round(this.shadowW * sk * (1 + (this.sqx - 1) * 0.5)) / this.shadowW;
     this.shadow.alpha = 0.45 * (lift > 18 ? 0.55 : lift > 8 ? 0.75 : 1);
-    if (this.heroRing) this.heroRing.alpha = 0.38 + 0.18 * Math.sin(time * 4);
+    if (this.heroRing) this.heroRing.alpha = 0.78 + 0.14 * Math.sin(time * 4);
+    if (this.teamRingSprite) this.teamRingSprite.alpha = 0.8 + 0.12 * Math.sin(time * 3 + this.phase);
     this.layout();
   }
 

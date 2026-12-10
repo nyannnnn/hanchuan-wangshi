@@ -12,6 +12,7 @@ import { C, colorOf } from './palette';
 import { fxQuality } from './quality';
 import { playPvfx, pvfxExtras, type PlayOpts, type PvfxName, type PvfxSet } from './pvfx';
 import * as T from './textures';
+import { artDef, artTexture } from '../looks';
 
 export interface FxHost {
   particles: Particles;
@@ -31,6 +32,10 @@ export interface FxHost {
   sfx(name: string): void;
   /** brief slow motion in real seconds (recipes' `slowmo` op) */
   slowmo(sec: number): void;
+  /** a short vertical jump of a unit (recipes' `hop` op) */
+  hop(u: UnitView, height: number, up: number, down: number): void;
+  /** hides a unit, then shows it again at a field position (null = back home) after `hide` seconds, optionally turned around (recipes' `blink` op) */
+  blink(u: UnitView, to: { x: number; y: number } | null, hide: number, turned: boolean): void;
 }
 
 export interface FxCtx {
@@ -205,8 +210,8 @@ export class FxDirector {
 
   private apply(op: FxOp, c: FxCtx, p: { x: number; y: number; u?: UnitView }, i: number): void {
     const dir = this.dirOf(c);
-    const x = p.x + num(op, 'dx', 0) * dir;
-    const y = p.y + num(op, 'dy', 0);
+    const x = p.x + num(op, 'dx', 0) * dir + (typeof op.jx === 'number' ? rnd(-op.jx, op.jx) : 0);
+    const y = p.y + num(op, 'dy', 0) + (typeof op.jy === 'number' ? rnd(-op.jy, op.jy) : 0);
     const tint = colorOf(op.color as string | undefined);
     const toneName = str(op, 'tone', 'white');
     switch (op.op) {
@@ -236,6 +241,10 @@ export class FxDirector {
       case 'sfx': this.host.sfx(str(op, 'name', 'hit')); break;
       case 'slowmo': this.host.slowmo(num(op, 'dur', 0.4)); break;
       case 'line': this.lineOp(op, c, x, y, tint); break;
+      case 'gun': this.gunOp(op, c, dir); break;
+      case 'beam': this.beamOp(op, c, x, y, dir); break;
+      case 'hop': this.host.hop(p.u ?? c.caster, num(op, 'h', 20), num(op, 'up', 0.14), num(op, 'down', 0.12)); break;
+      case 'blink': this.blinkOp(op, c, dir); break;
       default: break;
     }
   }
@@ -274,6 +283,68 @@ export class FxDirector {
     });
     const end = str(op, 'end', '');
     if (end) this.host.after(draw, () => this.clip(end as PvfxName, x, y, { life: typeof op.endLife === 'number' ? op.endLife : undefined, scale: num(op, 'endScale', 1), additive: true, loopFps: typeof op.endFps === 'number' ? op.endFps : undefined }));
+  }
+
+  /** `gun`: the caster's gun, drawn in the hand for `life` seconds. It follows the unit, tilts up a little and kicks back at `kickAt`. */
+  private gunOp(op: FxOp, c: FxCtx, dir: number): void {
+    const id = str(op, 'art', 'gun_pistol');
+    const art = artDef(id);
+    const tex = artTexture(id);
+    if (!art || !tex) return;
+    const u = c.caster;
+    const dx = num(op, 'dx', 12);
+    const dy = num(op, 'dy', -8);
+    const recoil = num(op, 'recoil', 0);
+    const kick = typeof op.kickAt === 'number' ? op.kickAt : -1;
+    const tilt = (num(op, 'tilt', 0) * Math.PI) / 180;
+    const scale = Math.max(1, Math.round(num(op, 'scale', 1)));
+    this.layer.spawn({
+      tex, x: u.cx, y: u.cy, life: num(op, 'life', 0.5), scale, flipX: dir < 0, anchor: [art.pivot[0] / tex.width, art.pivot[1] / tex.height], fadeOut: 0.08,
+      onUpdate: (s, _k, age) => {
+        const kk = kick >= 0 && age >= kick ? Math.max(0, 1 - (age - kick) / 0.14) : 0;
+        s.position.set(Math.round(u.cx + dir * (dx - recoil * kk)), Math.round(u.cy + dy - kk * 1));
+        s.rotation = dir * (tilt - kk * 0.12);
+      },
+    });
+  }
+
+  /** `beam`: a bright shot line from the caster to the point, or on through it to the edge of the field (`to: "edge"`), drawn in a few layers so it reads as one thick beam. */
+  private beamOp(op: FxOp, c: FxCtx, x: number, y: number, dir: number): void {
+    const x0 = c.caster.cx + dir * num(op, 'fromDx', 18);
+    const y0 = c.caster.cy + num(op, 'fromDy', -6);
+    const ang = Math.atan2(y - y0, x - x0);
+    const edge = str(op, 'to', 'target') === 'edge';
+    const len = edge ? Math.abs((dir > 0 ? VIRTUAL_W + 10 - x0 : x0 + 10) / Math.cos(ang)) : Math.hypot(x - x0, y - y0);
+    const draw = num(op, 'draw', 0.06);
+    const life = num(op, 'life', 0.4);
+    const dashed = op.dashed === true;
+    const layers: [number, string, number][] = Array.isArray(op.layers) ? (op.layers as [number, string, number][]) : [[3, 'white', 1]];
+    for (const [thick, color, alpha] of layers) {
+      this.layer.spawn({
+        tex: Texture.WHITE, rect: [1, thick], x: x0, y: y0, life, tint: colorOf(color), additive: true, alpha, fadeOut: 0.6, anchor: [0, 0.5],
+        onUpdate: (s, _k, age) => {
+          s.rotation = ang;
+          s.width = Math.max(1, Math.round(len * Math.min(1, age / draw)));
+          s.height = thick;
+          if (dashed) s.alpha = alpha * (Math.floor(age * 22) % 2 === 0 ? 1 : 0.4);
+        },
+      });
+    }
+  }
+
+  /** `blink`: the caster vanishes and shows up behind the enemy line (`to: "behind"`) or back home (`to: "home"`), turned around while it is back there. */
+  private blinkOp(op: FxOp, c: FxCtx, dir: number): void {
+    const u = c.caster;
+    const hide = num(op, 'hide', 0.12);
+    if (str(op, 'to', 'behind') === 'home') {
+      this.host.blink(u, null, hide, false);
+      return;
+    }
+    const foes = this.team(c, false);
+    if (!foes.length) return;
+    const far = foes.reduce((m, f) => (dir > 0 ? Math.max(m, f.cx) : Math.min(m, f.cx)), dir > 0 ? -Infinity : Infinity);
+    const y = foes.reduce((s, f) => s + f.root.y, 0) / foes.length;
+    this.host.blink(u, { x: far + dir * num(op, 'behind', 26), y }, hide, true);
   }
 
   /** The bounty mark: a looping reticle clip that follows the marked unit. */

@@ -88,6 +88,8 @@ export class CharStage {
       skillDuration: (id) => data.skills.skills.find((sk) => sk.id === id)?.effect.duration ?? 0,
       sfx: (name) => playSfx(name as Parameters<typeof playSfx>[0]),
       slowmo: () => undefined,
+      hop: () => undefined,
+      blink: () => undefined,
     };
     const stageFx = new Container();
     const recipes = withRoleFallbacks(FX_RECIPES, data.skills.skills, data.roles.roles);

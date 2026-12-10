@@ -1,0 +1,158 @@
+{
+ "id": "sig_dajinlian",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.8,
+  "recover": 0.5,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "gold",
+   "alpha": 0.28,
+   "dur": 0.3
+  },
+  {
+   "op": "sfx",
+   "name": "coin_rain",
+   "t": 0.05
+  },
+  {
+   "op": "rain",
+   "t": 0.1,
+   "kind": "coin",
+   "dur": 2.0,
+   "rate": 30
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "gold",
+   "ground": true,
+   "scale": 3,
+   "life": 0.6
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 22,
+   "colors": [
+    "gold",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    60,
+    220
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": 260,
+   "life": [
+    0.4,
+    1.0
+   ],
+   "additive": true
+  }
+ ],
+ "attack": [
+  {
+   "op": "swing",
+   "t": 0.3,
+   "dur": 0.25
+  },
+  {
+   "op": "burst",
+   "t": 0.5,
+   "at": "caster",
+   "dx": 16,
+   "dy": -10,
+   "count": 20,
+   "colors": [
+    "gold",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    120,
+    300
+   ],
+   "angle": [
+    -35,
+    15
+   ],
+   "gravity": 200,
+   "life": [
+    0.4,
+    0.8
+   ],
+   "additive": true,
+   "mirror": true
+  },
+  {
+   "op": "clip",
+   "name": "loot_beam",
+   "at": "eachEnemy",
+   "t": 0.6,
+   "dy": 24,
+   "speed": 1.0,
+   "additive": true,
+   "life": 1.4,
+   "loopFps": 14
+  },
+  {
+   "op": "sfx",
+   "name": "coin_rain",
+   "t": 0.55
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "target",
+   "t": 0.0,
+   "dy": -12,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "treasure_glint",
+   "at": "target",
+   "t": 0.0,
+   "dy": -22,
+   "life": 0.9,
+   "loopFps": 14,
+   "additive": true
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 12,
+   "colors": [
+    "gold",
+    "cream",
+    "amber"
+   ],
+   "speed": [
+    80,
+    240
+   ],
+   "gravity": 380,
+   "life": [
+    0.3,
+    0.8
+   ],
+   "additive": true
+  },
+  {
+   "op": "shake",
+   "amp": 3,
+   "dur": 0.15
+  }
+ ]
+}

@@ -40,6 +40,10 @@ EFFECTS = [
     "ui/buff-arrow", "ui/heal-plus", "ui/treasure-glint", "holy/regen-aura",
     "impacts/metal-clang", "impacts/wood-splinter", "impacts/blood-splat",
     "projectiles/shuriken-flight", "projectiles/shuriken-impact",
+    # S21 recruit signatures: guns (muzzle flash, tracer, shotgun and rail shots), ground slam and shatter, firecracker blasts, shadow steps and claws, coin beam
+    "scifi/muzzle-flash", "scifi/bullet-impact", "scifi/bullet-tracer", "scifi/shotgun-blast", "scifi/railgun-shot",
+    "impacts/crater-impact", "impacts/rock-shatter", "explosions/barrel-explosion", "explosions/cluster-bomb",
+    "movement/dodge-roll-whoosh", "shadow/shadow-step", "melee/shadow-claw", "shadow/blood-slash", "melee/shield-bash", "ui/loot-beam",
 ]
 
 

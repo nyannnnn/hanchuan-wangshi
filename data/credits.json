@@ -712,6 +712,51 @@
         "plan"
       ],
       "changes": "Layered, pitch-shifted and low-passed with ffmpeg, mono 32 kHz MP3 (tools/make_sfx.py); the muzzle crack is synthesised noise."
+    },
+    {
+      "name": "PVFX Foundry recruit 绝技 effects (15 sprite sheets)",
+      "author": "Pixel VFX Studio (PVFX Foundry thirteen sprite sheets)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "third_party/pvfx-foundry-thirteen-spritesheets",
+      "use": "Signature 绝技 of the new recruits: muzzle flash, tracers, shotgun and rail shots, ground slam and shatter, firecracker blasts, shadow steps and claws, coin beam",
+      "assets": [
+        "vfx_pvfx_barrel_explosion",
+        "vfx_pvfx_blood_slash",
+        "vfx_pvfx_bullet_impact",
+        "vfx_pvfx_bullet_tracer",
+        "vfx_pvfx_cluster_bomb",
+        "vfx_pvfx_crater_impact",
+        "vfx_pvfx_dodge_roll_whoosh",
+        "vfx_pvfx_loot_beam",
+        "vfx_pvfx_muzzle_flash",
+        "vfx_pvfx_railgun_shot",
+        "vfx_pvfx_rock_shatter",
+        "vfx_pvfx_shadow_claw",
+        "vfx_pvfx_shadow_step",
+        "vfx_pvfx_shield_bash",
+        "vfx_pvfx_shotgun_blast"
+      ],
+      "changes": "Cut into one-row strips and snapped to the Resurrect 64 palette (tools/import_pvfx.py)."
+    },
+    {
+      "name": "Kenney Impact Sounds and RPG Audio (S21 mixes)",
+      "author": "Kenney (kenney.nl)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "third_party/kenney_impact-sounds, kenney_rpg-audio",
+      "use": "Pistol shot, rifle boom, bolt action, shell casings, heavy slam, blink, claw slashes, big firecrackers",
+      "assets": [
+        "pistol_shot",
+        "rifle_boom",
+        "bolt_action",
+        "shell_clink",
+        "slam_heavy",
+        "blink",
+        "claw_slash",
+        "crack_big"
+      ],
+      "changes": "Layered, pitch-shifted and low-passed with ffmpeg, mono 32 kHz MP3 (tools/make_sfx.py); the muzzle crack is synthesised noise."
     }
   ]
 }

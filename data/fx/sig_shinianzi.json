@@ -1,0 +1,121 @@
+{
+ "id": "sig_shinianzi",
+ "timing": {
+  "walk": 0.4,
+  "windup": 0.08,
+  "recover": 0.6
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "ice",
+   "alpha": 0.2,
+   "dur": 0.2
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "steel",
+   "ground": true,
+   "scale": 2,
+   "life": 0.55
+  },
+  {
+   "op": "speedlines",
+   "at": "caster",
+   "count": 10,
+   "color": "white",
+   "life": 0.4,
+   "reverse": true
+  }
+ ],
+ "attack": [
+  {
+   "op": "trail",
+   "at": "caster",
+   "dur": 0.4,
+   "every": 0.04,
+   "color": "steel"
+  },
+  {
+   "op": "puff",
+   "t": 0.05,
+   "at": "casterFoot",
+   "count": 3,
+   "spread": 10
+  },
+  {
+   "op": "puff",
+   "t": 0.2,
+   "at": "casterFoot",
+   "count": 3,
+   "spread": 10
+  },
+  {
+   "op": "sfx",
+   "name": "whoosh",
+   "t": 0.05
+  },
+  {
+   "op": "shake",
+   "t": 0.46,
+   "amp": 8,
+   "dur": 0.4
+  },
+  {
+   "op": "sfx",
+   "name": "slam_heavy",
+   "t": 0.46
+  },
+  {
+   "op": "clip",
+   "name": "ground_slam",
+   "at": "casterFoot",
+   "t": 0.46,
+   "dx": 10,
+   "speed": 1.6,
+   "ground": true
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shield_bash",
+   "at": "target",
+   "t": 0.0,
+   "dx": -18,
+   "dy": -6,
+   "speed": 1.7,
+   "additive": false
+  },
+  {
+   "op": "clip",
+   "name": "shockwave_ring",
+   "at": "targetFoot",
+   "t": 0.0,
+   "speed": 1.8,
+   "ground": true
+  },
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "white",
+   "scale": 3,
+   "life": 0.26
+  },
+  {
+   "op": "debris",
+   "at": "targetFoot",
+   "count": 8
+  },
+  {
+   "op": "shake",
+   "amp": 5,
+   "dur": 0.2
+  },
+  {
+   "op": "hitstop",
+   "ms": 60
+  }
+ ]
+}

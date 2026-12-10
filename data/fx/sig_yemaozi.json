@@ -1,0 +1,182 @@
+{
+ "id": "sig_yemaozi",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.6,
+  "recover": 0.65,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "indigo",
+   "alpha": 0.3,
+   "dur": 0.3
+  },
+  {
+   "op": "sfx",
+   "name": "blink",
+   "t": 0.05
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "violet",
+   "ground": true,
+   "scale": 2,
+   "life": 0.5
+  },
+  {
+   "op": "aura",
+   "at": "caster",
+   "kind": "crit",
+   "color": "violet",
+   "dur": "skill"
+  }
+ ],
+ "attack": [
+  {
+   "op": "afterimage",
+   "at": "caster",
+   "count": 4,
+   "gap": 10,
+   "life": 0.4,
+   "color": "violet"
+  },
+  {
+   "op": "clip",
+   "name": "shadow_step",
+   "at": "casterFoot",
+   "t": 0.0,
+   "speed": 1.6,
+   "additive": true
+  },
+  {
+   "op": "blink",
+   "t": 0.04,
+   "to": "behind",
+   "hide": 0.1,
+   "behind": 26
+  },
+  {
+   "op": "sfx",
+   "name": "blink",
+   "t": 0.04
+  },
+  {
+   "op": "clip",
+   "name": "shadow_step",
+   "at": "enemies",
+   "t": 0.16,
+   "dx": 30,
+   "dy": 20,
+   "speed": 1.8,
+   "additive": true,
+   "scale": 1
+  },
+  {
+   "op": "sfx",
+   "name": "claw_slash",
+   "t": 0.3
+  },
+  {
+   "op": "sfx",
+   "name": "claw_slash",
+   "t": 0.42
+  },
+  {
+   "op": "flash",
+   "t": 0.58,
+   "color": "white",
+   "alpha": 0.35,
+   "dur": 0.1
+  },
+  {
+   "op": "shake",
+   "t": 0.6,
+   "amp": 6,
+   "dur": 0.3
+  },
+  {
+   "op": "hitstop",
+   "t": 0.6,
+   "ms": 80
+  },
+  {
+   "op": "clip",
+   "name": "shadow_step",
+   "at": "caster",
+   "t": 1.05,
+   "dy": -4,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "blink",
+   "t": 1.08,
+   "to": "home",
+   "hide": 0.07
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shadow_claw",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "jx": 6,
+   "jy": 6,
+   "speed": 1.8,
+   "additive": true,
+   "scale": 2
+  },
+  {
+   "op": "clip",
+   "name": "blood_slash",
+   "at": "target",
+   "t": 0.05,
+   "dy": -6,
+   "speed": 1.7
+  },
+  {
+   "op": "clip",
+   "name": "blood_splat",
+   "at": "target",
+   "t": 0.1,
+   "dy": -8,
+   "speed": 1.6
+  },
+  {
+   "op": "star",
+   "at": "target",
+   "tone": "red",
+   "scale": 3,
+   "life": 0.26
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 10,
+   "colors": [
+    "red",
+    "blood",
+    "violet"
+   ],
+   "speed": [
+    70,
+    200
+   ],
+   "gravity": 340,
+   "life": [
+    0.2,
+    0.5
+   ]
+  },
+  {
+   "op": "sfx",
+   "name": "claw_slash",
+   "t": 0.0
+  }
+ ]
+}

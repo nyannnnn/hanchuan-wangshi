@@ -27,7 +27,7 @@ describe('fx recipes', () => {
   it('timings are sane', () => {
     for (const r of Object.values(FX_RECIPES)) {
       for (const [k, v] of Object.entries(r.timing ?? {})) if (typeof v === 'number') expect(v, `${r.id}.${k}`).toBeGreaterThanOrEqual(0);
-      expect(r.timing?.windup ?? 0).toBeLessThan(1.3); // the guns telegraph for a full second
+      expect(r.timing?.windup ?? 0).toBeLessThan(r.id === 'sig_liehu' ? 1.7 : 1.3); // the guns telegraph for a full second; the rifle holds its breath longer
     }
   });
 });

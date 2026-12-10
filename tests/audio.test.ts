@@ -13,6 +13,7 @@ const HOOKS: Record<SfxName | BattleSfx, true> = {
   click: true, coin: true, buy: true, error: true, open: true, close: true, hit: true, win: true, lose: true,
   hit_heavy: true, crit: true, whoosh: true, bass_hit: true, skill: true, ko: true, victory: true, defeat: true,
   ready: true, phase: true, gun_boom: true, gun_cock: true, coin_rain: true, crackle: true, heal: true, plan: true,
+  pistol_shot: true, rifle_boom: true, bolt_action: true, shell_clink: true, slam_heavy: true, blink: true, claw_slash: true, crack_big: true,
 };
 
 describe('audio manifest', () => {

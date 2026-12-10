@@ -13,6 +13,7 @@ export const SFX_IDS = [
   'click', 'coin', 'buy', 'error', 'open', 'close', 'hit', 'win', 'lose',
   'hit_heavy', 'crit', 'whoosh', 'bass_hit', 'skill', 'ko', 'victory', 'defeat', 'ready', 'phase',
   'gun_boom', 'gun_cock', 'coin_rain', 'crackle', 'heal', 'plan',
+  'pistol_shot', 'rifle_boom', 'bolt_action', 'shell_clink', 'slam_heavy', 'blink', 'claw_slash', 'crack_big',
 ] as const satisfies readonly (SfxName | BattleSfx)[];
 export type SfxId = (typeof SFX_IDS)[number];
 

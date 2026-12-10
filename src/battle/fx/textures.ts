@@ -88,6 +88,22 @@ function ringTex(r: number, thick: number, squash: number): Texture {
     });
   });
 }
+/** S21: the team ring under a unit: a solid 2 px elliptical band (white, tint it), the same thickness all the way round so it never breaks into dashes. */
+export function teamRing(rx: number, ry: number): Texture {
+  return memo(`team${rx}_${ry}`, () => {
+    const W = rx * 2 + 4;
+    const H = ry * 2 + 4;
+    return bake(W, H, (x, y) => {
+      const dx = x + 0.5 - W / 2;
+      const dy = y + 0.5 - H / 2;
+      const out = (dx / rx) ** 2 + (dy / ry) ** 2;
+      const inn = (dx / (rx - 2)) ** 2 + (dy / (ry - 2)) ** 2;
+      if (out > 1 || inn < 1) return null;
+      return (dx / (rx - 1)) ** 2 + (dy / (ry - 1)) ** 2 > 1 ? C.fog : C.white; // a paler outer pixel, a brighter inner one
+    });
+  });
+}
+
 /** White (tint it) rings growing from small to large; `squash` < 1 makes a flat ground ellipse. */
 export function ringFrames(thick = 2, squash = 1): Texture[] {
   return RING_RADII.map((r) => ringTex(r, thick, squash));

@@ -1,0 +1,110 @@
+{
+ "id": "sig_fenggou",
+ "timing": {
+  "walk": 0.22,
+  "windup": 0.05,
+  "recover": 0.5
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "red",
+   "alpha": 0.22,
+   "dur": 0.2
+  },
+  {
+   "op": "speedlines",
+   "at": "caster",
+   "count": 14,
+   "color": "red",
+   "life": 0.45,
+   "reverse": true
+  },
+  {
+   "op": "aura",
+   "at": "caster",
+   "kind": "rage",
+   "color": "red",
+   "dur": "skill"
+  }
+ ],
+ "attack": [
+  {
+   "op": "puff",
+   "t": 0.02,
+   "at": "casterFoot",
+   "count": 2,
+   "spread": 8
+  },
+  {
+   "op": "trail",
+   "at": "caster",
+   "dur": 0.25,
+   "every": 0.03,
+   "color": "red"
+  },
+  {
+   "op": "sfx",
+   "name": "whoosh",
+   "t": 0.02
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "shadow_claw",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "jx": 9,
+   "jy": 12,
+   "speed": 2.0,
+   "additive": true,
+   "scale": 2
+  },
+  {
+   "op": "clip",
+   "name": "blood_splat",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "jx": 8,
+   "jy": 10,
+   "speed": 1.8
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 8,
+   "colors": [
+    "red",
+    "blood",
+    "white"
+   ],
+   "speed": [
+    70,
+    190
+   ],
+   "gravity": 340,
+   "life": [
+    0.2,
+    0.45
+   ],
+   "additive": true
+  },
+  {
+   "op": "shake",
+   "amp": 3,
+   "dur": 0.12
+  },
+  {
+   "op": "hitstop",
+   "ms": 40
+  },
+  {
+   "op": "sfx",
+   "name": "claw_slash",
+   "t": 0.0
+  }
+ ]
+}

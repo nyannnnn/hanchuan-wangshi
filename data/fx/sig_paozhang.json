@@ -1,0 +1,321 @@
+{
+ "id": "sig_paozhang",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.85,
+  "recover": 0.55,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "flash",
+   "color": "red",
+   "alpha": 0.25,
+   "dur": 0.25
+  },
+  {
+   "op": "sfx",
+   "name": "crack_big",
+   "t": 0.05
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "color": "red",
+   "ground": true,
+   "scale": 3,
+   "life": 0.6
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "count": 18,
+   "colors": [
+    "red",
+    "orange",
+    "gold",
+    "cream"
+   ],
+   "speed": [
+    60,
+    220
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": 280,
+   "life": [
+    0.4,
+    0.9
+   ],
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.1,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.19,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.28,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.37,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.45999999999999996,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.5499999999999999,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "field",
+   "t": 0.64,
+   "jx": 150,
+   "jy": 55,
+   "dy": 20,
+   "speed": 2.2,
+   "additive": true
+  }
+ ],
+ "attack": [
+  {
+   "op": "swing",
+   "t": 0.2,
+   "dur": 0.3
+  },
+  {
+   "op": "burst",
+   "t": 0.4,
+   "at": "caster",
+   "dx": 14,
+   "dy": -10,
+   "count": 14,
+   "colors": [
+    "red",
+    "orange",
+    "gold"
+   ],
+   "speed": [
+    100,
+    260
+   ],
+   "angle": [
+    -60,
+    20
+   ],
+   "gravity": 260,
+   "life": [
+    0.3,
+    0.7
+   ],
+   "additive": true,
+   "mirror": true
+  },
+  {
+   "op": "clip",
+   "name": "cluster_bomb",
+   "at": "enemies",
+   "t": 0.8,
+   "dy": 48,
+   "speed": 1.4,
+   "additive": true,
+   "scale": 2
+  },
+  {
+   "op": "clip",
+   "name": "barrel_explosion",
+   "at": "enemies",
+   "t": 0.82,
+   "dy": 40,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "flash",
+   "t": 0.82,
+   "color": "white",
+   "alpha": 0.7,
+   "dur": 0.12,
+   "invert": true
+  },
+  {
+   "op": "sfx",
+   "name": "crack_big",
+   "t": 0.82
+  },
+  {
+   "op": "sfx",
+   "name": "bass_hit",
+   "t": 0.85
+  },
+  {
+   "op": "shake",
+   "t": 0.82,
+   "amp": 10,
+   "dur": 0.55
+  },
+  {
+   "op": "hitstop",
+   "t": 0.82,
+   "ms": 90
+  },
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "field",
+   "t": 0.86,
+   "jx": 150,
+   "jy": 60,
+   "dy": -10,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "field",
+   "t": 0.9299999999999999,
+   "jx": 150,
+   "jy": 60,
+   "dy": -10,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "field",
+   "t": 1.0,
+   "jx": 150,
+   "jy": 60,
+   "dy": -10,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "field",
+   "t": 1.07,
+   "jx": 150,
+   "jy": 60,
+   "dy": -10,
+   "speed": 1.8,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "field",
+   "t": 1.1400000000000001,
+   "jx": 150,
+   "jy": 60,
+   "dy": -10,
+   "speed": 1.8,
+   "additive": true
+  }
+ ],
+ "hit": [
+  {
+   "op": "clip",
+   "name": "small_explosion",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "speed": 2.0,
+   "additive": true
+  },
+  {
+   "op": "clip",
+   "name": "firework_burst",
+   "at": "target",
+   "t": 0.0,
+   "dy": -14,
+   "speed": 2.0,
+   "additive": true
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 12,
+   "colors": [
+    "red",
+    "orange",
+    "gold",
+    "cream"
+   ],
+   "speed": [
+    90,
+    260
+   ],
+   "gravity": 380,
+   "life": [
+    0.3,
+    0.7
+   ],
+   "additive": true
+  },
+  {
+   "op": "stars",
+   "at": "target",
+   "dur": 1.0
+  },
+  {
+   "op": "shake",
+   "amp": 4,
+   "dur": 0.2
+  }
+ ]
+}

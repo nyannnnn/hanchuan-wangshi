@@ -471,9 +471,9 @@ export class Battle {
         if (!first) return;
         const thr = num('threshold', 0.4);
         this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: [first.def.id] });
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: first.def.id, skillId: s.id });
         let target: Fighter | null = first;
         for (let i = 0; i < Math.max(1, s.hits) && target; i++) {
-          this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
           const weak = target.hp / target.maxHp <= thr;
           this.hit(f, target, s.mSkill, s.id, false, { mult: weak ? num('mult', 1) : undefined, executed: weak });
           target = this.pickTarget(f, true);

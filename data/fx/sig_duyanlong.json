@@ -1,0 +1,238 @@
+{
+ "id": "sig_duyanlong",
+ "timing": {
+  "walk": 0.0,
+  "windup": 0.95,
+  "recover": 0.5,
+  "stay": true
+ },
+ "cast": [
+  {
+   "op": "sfx",
+   "name": "gun_cock",
+   "t": 0.1
+  },
+  {
+   "op": "line",
+   "at": "eachEnemy",
+   "t": 0.1,
+   "color": "red",
+   "thick": 1,
+   "draw": 0.2,
+   "life": 0.9,
+   "dashed": true,
+   "fromDx": 14,
+   "fromDy": -4,
+   "end": "lock_on_reticle",
+   "endLife": 0.7,
+   "endScale": 1,
+   "stagger": 0.12
+  },
+  {
+   "op": "ring",
+   "at": "casterFoot",
+   "t": 0.1,
+   "color": "red",
+   "ground": true,
+   "life": 0.6
+  },
+  {
+   "op": "slowmo",
+   "t": 0.5,
+   "dur": 0.4
+  }
+ ],
+ "attack": [
+  {
+   "op": "gun",
+   "art": "gun_pistol",
+   "life": 1.0,
+   "dx": 9,
+   "dy": -3,
+   "tilt": -3
+  },
+  {
+   "op": "sfx",
+   "name": "gun_cock",
+   "t": 0.15
+  },
+  {
+   "op": "aura",
+   "at": "caster",
+   "kind": "crit",
+   "color": "red",
+   "dur": "skill"
+  },
+  {
+   "op": "flash",
+   "t": 0.9,
+   "color": "red",
+   "alpha": 0.25,
+   "dur": 0.12
+  }
+ ],
+ "hit": [
+  {
+   "op": "sfx",
+   "name": "pistol_shot",
+   "t": 0.0
+  },
+  {
+   "op": "gun",
+   "art": "gun_pistol",
+   "life": 0.11,
+   "dx": 9,
+   "dy": -3,
+   "kickAt": 0.0,
+   "recoil": 4,
+   "tilt": -3
+  },
+  {
+   "op": "clip",
+   "name": "muzzle_flash",
+   "at": "caster",
+   "t": 0.0,
+   "dx": 21,
+   "dy": -3,
+   "speed": 2.6,
+   "additive": true
+  },
+  {
+   "op": "beam",
+   "fromDx": 21,
+   "fromDy": -3,
+   "color": "gold",
+   "layers": [
+    [
+     4,
+     "gold",
+     0.4
+    ],
+    [
+     2,
+     "orange",
+     0.7
+    ],
+    [
+     1,
+     "white",
+     1
+    ]
+   ],
+   "draw": 0.03,
+   "life": 0.14
+  },
+  {
+   "op": "clip",
+   "name": "bullet_impact",
+   "at": "target",
+   "t": 0.0,
+   "dy": -4,
+   "speed": 2.2,
+   "additive": true
+  },
+  {
+   "op": "burst",
+   "at": "target",
+   "count": 6,
+   "colors": [
+    "white",
+    "gold",
+    "amber"
+   ],
+   "speed": [
+    90,
+    220
+   ],
+   "life": [
+    0.1,
+    0.25
+   ],
+   "additive": true,
+   "drag": 3
+  },
+  {
+   "op": "burst",
+   "at": "caster",
+   "dx": 8,
+   "dy": -2,
+   "count": 2,
+   "colors": [
+    "gold",
+    "amber"
+   ],
+   "speed": [
+    60,
+    130
+   ],
+   "angle": [
+    -150,
+    -60
+   ],
+   "gravity": 560,
+   "life": [
+    0.5,
+    0.9
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "floor": true,
+   "bounce": 0.45,
+   "mirror": true
+  },
+  {
+   "op": "burst",
+   "t": 0.02,
+   "at": "caster",
+   "dx": 22,
+   "dy": -4,
+   "count": 3,
+   "colors": [
+    "white",
+    "cream"
+   ],
+   "speed": [
+    20,
+    70
+   ],
+   "angle": [
+    -40,
+    10
+   ],
+   "life": [
+    0.2,
+    0.4
+   ],
+   "size": [
+    2,
+    3
+   ],
+   "grow": 3,
+   "mirror": true
+  },
+  {
+   "op": "sfx",
+   "name": "shell_clink",
+   "t": 0.2
+  },
+  {
+   "op": "shake",
+   "amp": 3,
+   "dur": 0.1
+  },
+  {
+   "op": "hitstop",
+   "ms": 35
+  },
+  {
+   "op": "clip",
+   "name": "blood_splat",
+   "at": "target",
+   "t": 0.0,
+   "dy": -8,
+   "speed": 2.0
+  }
+ ]
+}

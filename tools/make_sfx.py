@@ -7,6 +7,7 @@ Usage: python3 tools/make_sfx.py
 """
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,17 @@ RECIPES = {
     "crackle": ([(IMPACT / "impactGeneric_light_000.ogg", 0, 1.3, 0.9), (IMPACT / "impactGeneric_light_001.ogg", 55, 1.5, 0.9), (IMPACT / "impactGeneric_light_002.ogg", 105, 1.2, 0.9),
                  (IMPACT / "impactGeneric_light_003.ogg", 170, 1.6, 0.8), (IMPACT / "impactMetal_light_001.ogg", 230, 1.4, 0.7)], 0.2, 0),
     "heal": ([(IFACE / "pluck_001.ogg", 0, 1.2, 0.8), (IFACE / "confirmation_003.ogg", 100, 1.25, 0.8)], 0.25, 0),
+    # S21 recruit signatures: guns, slam, blink, claws, big firecrackers
+    "pistol_shot": ([(OUT / "_noise.wav", 0, 1.6, 0.7), (IMPACT / "impactMetal_light_001.ogg", 0, 1.1, 1.0), (IMPACT / "impactPunch_medium_001.ogg", 0, 0.9, 0.9)], 0.08, 4200),
+    "rifle_boom": ([(OUT / "_noise.wav", 0, 0.6, 1.0), (IMPACT / "impactMetal_heavy_001.ogg", 0, 0.4, 1.0), (IMPACT / "impactBell_heavy_000.ogg", 10, 0.3, 1.0),
+                    (IMPACT / "impactPunch_heavy_000.ogg", 0, 0.4, 1.0), (IMPACT / "impactPlate_heavy_001.ogg", 120, 0.45, 0.8)], 0.7, 2400),
+    "bolt_action": ([(RPG / "metalLatch.ogg", 0, 0.8, 1.0), (RPG / "metalClick.ogg", 150, 0.8, 0.9), (RPG / "metalLatch.ogg", 330, 1.15, 1.0), (RPG / "metalClick.ogg", 470, 1.0, 0.8)], 0.1, 0),
+    "shell_clink": ([(IMPACT / "impactMetal_light_000.ogg", 0, 2.0, 0.8), (IMPACT / "impactMetal_light_002.ogg", 90, 2.4, 0.7), (IMPACT / "impactMetal_light_003.ogg", 190, 2.1, 0.6)], 0.1, 0),
+    "slam_heavy": ([(IMPACT / "impactPlate_heavy_000.ogg", 0, 0.5, 1.0), (IMPACT / "impactPunch_heavy_001.ogg", 0, 0.45, 1.0), (IMPACT / "impactBell_heavy_001.ogg", 0, 0.35, 0.9), (OUT / "_noise.wav", 20, 0.5, 0.6)], 0.4, 1500),
+    "blink": ([(RPG / "cloth3.ogg", 0, 1.5, 1.0), (RPG / "clothBelt2.ogg", 40, 1.8, 0.8), (RPG / "knifeSlice.ogg", 120, 1.0, 0.6)], 0.15, 0),
+    "claw_slash": ([(RPG / "knifeSlice2.ogg", 0, 1.1, 1.0), (RPG / "knifeSlice.ogg", 90, 1.3, 0.9), (RPG / "drawKnife2.ogg", 200, 1.2, 0.7)], 0.15, 0),
+    "crack_big": ([(IMPACT / "impactGeneric_light_000.ogg", 0, 1.1, 1.0), (IMPACT / "impactGeneric_light_001.ogg", 40, 1.3, 1.0), (IMPACT / "impactGeneric_light_002.ogg", 85, 1.0, 1.0), (IMPACT / "impactGeneric_light_003.ogg", 125, 1.4, 1.0),
+                   (IMPACT / "impactPunch_heavy_002.ogg", 160, 0.7, 1.0), (IMPACT / "impactGeneric_light_004.ogg", 210, 1.2, 0.9), (IMPACT / "impactMetal_light_001.ogg", 260, 1.5, 0.8)], 0.25, 0),
     "plan": ([(IFACE / "confirmation_001.ogg", 0, 0.9, 0.9), (IFACE / "pluck_002.ogg", 160, 1.0, 0.8), (RPG / "bookFlip2.ogg", 20, 1.0, 0.7)], 0.2, 0),
 }
 
@@ -69,7 +81,10 @@ def main() -> None:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=d=0.35:c=pink:a=0.9:r=44100", "-af", "afade=t=out:st=0.02:d=0.3,lowpass=f=2600", str(OUT / "_noise.wav")], check=True)
     mp = ROOT / "assets/manifest.json"
     m = json.loads(mp.read_text())
+    only = sys.argv[1:]  # `python3 tools/make_sfx.py pistol_shot ...` rebuilds just those (re-encoding the rest changes their bytes)
     for name, (layers, _, _) in RECIPES.items():
+        if only and name not in only:
+            continue
         dur = build(name)
         if not any(a["id"] == name for a in m["audio"]):
             m["audio"].append({"id": name, "type": "audio", "kind": "sfx", "path": f"audio/sfx/{name}.mp3", "seconds": dur, "loop": False, "status": "final"})

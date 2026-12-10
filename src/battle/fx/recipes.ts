@@ -9,6 +9,7 @@ export const FX_RECIPES: Record<string, FxRecipe> = Object.fromEntries(Object.va
 export const FX_OPS = [
   'flash', 'shake', 'hitstop', 'shockwave', 'burst', 'ring', 'star', 'pop', 'glint', 'debris', 'puff', 'crack', 'slash', 'speedlines',
   'afterimage', 'trail', 'aura', 'wall', 'grid', 'rain', 'stars', 'swing', 'clip', 'sfx', 'line', 'slowmo',
+  'gun', 'beam', 'hop', 'blink',
 ] as const;
 
 /** Ultimates without their own recipe (e.g. story 兄弟 绝技) borrow the recipe of their role's ultimate. */
