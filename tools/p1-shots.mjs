@@ -140,5 +140,7 @@ if (mode === 'perf') {
   });
   console.log('PERF', JSON.stringify(r), 'BEFORE', JSON.stringify(before));
   await shot('perf-8-enemies');
+  await sleep(25000);
+  console.log('COUNTS after +25s', JSON.stringify(await page.evaluate(() => window.__brawl.counts())), 'room', await page.evaluate(() => window.__brawl.sim.room));
 }
 await browser.close();
