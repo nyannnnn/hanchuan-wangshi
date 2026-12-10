@@ -54,4 +54,26 @@ if (mode === 'force') {
   let last = 0;
   for (const ms of shots.split(',').map(Number)) { await sleep(ms - last); last = ms; await page.screenshot({ path: `${out}/force-${skill}-${ms}.png` }); }
 }
+if (mode === 'ui') {
+  await page.goto(`${base}?dev=rich`);
+  await page.waitForFunction(() => window.__ui, null, { timeout: 30000 });
+  await sleep(1200);
+  const shot = async (n, ms = 700) => { await sleep(ms); await page.screenshot({ path: `${out}/${n}.png` }); };
+  await page.click('.tb-goals');
+  await shot('goals-daily');
+  await page.evaluate(() => { document.querySelectorAll('.seg .btn')[1].click(); }); await shot('goals-weekly', 400);
+  await page.evaluate(() => { document.querySelectorAll('.seg .btn')[3].click(); }); await shot('goals-stall', 400);
+  await page.evaluate(() => window.__ui.shell.closeSheet());
+  await page.evaluate(() => window.__ui.goTab('brothers')); await sleep(400);
+  await shot('roster');
+  await page.click('.bcard >> nth=2'); await shot('charview', 1200);
+  await page.evaluate(() => { const el = document.querySelector('.cv-ultpick'); el && el.scrollIntoView({ block: 'center' }); }); await shot('charview-skills', 500);
+  await page.evaluate(() => { const el = [...document.querySelectorAll('.cv-h')].find((e) => /分派|工作|岗/.test(e.textContent)); el && el.scrollIntoView({ block: 'center' }); }); await shot('charview-jobs', 500);
+  await page.click('.cv-close');
+  await page.evaluate(() => window.__ui.goTab('hub')); await sleep(300);
+  await page.evaluate(() => window.__ui.openBusiness('bbq_stall')); await shot('sheet-business');
+  await page.evaluate(() => window.__ui.shell.closeSheet());
+  await page.evaluate(() => window.__ui.goTab('turf'));
+  await page.evaluate(() => window.__ui.openNode(window.__game.data.turf.nodes[0].id)); await shot('sheet-node');
+}
 await browser.close();

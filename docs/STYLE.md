@@ -37,7 +37,7 @@ S4 (`tools/pixelize.py`) tests units at both 48×64 and 32×48 on the style-lock
 - Clothing is period-correct for northeast China 1998–2001: army-green padded coats, puffer jackets, knit beanies, ushanka hats, track pants with stripes, leather jackets, later cheap-then-expensive suits.
 - Faces readable at 96×96: strong brows and eyes, 1–2 px highlights.
 - Silhouettes must be distinguishable by role at a glance: 胖子 broad and heavy, 打手 compact and aggressive, 快刀 lean with a forward lean, 参谋 slight with glasses or a cigarette, 会计 neat with a bag or abacus.
-- Weapons: fists, steel pipes, wooden bats, bricks, the occasional knife. No guns in v1.
+- Weapons: fists, steel pipes, wooden bats, bricks, the occasional knife. Guns only as rare 绝技 (ultimate) and legendary signature weapons; normal attacks stay melee/thrown.
 
 ## 5. Animation
 - Units are cut-out rigs built by `tools/rig` from one generated still per body: shared part layout, shared timing, so every unit moves the same way. Lighting is never baked into frames beyond the base still's key light.

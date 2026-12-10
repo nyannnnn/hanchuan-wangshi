@@ -658,6 +658,60 @@
         "bass_hit"
       ],
       "changes": "Converted to mono 32 kHz 64 kbps MP3; the result sounds are layered, pitched and filtered with ffmpeg (tools/make_sfx.py)."
+    },
+    {
+      "name": "PVFX Foundry 绝技 effects (26 sprite sheets)",
+      "author": "Pixel VFX Studio (PVFX Foundry thirteen sprite sheets)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "third_party/pvfx-foundry-thirteen-spritesheets",
+      "use": "绝技 effects: explosions and gunpowder smoke, lock-on and warning telegraphs, bounty mark, bleeding, heal and buff arrows",
+      "assets": [
+        "vfx_pvfx_firework_burst",
+        "vfx_pvfx_small_explosion",
+        "vfx_pvfx_shrapnel_blast",
+        "vfx_pvfx_big_explosion",
+        "vfx_pvfx_gunpowder_smoke",
+        "vfx_pvfx_smoke_bomb",
+        "vfx_pvfx_smoke_screen",
+        "vfx_pvfx_target_mark",
+        "vfx_pvfx_haste",
+        "vfx_pvfx_confused",
+        "vfx_pvfx_bleeding",
+        "vfx_pvfx_lock_on_reticle",
+        "vfx_pvfx_aoe_line_warn",
+        "vfx_pvfx_aoe_cross_warn",
+        "vfx_pvfx_laser_sightline",
+        "vfx_pvfx_boss_roar_wave",
+        "vfx_pvfx_ground_crack_warn",
+        "vfx_pvfx_buff_arrow",
+        "vfx_pvfx_heal_plus",
+        "vfx_pvfx_treasure_glint",
+        "vfx_pvfx_regen_aura",
+        "vfx_pvfx_metal_clang",
+        "vfx_pvfx_wood_splinter",
+        "vfx_pvfx_blood_splat",
+        "vfx_pvfx_shuriken_flight",
+        "vfx_pvfx_shuriken_impact"
+      ],
+      "changes": "Cut into one-row strips and snapped to the Resurrect 64 palette (tools/import_pvfx.py)."
+    },
+    {
+      "name": "Kenney Impact Sounds, RPG Audio and Interface Sounds (S20 mixes)",
+      "author": "Kenney (kenney.nl)",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "third_party/kenney_impact-sounds, kenney_rpg-audio, kenney_interface-sounds",
+      "use": "Gun boom and cock, coin rain, firecracker crackle, heal and battle-plan sounds",
+      "assets": [
+        "gun_boom",
+        "gun_cock",
+        "coin_rain",
+        "crackle",
+        "heal",
+        "plan"
+      ],
+      "changes": "Layered, pitch-shifted and low-passed with ffmpeg, mono 32 kHz MP3 (tools/make_sfx.py); the muzzle crack is synthesised noise."
     }
   ]
 }
