@@ -266,7 +266,7 @@ describe('duplicates and recruits as brothers', () => {
       id: 'z', kind: 'gacha' as const, role: 'daShou', baseStats: { attack: 10, vitality: 10, agility: 10, wisdom: 10 }, breakthroughs: [], level: 1, loyalty: 50,
       assignment: { kind: 'squad' as const }, gear: {}, gacha: { recruitId, rarity, stars: 1 },
     });
-    expect(S.gachaUnitMods(mk('guandonghu', 'legend'), D).ultimateId).toBe('banzhuan_paixia_plus');
+    expect(S.gachaUnitMods(mk('guandonghu', 'legend'), D).ultimateId).toBe('sig_guandonghu'); // each legend has its own signature 绝技
     expect(S.gachaUnitMods(mk('xiaoxiong', 'rare'), D).lifesteal).toBeCloseTo(0.08);
     expect(S.gachaUnitMods(mk('xiucai', 'rare'), D).firstStrikeGauge).toBeCloseTo(0.5);
     expect(S.gachaUnitMods(mk('tiedan', 'common'), D).tint).toBe(S.rarityOf(D, 'common').tint);
@@ -280,7 +280,7 @@ describe('duplicates and recruits as brothers', () => {
         id: 'v', kind: 'gacha' as const, role: 'daShou', baseStats: { attack: 20, vitality: 20, agility: 10, wisdom: 5 }, breakthroughs: [], level: 5, loyalty: 50,
         assignment: { kind: 'squad' as const }, gear: {}, gacha: { recruitId: 'guandonghu', rarity: 'legend', stars: 1 },
       };
-      const allies = buildAllies([b], D).map((u) => (variant ? { ...u, ultimateId: S.gachaUnitMods(b, D).ultimateId } : { ...u, ultimateId: undefined }));
+      const allies = buildAllies([b], D).map((u) => ({ ...u, ultimateId: variant ? 'banzhuan_paixia_plus' : 'banzhuan_paixia' })); // the *_plus variants keep working
       return runBattle({ seed: 4, allies, enemies: buildEnemySquad(node, D), autoUltimate: true }, D);
     };
     const dmg = (r: ReturnType<typeof mkAlly>) => Math.max(0, ...r.events.filter((e) => e.kind === 'hit' && e.actor === 'v' && /banzhuan/.test(e.skillId ?? '')).map((e) => (e.kind === 'hit' ? e.damage : 0)));

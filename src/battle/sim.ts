@@ -61,8 +61,18 @@ export type BattleEvent =
       splash?: boolean;
       /** Attacker's hp after lifesteal, when it healed. */
       actorHp?: number;
+      /** S20: one blow of an area 绝技: all its hits land together instead of one after another. */
+      aoe?: boolean;
+      /** S20: the target carried a bounty mark / the blow executed a weakened target. */
+      marked?: boolean;
+      executed?: boolean;
     }
   | { t: number; kind: 'effect'; actor: string; effect: string; targets: string[]; duration: number; value: number }
+  /** S20: damage over time (bleed) or reflected damage (counter stance); no wind-up, no energy. */
+  | { t: number; kind: 'tick'; actor: string; target: string; damage: number; hp: number; source: 'bleed' | 'counter' }
+  | { t: number; kind: 'heal'; actor: string; target: string; amount: number; hp: number }
+  /** S20: an energy change that is not part of a hit (drain, refunds). */
+  | { t: number; kind: 'energy'; unit: string; energy: number }
   | { t: number; kind: 'skipped'; unit: string }
   | { t: number; kind: 'ultimate_ready'; unit: string }
   | { t: number; kind: 'phase'; unit: string }
@@ -118,7 +128,20 @@ interface Fighter {
   critBuffUntil: number;
   critBuffValue: number;
   ready: boolean;
+  /** S20: energy needed relative to the standard bar (guns charge slower: 1.6 = 60% more). */
+  charge: number;
+  hasteUntil: number;
+  hasteValue: number;
+  /** Next N hits are guaranteed crits (参谋's plan). */
+  sureCrits: number;
+  bleed: { until: number; next: number; perTick: number; tick: number; by: string } | null;
+  counterUntil: number;
+  counterReflect: number;
+  counterReduce: number;
 }
+
+/** Ultimate effect kinds the S20 rework added; each is handled in castSpecial. */
+const SPECIAL_KINDS = new Set(['aoe_damage', 'bleed', 'execute', 'bounty', 'plan_allies', 'heal_allies', 'energy_drain', 'counter_stance', 'cleanse', 'knockback']);
 
 export class Battle {
   readonly events: BattleEvent[] = [];
@@ -131,6 +154,8 @@ export class Battle {
   private readonly reduceUntil: Record<Side, number> = { ally: 0, enemy: 0 };
   private readonly reduceValue: Record<Side, number> = { ally: 0, enemy: 0 };
   private pending: BattleEvent[] = [];
+  /** S20 bounty mark per side of the MARKER (ally = an ally ult marked an enemy). */
+  private readonly marks: Record<Side, { id: string; until: number; bonus: number; refund: number } | null> = { ally: null, enemy: null };
 
   constructor(private readonly cfg: BattleConfig, private readonly data: GameData) {
     this.rng = new Rng(cfg.seed);
@@ -145,6 +170,7 @@ export class Battle {
         cooldown: 0, alive: true, phase2: false, shield: def.startShield ? Math.round(def.startShield.share * maxHp) : 0,
         shieldUntil: def.startShield ? def.startShield.seconds : 0, tauntUntil: 0, stunUntil: 0, slowUntil: 0,
         slowValue: 0, skipNext: false, atkBuffUntil: 0, atkBuffValue: 0, critBuffUntil: 0, critBuffValue: 0, ready: false,
+        charge: this.chargeOf(def), hasteUntil: 0, hasteValue: 0, sureCrits: 0, bleed: null, counterUntil: 0, counterReflect: 0, counterReduce: 0,
       };
     });
     this.emit({
@@ -156,6 +182,13 @@ export class Battle {
         ...(f.def.traits?.length ? { traits: f.def.traits } : {}),
       })),
     });
+  }
+
+  /** Energy-bar charge factor of a unit's 绝技 (1 = standard; a gun's `charge` makes the bar fill slower). */
+  private chargeOf(def: BattleUnit): number {
+    const id = def.ultimateId ?? this.data.roles.roles.find((r) => r.id === def.role)?.ultimate;
+    const s = id ? this.data.skills.skills.find((k) => k.id === id) : undefined;
+    return s?.charge ?? 1;
   }
 
   get over(): boolean {
@@ -188,9 +221,12 @@ export class Battle {
       if (this.time >= f.shieldUntil) f.shield = 0;
       f.cooldown = Math.max(0, f.cooldown - dt);
       if (this.time < f.stunUntil) continue;
+      this.tickBleed(f);
+      if (!f.alive || this.over) continue;
       const slow = this.time < f.slowUntil ? 1 - f.slowValue : 1;
       const phase = f.phase2 ? this.data.battle.bossPhase.gaugeMultiplier : 1;
-      f.gauge += ((1 + f.agility / this.data.battle.gauge.agilityScale) / this.data.battle.gauge.baseIntervalSeconds) * slow * phase * dt;
+      const haste = this.time < f.hasteUntil ? 1 + f.hasteValue : 1;
+      f.gauge += ((1 + f.agility / this.data.battle.gauge.agilityScale) / this.data.battle.gauge.baseIntervalSeconds) * slow * phase * haste * dt;
       if (f.ready && (f.def.side === 'enemy' || this.cfg.autoUltimate)) this.castUltimate(f);
       if (this.over || !f.alive) continue;
       if (f.gauge >= 1) {
@@ -235,6 +271,11 @@ export class Battle {
     if (foes.length === 0) return null;
     const taunting = foes.filter((o) => this.time < o.tauntUntil);
     if (taunting.length) return this.rng.pick(taunting);
+    const mark = this.marks[f.def.side];
+    if (mark && this.time < mark.until) {
+      const m = foes.find((o) => o.def.id === mark.id);
+      if (m) return m; // S20: the bounty mark pulls every ally's attacks
+    }
     if (onlyBack) {
       const back = foes.filter((o) => o.def.row === 'back');
       if (back.length) return this.rng.pick(back);
@@ -328,7 +369,9 @@ export class Battle {
     f.ready = false;
     const allies = this.fighters.filter((o) => o.alive && o.def.side === f.def.side);
     const e = s.effect;
-    if (s.hits > 0) {
+    if (SPECIAL_KINDS.has(e.kind)) {
+      this.castSpecial(f, s, allies);
+    } else if (s.hits > 0) {
       // 绝技 with several hits scatter over random enemies; a single heavy hit picks a normal target
       const first = this.pickTarget(f, s.hits > 1);
       if (!first) return;
@@ -367,15 +410,183 @@ export class Battle {
     this.checkEnd();
   }
 
+  // --- S20 special 绝技 kinds (data/skills.json > effect.kind, extra numbers in effect.params) -------------------------
+
+  private tickBleed(f: Fighter): void {
+    const b = f.bleed;
+    if (!b || !f.alive) return;
+    if (this.time >= b.until) { f.bleed = null; return; }
+    if (this.time < b.next) return;
+    b.next = round(b.next + b.tick);
+    f.hp = Math.max(0, f.hp - b.perTick);
+    this.emit({ t: this.time, kind: 'tick', actor: b.by, target: f.def.id, damage: b.perTick, hp: f.hp, source: 'bleed' });
+    if (f.hp <= 0) { this.kill(f); this.checkEnd(); }
+  }
+
+  private pickFoes(foes: Fighter[], row: unknown): Fighter[] {
+    if (row === 'front' || row === 'back') {
+      const rows = foes.filter((o) => o.def.row === row);
+      return rows.length ? rows : foes; // an empty row: the blow takes whoever is left
+    }
+    return foes;
+  }
+
+  private castSpecial(f: Fighter, s: SkillDef, allies: Fighter[]): void {
+    const e = s.effect;
+    const p = e.params ?? {};
+    const num = (k: string, d: number): number => (typeof p[k] === 'number' ? (p[k] as number) : d);
+    const foes = this.foes(f);
+    const ids = (l: Fighter[]) => l.map((x) => x.def.id);
+    switch (e.kind) {
+      case 'aoe_damage': {
+        const targets = this.pickFoes(foes, p.row);
+        if (!targets.length) return;
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: ids(targets) });
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: targets[0].def.id, skillId: s.id });
+        for (const o of targets) {
+          this.hit(f, o, s.mSkill, s.id, false, { aoe: true });
+          if (o.alive && num('stun', 0) > 0) o.stunUntil = Math.max(o.stunUntil, this.time + num('stun', 0));
+          if (o.alive && num('push', 0) > 0) o.gauge -= num('push', 0); // knocked back: its next action comes later
+        }
+        const live = targets.filter((o) => o.alive);
+        if (live.length && num('stun', 0) > 0) this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'stun', targets: ids(live), duration: num('stun', 0), value: 0 });
+        break;
+      }
+      case 'bleed': {
+        const target = this.pickTarget(f);
+        if (!target) return;
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: [target.def.id] });
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
+        for (let i = 0; i < Math.max(1, s.hits) && target.alive; i++) this.hit(f, target, s.mSkill, s.id);
+        if (target.alive) {
+          const tick = num('tick', 0.5);
+          const perTick = Math.max(1, Math.round(((f.attack * e.value * 100) / (100 + target.def.stats.vitality)) * tick));
+          target.bleed = { until: this.time + e.duration, next: round(this.time + tick), perTick, tick, by: f.def.id };
+          this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'bleed', targets: [target.def.id], duration: e.duration, value: e.value });
+        }
+        break;
+      }
+      case 'execute': {
+        if (!foes.length) return;
+        const thr = num('threshold', 0.4);
+        const target = foes.reduce((lo, o) => (o.hp / o.maxHp < lo.hp / lo.maxHp ? o : lo), foes[0]);
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: [target.def.id] });
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: target.def.id, skillId: s.id });
+        for (let i = 0; i < Math.max(1, s.hits) && target.alive; i++) {
+          const weak = target.hp / target.maxHp <= thr;
+          this.hit(f, target, s.mSkill, s.id, false, { mult: weak ? num('mult', 1) : undefined, executed: weak });
+        }
+        break;
+      }
+      case 'bounty': {
+        if (!foes.length) return;
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: ids(foes) });
+        this.emit({ t: this.time, kind: 'attack', actor: f.def.id, target: foes[0].def.id, skillId: s.id });
+        // the strongest enemy (武力) is marked before the coins land, so it eats the bonus too
+        const strongest = foes.reduce((hi, o) => (o.def.stats.attack > hi.def.stats.attack ? o : hi), foes[0]);
+        this.marks[f.def.side] = { id: strongest.def.id, until: this.time + e.duration, bonus: e.value, refund: num('refund', 0) };
+        for (const o of foes) this.hit(f, o, s.mSkill, s.id, false, { aoe: true });
+        if (strongest.alive) this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'mark_target', targets: [strongest.def.id], duration: e.duration, value: e.value });
+        if (num('crit', 0) > 0) {
+          for (const a of allies) { a.critBuffUntil = this.time + num('critSeconds', 5); a.critBuffValue = num('crit', 0); }
+          this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'buff_crit_allies', targets: ids(allies), duration: num('critSeconds', 5), value: num('crit', 0) });
+        }
+        if (num('drain', 0) > 0) this.drainEnergy(f, foes, num('drain', 0), 0);
+        break;
+      }
+      case 'plan_allies': {
+        for (const a of allies) {
+          a.atkBuffUntil = this.time + e.duration;
+          a.atkBuffValue = e.value;
+          a.hasteUntil = this.time + e.duration;
+          a.hasteValue = num('haste', 0);
+          a.sureCrits = num('sureCrits', 1);
+        }
+        this.skillWithEffect(f, s, allies);
+        break;
+      }
+      case 'heal_allies': {
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: ids(allies) });
+        for (const a of allies) {
+          const amount = Math.max(1, Math.round(e.value * a.maxHp + num('wisScale', 0) * f.def.stats.wisdom));
+          a.hp = Math.min(a.maxHp, a.hp + amount);
+          if (p.cleanse) { a.stunUntil = 0; a.slowUntil = 0; a.skipNext = false; a.bleed = null; }
+          this.emit({ t: this.time, kind: 'heal', actor: f.def.id, target: a.def.id, amount, hp: a.hp });
+        }
+        if (p.cleanse) this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'cleanse', targets: ids(allies), duration: 0, value: 0 });
+        break;
+      }
+      case 'cleanse': {
+        for (const a of allies) { a.stunUntil = 0; a.slowUntil = 0; a.skipNext = false; a.bleed = null; }
+        this.skillWithEffect(f, s, allies);
+        break;
+      }
+      case 'energy_drain': {
+        if (!foes.length) return;
+        this.emit({ t: this.time, kind: 'skill', actor: f.def.id, skillId: s.id, ultimate: true, targets: ids(foes) });
+        this.drainEnergy(f, foes, e.value, num('gain', 0));
+        if (num('slow', 0) > 0) {
+          for (const o of foes) { o.slowUntil = this.time + e.duration; o.slowValue = num('slow', 0); }
+          this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'slow_gauge', targets: ids(foes), duration: e.duration, value: num('slow', 0) });
+        }
+        break;
+      }
+      case 'counter_stance': {
+        f.counterUntil = this.time + e.duration;
+        f.counterReflect = e.value;
+        f.counterReduce = num('reduce', 0);
+        f.tauntUntil = f.counterUntil; // the stance draws every blow to the caster
+        this.skillWithEffect(f, s, [f]);
+        break;
+      }
+      case 'knockback': {
+        const targets = this.pickFoes(foes, p.row);
+        for (const o of targets) o.gauge -= e.value;
+        this.skillWithEffect(f, s, targets);
+        break;
+      }
+    }
+  }
+
+  /** Takes up to `amount` energy from each enemy; `gain` of the total goes to the caster's team (bar units). */
+  private drainEnergy(f: Fighter, foes: Fighter[], amount: number, gain: number): void {
+    let total = 0;
+    const hit: Fighter[] = [];
+    for (const o of foes) {
+      const d = Math.min(o.energy, amount);
+      if (d <= 0) continue;
+      o.energy -= d;
+      total += d;
+      if (o.energy < this.data.battle.energyMax) o.ready = false;
+      hit.push(o);
+      this.emit({ t: this.time, kind: 'energy', unit: o.def.id, energy: o.energy });
+    }
+    if (hit.length) this.emit({ t: this.time, kind: 'effect', actor: f.def.id, effect: 'energy_drain', targets: hit.map((o) => o.def.id), duration: 0, value: amount });
+    if (gain > 0 && total > 0) {
+      const mine = this.fighters.filter((a) => a.alive && a.def.side === f.def.side && a !== f);
+      for (const a of mine) {
+        this.gainEnergy(a, (total * gain) / Math.max(1, mine.length), true);
+        this.emit({ t: this.time, kind: 'energy', unit: a.def.id, energy: a.energy });
+      }
+    }
+  }
+
   /** damage = 武力 × m_skill × 100 / (100 + 体魄_target) × U(0.9, 1.1) × c */
-  private hit(actor: Fighter, target: Fighter, mSkill: number, skillId?: string, splash = false): void {
+  private hit(actor: Fighter, target: Fighter, mSkill: number, skillId?: string, splash = false, opt: { aoe?: boolean; mult?: number; executed?: boolean } = {}): void {
     if (!target.alive) return;
     const b = this.data.battle;
-    const crit = this.rng.chance(this.critChance(actor));
+    const sure = actor.sureCrits > 0 && !splash;
+    if (sure) actor.sureCrits -= 1;
+    const crit = this.rng.chance(this.critChance(actor)) || sure;
     const variance = this.rng.range(b.damageVariance.min, b.damageVariance.max);
     const attack = actor.attack * (this.time < actor.atkBuffUntil ? 1 + actor.atkBuffValue : 1) * (actor.phase2 ? b.bossPhase.attackMultiplier : 1);
     let damage = (attack * mSkill * 100) / (100 + target.def.stats.vitality) * variance * (crit ? b.crit.multiplier : 1);
     if (target.def.row === 'back') damage *= b.backRowDamageMultiplier;
+    const mark = this.marks[actor.def.side];
+    const marked = !!mark && this.time < mark.until && mark.id === target.def.id;
+    if (marked) damage *= 1 + mark.bonus; // S20: bounty mark
+    if (opt.mult) damage *= opt.mult;
+    if (this.time < target.counterUntil) damage *= 1 - target.counterReduce;
     damage = Math.max(1, Math.round(damage));
     const blocked = this.time < this.blockUntil[target.def.side];
     const reduced = !blocked && this.time < this.reduceUntil[target.def.side];
@@ -403,11 +614,22 @@ export class Battle {
     this.emit({
       t: this.time, kind: 'hit', actor: actor.def.id, target: target.def.id, skillId, damage, crit, blocked, absorbed,
       hp: target.hp, actorEnergy: actor.energy, targetEnergy: target.energy, ...(actorHp !== undefined ? { actorHp } : {}), ...(splash ? { splash: true } : {}),
+      ...(opt.aoe ? { aoe: true } : {}), ...(marked ? { marked: true } : {}), ...(opt.executed ? { executed: true } : {}),
     });
+    // S20 counter stance: the target throws a share of the blow back at the attacker
+    if (this.time < target.counterUntil && target.counterReflect > 0 && damage > 0 && actor.alive && !splash && actor !== target) {
+      const back = Math.max(1, Math.round(damage * target.counterReflect));
+      actor.hp = Math.max(0, actor.hp - back);
+      this.emit({ t: this.time, kind: 'tick', actor: target.def.id, target: actor.def.id, damage: back, hp: actor.hp, source: 'counter' });
+      if (actor.hp <= 0) this.kill(actor);
+    }
     if (target.hp <= 0) {
-      target.alive = false;
-      target.ready = false;
-      this.emit({ t: this.time, kind: 'ko', unit: target.def.id });
+      this.kill(target);
+      if (marked && mark.refund > 0) { // killing the bounty target pays the team's energy back
+        for (const a of this.fighters) if (a.alive && a.def.side === actor.def.side) this.gainEnergy(a, mark.refund, true);
+        this.emit({ t: this.time, kind: 'effect', actor: actor.def.id, effect: 'mark_kill', targets: [target.def.id], duration: 0, value: mark.refund });
+        this.marks[actor.def.side] = null;
+      }
     } else if (target.def.boss && !target.phase2 && target.hp <= b.bossPhaseHpShare * target.maxHp) {
       target.phase2 = true;
       this.emit({ t: this.time, kind: 'phase', unit: target.def.id });
@@ -420,9 +642,17 @@ export class Battle {
     return critChance(f.agility, c, (this.time < f.critBuffUntil ? f.critBuffValue : 0) + (f.def.critBonus ?? 0));
   }
 
-  private gainEnergy(f: Fighter, amount: number): void {
+  private kill(f: Fighter): void {
+    f.alive = false;
+    f.ready = false;
+    f.bleed = null;
+    this.emit({ t: this.time, kind: 'ko', unit: f.def.id });
+  }
+
+  /** `raw` skips the 绝技 charge factor (refunds and drains are in bar units). */
+  private gainEnergy(f: Fighter, amount: number, raw = false): void {
     if (!f.alive) return;
-    f.energy = Math.min(this.data.battle.energyMax, f.energy + amount);
+    f.energy = Math.min(this.data.battle.energyMax, f.energy + (raw ? amount : amount / f.charge));
     if (f.energy >= this.data.battle.energyMax && !f.ready) {
       f.ready = true;
       this.emit({ t: this.time, kind: 'ultimate_ready', unit: f.def.id });

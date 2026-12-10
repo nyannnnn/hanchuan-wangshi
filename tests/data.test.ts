@@ -24,7 +24,7 @@ const resources: ResourcesFile = resourcesJson;
 const eras: ErasFile = erasJson;
 const businesses: BusinessesFile = businessesJson;
 const roles: RolesFile = rolesJson;
-const skills: SkillsFile = skillsJson;
+const skills = skillsJson as unknown as SkillsFile;
 const gear = gearJson as unknown as GearFile;
 const turf: TurfFile = turfJson;
 const heat: HeatFile = heatJson;
@@ -75,16 +75,19 @@ describe('systems data', () => {
     expect(roles.breakthroughs.map((b) => b.level)).toEqual([10, 20]);
   });
 
-  it('has 10 base skills (5 active and 5 绝技) with unique ids and matching roles, plus S16 gacha variants', () => {
+  it('has 5 active skills and 3 绝技 per role (the first is the role default), plus gacha variants and signatures', () => {
     const base = skills.skills.filter((s) => !s.variantOf);
-    expect(base).toHaveLength(10);
     expect(unique(ids(skills.skills))).toBe(true);
     const roleIds = new Set(ids(roles.roles));
     for (const s of skills.skills) {
       expect(roleIds.has(s.role)).toBe(true);
     }
     expect(base.filter((s) => s.kind === 'active')).toHaveLength(5);
-    expect(base.filter((s) => s.kind === 'ultimate')).toHaveLength(5);
+    for (const r of roles.roles) {
+      expect(r.ultimates).toHaveLength(3);
+      expect(r.ultimates[0]).toBe(r.ultimate);
+      for (const u of r.ultimates) expect(skills.skills.find((s) => s.id === u)?.role, u).toBe(r.id);
+    }
     for (const v of skills.skills.filter((s) => s.variantOf)) {
       const b = base.find((s) => s.id === v.variantOf);
       expect(b, v.id).toBeDefined();

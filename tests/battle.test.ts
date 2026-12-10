@@ -256,7 +256,7 @@ describe('gauge, energy and 绝技', () => {
     expect(mk(100)).toBeGreaterThan(mk(5000)); // a frail target charges faster than a big one
   });
 
-  it('运筹帷幄: allies +30% attack for 6 s', () => {
+  it('运筹帷幄: battle plan, allies +30% attack for 6 s and a sure crit', () => {
     const adv = unit('ally', 'junShi', { id: 'hero', stats: st(100, 100000, 50, 0) });
     const e = unit('enemy', 'daShou', { stats: st(0, 0, 0, 0), level: 1e6 }); // 0 体魄 but a huge HP pool
     const b = new Battle({ seed: 3, allies: [adv], enemies: [e] }, FLAT);
@@ -266,17 +266,17 @@ describe('gauge, energy and 绝技', () => {
     let buffed: number | undefined;
     for (let i = 0; i < 400 && buffed === undefined; i++) buffed = hits(b.step()).find((h) => !h.skillId && h.actor === 'hero')?.damage;
     expect(baseline).toBe(100);
-    expect(buffed).toBe(130);
+    expect(buffed).toBe(195); // +30% attack, and the first hit after the plan is a guaranteed crit (×1.5)
   });
 
-  it('重金悬赏: allies +25% crit for 6 s', () => {
+  it('重金悬赏: coin rain, a bounty mark and a small crit buff', () => {
     const acct = unit('ally', 'zhangFang', { id: 'hero', stats: st(100, 100000, 50, 0) });
     const e = unit('enemy', 'daShou', { stats: st(0, 0, 0, 0), level: 1e6 });
     const allCrit = withBattle({ crit: { base: 0.75, perAgility: 0, cap: 0.75, multiplier: 1.5 } });
     const b = new Battle({ seed: 3, allies: [acct], enemies: [e] }, allCrit);
     while (!b.status('hero')!.ready && !b.over && b.time < 80) b.step();
     b.fireUltimate('hero');
-    expect(b.events.some((ev) => ev.kind === 'effect' && ev.effect === 'buff_crit_allies' && ev.value === 0.25 && ev.duration === 6)).toBe(true);
+    expect(b.events.some((ev) => ev.kind === 'effect' && ev.effect === 'buff_crit_allies' && ev.value === 0.15 && ev.duration === 5)).toBe(true);
   });
 
   it('active skills: 铁壁 taunts and shields, 声东击西 slows, 撒钱 skips a turn, 突进 dashes to the back row', () => {

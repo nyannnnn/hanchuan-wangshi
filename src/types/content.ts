@@ -109,6 +109,8 @@ export interface RoleDef {
   ultimate: string;
   /** Business bonus when this role manages a business: 'large' or 'small'. */
   managerBonus: string;
+  /** S20: the three 绝技 of the role (the first equals `ultimate`). */
+  ultimates: string[];
   description: string;
 }
 
@@ -119,6 +121,8 @@ export interface RolesFile extends DataNote {
   breakthroughs: BreakthroughDef[];
   /** Gear slot ids, see gear.json. */
   gearSlots: string[];
+  /** S20: when each 绝技 slot (1..3) can be chosen: by 兄弟 level and/or a 突破 level done. */
+  ultUnlocks: { slot: number; level?: number; breakthrough?: number }[];
 }
 
 // --- Skills and 绝技 (Battle system > Skills) ------------------------------
@@ -131,6 +135,8 @@ export interface SkillEffect {
   duration: number;
   /** Strength: percentage as fraction (0.3 = 30%), or shield share of HP. */
   value: number;
+  /** S20: extra numbers of the effect kind (row, stun, push, mark refund, ...). Read by src/battle/sim.ts. */
+  params?: Record<string, number | string | boolean>;
 }
 
 export interface SkillDef {
@@ -147,6 +153,10 @@ export interface SkillDef {
   hits: number;
   /** Base skill id when this is a stronger variant granted by a gacha passive (S16). */
   variantOf?: string;
+  /** S20: how much slower the energy bar fills for this 绝技 (1 = standard; guns use more). */
+  charge?: number;
+  /** S20: a gun 绝技 (muzzle flash, smoke, shell casings in the view). */
+  gun?: boolean;
   effect: SkillEffect;
 }
 

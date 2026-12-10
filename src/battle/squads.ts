@@ -8,6 +8,7 @@ import { gearUnitMods } from '../systems/gearItems';
 import { paletteIdFor } from '../systems/palettes';
 import { placeSquad, slotInRow, slotRow } from '../systems/formation';
 import { applySynergies, roleWeight } from '../systems/synergies';
+import { ultimateOf } from '../systems/ults';
 import type { BattleUnit, Row } from './sim';
 
 /** Front roles take the 3 front slots, back roles the back slots (2 for allies, 3 for up to 6 enemies), the rest fill what is free. */
@@ -40,6 +41,7 @@ export function unitFromBrother(b: BrotherState, data: GameData): Omit<BattleUni
     ...(gm.lifesteal ? { lifesteal: (gacha.lifesteal ?? 0) + gm.lifesteal } : {}),
     ...(gm.firstStrikeGauge ? { firstStrikeGauge: Math.min(1, (gacha.firstStrikeGauge ?? 0) + gm.firstStrikeGauge) } : {}),
     ...(gm.energyGain ? { energyGain: gm.energyGain } : {}),
+    ultimateId: ultimateOf(b, data), // S20: the chosen (or signature) 绝技
     ...(palette !== 'base' ? { palette } : {}),
     ...(roleWeight(b, data) > 1 ? { roleWeight: roleWeight(b, data) } : {}),
   };

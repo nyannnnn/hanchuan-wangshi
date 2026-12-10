@@ -79,7 +79,7 @@ export const defaultData: GameData = {
   gacha: gacha as GachaFile, gear: gear as unknown as GearFile, goals: goals as GoalsFile, heat, hustle: hustle as unknown as HustleFile, loyalty, nicknames, palettes: palettes as PalettesFile, patronsMeta,
   patrons: (storyPatrons as { patrons: PatronDef[] }).patrons, resources, rewards: rewards as RewardsFile, roles,
   // generic skills first, then the story characters' own 绝技 (data/story/skills.json)
-  skills: { ...skills, skills: [...skills.skills, ...(storySkills as SkillsFile).skills] },
+  skills: { ...skills, skills: [...(skills.skills as unknown as SkillsFile['skills']), ...(storySkills as SkillsFile).skills] },
   start, storyBrothers, storyEffects: storyEffects as StoryEffectsFile, synergies: synergies as SynergiesFile, systems, turf,
 };
 
