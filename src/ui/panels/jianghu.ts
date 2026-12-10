@@ -1,10 +1,10 @@
 // 江湖 tab: 名声 progress, heat (打点), patrons, active street events, stats.
 import {
-  availablePatrons, bribe, currentEra, currentEraNumber, findEvent, ownedNodes, patronFavor, reputationRank,
+  availablePatrons, bribe, currentEra, currentEraNumber, decayPerHour, findEvent, ownedNodes, patronBenefits, patronFavor, reputationRank,
   resolveEvent, startRequest, type GameData,
 } from '../../systems';
 import { formatCnNumber, formatMoney } from '../../systems/format';
-import type { EventEffect, GameState } from '../../types';
+import type { EventEffect, GameState, PatronBenefit } from '../../types';
 import type { Ui } from '../context';
 import { numSpan, btn, buyFx, failText, h, toast, refuse } from '../dom';
 import { t } from '../i18n';
@@ -20,6 +20,16 @@ function effectText(e: EventEffect): string {
 }
 
 const BRIBE_STEP = 10;
+const RAID_TIP_MARGIN = 15;
+
+function benefitText(b: PatronBenefit, data: GameData): string {
+  let v = '';
+  if (b.kind === 'discount') v = String(Math.round((b.value ?? 0) * 100));
+  else if (b.kind === 'heat_reduction_rate') v = String(b.value ?? 0);
+  else if (b.kind === 'unlock_business') v = data.businesses.businesses.find((x) => x.id === b.target)?.name ?? '';
+  else if (b.kind === 'unlock_contract') v = b.target ?? '';
+  return t(`jianghu.benefit.${b.kind}`, { v });
+}
 
 export function renderJianghu(ui: Ui): HTMLElement {
   const { game } = ui;
@@ -52,7 +62,12 @@ export function renderJianghu(ui: Ui): HTMLElement {
     h('div', 'paper block',
       h('h2', 'block-title', t('jianghu.heatTitle')),
       kv(t('resource.heat'), t('jianghu.heatNow', { n: Math.round(state.heat) })),
-      state.heatState.crackdown ? h('div', 'note danger', t('jianghu.crackdownOn')) : state.heat >= data.heat.raidThreshold ? h('div', 'note danger', t('jianghu.raidSoon')) : null,
+      kv(t('jianghu.heatDecay'), (Math.round(decayPerHour(state, data) * 10) / 10).toString()),
+      state.heatState.crackdown ? h('div', 'note danger', t('jianghu.crackdownOn'))
+        : state.heat >= data.heat.raidThreshold ? h('div', 'note danger', t('jianghu.raidSoon'))
+        : state.heat >= data.heat.raidThreshold - RAID_TIP_MARGIN && patronBenefits(state, data).raidWarning
+          ? h('div', 'note danger', t('jianghu.raidTip', { n: data.heat.raidThreshold })) : null,
+      h('div', 'note', t('jianghu.heatHint', { raid: data.heat.raidThreshold, max: data.heat.crackdownThreshold })),
       btn(t('jianghu.bribeBtn', { n: pts }), () => {
         const r = bribe(state, pts, data);
         if (!r.ok) return refuse(failText(r.reason));
@@ -65,12 +80,20 @@ export function renderJianghu(ui: Ui): HTMLElement {
 
   // patrons
   const patrons = availablePatrons(state, data);
-  const pBlock = h('div', 'paper block', h('h2', 'block-title', t('jianghu.patrons')));
+  const pBlock = h('div', 'paper block', h('h2', 'block-title', t('jianghu.patrons')), h('div', 'note', t('jianghu.patronsHint')));
   if (patrons.length === 0) pBlock.append(h('div', 'empty', t('jianghu.noPatrons')));
   for (const p of patrons) {
     const ps = state.patrons[p.id];
+    const favor = patronFavor(state, p.id);
+    const perks = [...p.benefits].sort((a, b) => (a.minFavor ?? 0) - (b.minFavor ?? 0)).map((b) => {
+      const on = favor >= (b.minFavor ?? 0);
+      return h('div', on ? 'perk on' : 'perk off', on
+        ? t('jianghu.benefitOn', { text: benefitText(b, data) })
+        : t('jianghu.benefitLocked', { n: b.minFavor ?? 0, text: benefitText(b, data) }));
+    });
     pBlock.append(h('div', 'row col',
-      h('div', 'row-main', h('div', 'row-title', p.name), h('div', 'row-sub', t('jianghu.favor', { n: Math.round(patronFavor(state, p.id)) }))),
+      h('div', 'row-main', h('div', 'row-title', p.name), h('div', 'row-sub', t('jianghu.favor', { n: Math.round(favor) }))),
+      h('div', 'perks', ...perks),
       ...(ps?.activeRequest && ps.timerEndsAt !== undefined
         ? [h('div', 'row-sub', t('jianghu.reqRunning', { t: durationText(Math.max(0, ps.timerEndsAt - game.now()) / 1000) }))]
         : []),

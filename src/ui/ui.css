@@ -392,3 +392,8 @@
 .sort-row .sort-label { color: var(--muted, #b8a98a); font-size: 13px; white-space: nowrap; }
 .sort-row .seg { flex: 1; gap: 4px; flex-wrap: nowrap; }
 .sort-row .seg .btn { padding: 5px 2px; min-width: 0; font-size: 13px; }
+
+/* 靠山 benefits list */
+.perks { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px; font-size: 12px; }
+.perk.on { color: var(--good); }
+.perk.off { opacity: 0.55; }
