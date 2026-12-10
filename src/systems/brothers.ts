@@ -156,8 +156,15 @@ export function assign(state: GameState, id: string, to: BrotherState['assignmen
 
 // --- recruiting -------------------------------------------------------------
 
+/** Cash-hired 小弟 currently on the roster (they set the price of the next one). */
+export function hiredCount(state: GameState): number {
+  return state.brothers.filter((b) => b.kind === 'recruit').length;
+}
+
+/** S20: baseCost × era multiplier × growth ^ (小弟 already hired with cash). */
 export function recruitCost(state: GameState, data: GameData): number {
-  return discounted(state, data.systems.recruit.baseCost * currentEra(state, data).costMultiplier, data);
+  const r = data.systems.recruit;
+  return discounted(state, r.baseCost * currentEra(state, data).costMultiplier * r.costGrowth ** hiredCount(state), data);
 }
 
 /** Roles the player's 名声 rank allows recruiting. */

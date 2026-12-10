@@ -256,7 +256,7 @@ describe('兄弟', () => {
     expect(S.recruit(s, 'junShi', new Rng(1), D).ok).toBe(false);
     const r = S.recruit(s, 'daShou', new Rng(1), D);
     expect(r.ok).toBe(true);
-    expect(s.money).toBe(10_000 - 150);
+    expect(s.money).toBe(10_000 - 250);
     expect(s.brothers[0].loyalty).toBe(50);
     expect(s.brothers[0].baseStats.attack).toBeGreaterThanOrEqual(Math.round(6 * 1.5));
     expect(s.brothers[0].baseStats.attack).toBeLessThanOrEqual(Math.round(10 * 1.5));
@@ -266,6 +266,23 @@ describe('兄弟', () => {
     expect(s.brothers.map((b) => b.id)).toEqual(['xd_1', 'xd_2']);
     s.money = 100;
     expect(S.recruit(s, 'daShou', new Rng(1), D)).toEqual({ ok: false, reason: 'not enough money' });
+  });
+});
+
+describe('hiring cost escalates (S20)', () => {
+  it('price = base × era multiplier × 1.4 ^ 小弟 owned, and only cash-hired 小弟 count', () => {
+    const s = newState();
+    s.money = 1e9;
+    const base = S.recruitCost(s, D);
+    expect(base).toBe(250);
+    S.recruit(s, 'daShou', new Rng(1), D);
+    expect(S.recruitCost(s, D)).toBeCloseTo(350);
+    S.recruit(s, 'daShou', new Rng(2), D);
+    expect(S.recruitCost(s, D)).toBeCloseTo(490);
+    s.brothers.push({ ...s.brothers[0], id: 'g1', kind: 'gacha' });
+    expect(S.recruitCost(s, D)).toBeCloseTo(490); // a 好烟 recruit does not raise the price
+    s.brothers = s.brothers.filter((b) => b.kind !== 'recruit' || b.id !== 'xd_1');
+    expect(S.recruitCost(s, D)).toBeCloseTo(350); // price follows how many are still on the roster
   });
 });
 

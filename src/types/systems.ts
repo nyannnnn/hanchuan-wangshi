@@ -9,6 +9,8 @@ export interface SystemsFile extends DataNote {
   stats: { growthPerLevel: number; gearSlotStats: Record<string, string[]> };
   recruit: {
     baseCost: number;
+    /** S20: each 小弟 already hired with cash multiplies the next price by this. */
+    costGrowth: number;
     /** Reputation rank id -> [min, max] stat-roll quality. */
     rankQuality: Record<string, number[]>;
     /** Role id -> lowest reputation rank id that can recruit it. */
