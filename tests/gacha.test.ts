@@ -73,12 +73,7 @@ describe('gacha data', () => {
   });
   it('portrait manifest entries exist for every recruit as placeholders or better', async () => {
     const manifest = (await import('../assets/manifest.json')).default as { assets: { id: string; status: string }[] };
-    // S21: the lead adds the 8 new recruits' portraits on main; until they are merged the UI falls back to the role portraits
-    const lateArt = new Set(['tieta', 'duyanlong', 'liehu', 'yemaozi', 'dajinlian', 'fenggou', 'shinianzi', 'paozhang']);
-    for (const r of D.gacha.recruits) {
-      if (lateArt.has(r.id) && !manifest.assets.some((a) => a.id === `portrait_recruit_${r.id}`)) continue;
-      expect(manifest.assets.some((a) => a.id === `portrait_recruit_${r.id}`), r.id).toBe(true);
-    }
+    for (const r of D.gacha.recruits) expect(manifest.assets.some((a) => a.id === `portrait_recruit_${r.id}`), r.id).toBe(true);
   });
 });
 
